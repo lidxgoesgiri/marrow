@@ -41,11 +41,11 @@ def classify(learner: str, target: str, translated: str | None = None) -> Reason
     # Terms of three letters or less (atp, co2, dna) only match exactly or by alias.
     if size <= 3 or len(learner) < 3 or abs(len(learner) - size) > 3:
         return None
-    # Short terms: also require the first letter, so "well" never becomes "cell".
-    if size <= 5 and learner[0] != target[0]:
-        return None
     distance = osa_distance(learner, target, 3)
     if size >= 6 and distance <= 3 and skeleton(learner) == skeleton(target):
         return "phonetic_match"
+    # A typo keeps the first letter, or swaps the first two. This keeps "well" from becoming
+    # "cell" and "increase" from becoming "decrease".
+    same_start = learner[0] == target[0] or learner[:2] == target[1::-1]
     limit = 1 if size <= 5 else 2 if size <= 9 else 3
-    return "edit_distance" if distance <= limit else None
+    return "edit_distance" if distance <= limit and same_start else None

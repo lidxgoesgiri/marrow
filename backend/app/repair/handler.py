@@ -27,5 +27,5 @@ def repair(request: RepairRequest) -> RepairResponse:
         score_gain=repaired.repair.score_gain,
         repaired_ids=repaired.repair.repaired_ids,
         concept_outcomes=outcomes,
-        spaced_reviews=spaced_reviews(repaired, datetime.now(UTC).date()),
+        spaced_reviews=spaced_reviews(repaired, request.base_date_iso or datetime.now(UTC).date()),
     )

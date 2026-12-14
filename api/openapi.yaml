@@ -1134,7 +1134,7 @@ components:
             format: date
           - type: 'null'
           title: Base Date Iso
-          description: Study day; defaults to today (UTC).
+          description: The learner's local study day; review dates count from it. Defaults to today (UTC).
       type: object
       required:
       - envelope
@@ -1562,6 +1562,13 @@ components:
           maxItems: 8
           minItems: 1
           title: Responses
+        base_date_iso:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Base Date Iso
+          description: The learner's local study day; review dates count from it. Defaults to today (UTC).
       type: object
       required:
       - envelope

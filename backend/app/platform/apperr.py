@@ -1,14 +1,11 @@
 """Every error leaves as RFC 9457 application/problem+json with a stable `code`."""
 
-import logging
 from http import HTTPStatus
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
-
-log = logging.getLogger("marrow")
 
 
 class AppError(Exception):
@@ -64,9 +61,3 @@ def install(app: FastAPI) -> None:
         return problem(
             request, exc.status_code, code, str(exc.detail), getattr(exc, "headers", None)
         )
-
-    @app.exception_handler(Exception)
-    async def unexpected(request: Request, exc: Exception) -> JSONResponse:
-        log.exception("unhandled error on %s", request.url.path)
-        detail = "Something failed on the server. Marrow can keep working offline in your browser."
-        return problem(request, 500, "internal_error", detail)

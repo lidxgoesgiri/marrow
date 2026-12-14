@@ -1,5 +1,8 @@
+import time
+
 import pytest
 
+from app.audit.envelope import SealedAudit, seal
 from app.audit.service import audit_recall
 from app.demo.catalog import find_pack
 from app.testkit.fixtures import tiny_pack
@@ -134,3 +137,79 @@ def test_each_word_of_a_multi_word_term_is_forgiven_on_its_own():
 def test_split_or_merged_words_still_count():
     report = run("glucose and oxygen go into the mito chondria and leave carbondioxide and water.")
     assert report.meaning_score == 100
+
+
+def test_long_repetitive_recall_is_graded_quickly():
+    pack = find_pack("physics-ohms-law")
+    text = ("voltage current " * 200).strip()[:3000]
+    started = time.perf_counter()
+    audit_recall(pack, text, "keyboard", 50)
+    assert time.perf_counter() - started < 3
+
+
+def test_a_label_and_colon_do_not_hide_a_keyword_list():
+    report = run("Notes: glucose, oxygen, mitochondria, co2, water")
+    assert report.anti_gaming_flags == ["keyword_list_without_explanation"]
+    assert report.meaning_score == 50
+
+
+def test_terse_notes_with_arrows_are_not_a_keyword_list():
+    report = run("glucose + oxygen -> mitochondria + co2 + water")
+    assert "keyword_list_without_explanation" not in report.anti_gaming_flags
+
+
+def test_an_antonym_does_not_count_as_the_answer():
+    pack = find_pack("physics-ohms-law")
+    text = (
+        "Voltage is the push that drives current. Resistance slows the current. "
+        "V = I x R. With more resistance the current increases."
+    )
+    report = audit_recall(pack, text, "keyboard", 50)
+    inverse = next(c for c in report.concept_results if c.concept_id == "inverse")
+    assert "decreases" in inverse.missing_terms
+    assert report.meaning_score == report.rigid_baseline.score
+
+
+def test_lesson_text_padded_with_junk_is_still_a_copy():
+    pack = find_pack("biology-respiration")
+    junk = " ".join(f"zq{i}x" for i in range(45))
+    report = audit_recall(pack, f"{pack.source_text} {junk}", "keyboard", 50)
+    assert "copied_from_lesson" in report.anti_gaming_flags
+    assert report.meaning_score <= 15
+
+
+def test_lesson_text_cut_into_short_pieces_is_still_a_copy():
+    pack = find_pack("biology-respiration")
+    words = pack.source_text.split()
+    chunks = "; ".join(" ".join(words[i : i + 3]) for i in range(0, len(words), 3))
+    report = audit_recall(pack, chunks, "keyboard", 50)
+    assert "copied_from_lesson" in report.anti_gaming_flags
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "My notes: glucose oxygen mitochondria ATP energy carbon dioxide water cytoplasm glycolysis",
+        "the glucose the oxygen the mitochondria the ATP the energy the carbon dioxide the water "
+        "the cytoplasm the glycolysis",
+    ],
+)
+def test_padding_a_keyword_list_does_not_hide_it(text):
+    report = audit_recall(find_pack("biology-respiration"), text, "keyboard", 50)
+    assert "keyword_list_without_explanation" in report.anti_gaming_flags
+    assert report.meaning_score <= 50
+
+
+def test_rescued_word_lists_stay_small_enough_to_sign():
+    pack = find_pack("physics-ohms-law")
+    letters = "abcdefghijklmnopqrstuvwxyz"
+    words = []
+    for i in range(250):
+        word = list("resistance")
+        j = i % 9
+        word[j], word[j + 1] = word[j + 1], word[j]
+        words.append("".join(word) + letters[i % 26] + letters[(i // 26) % 26])
+    report = audit_recall(pack, " ".join(words)[:3000], "keyboard", 50)
+    assert len(report.rescued_tokens) <= 30
+    assert all(len(c.rescued_tokens) <= 30 for c in report.concept_results)
+    seal(SealedAudit(pack=pack, lesson_source="bundled", report=report))

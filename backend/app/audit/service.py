@@ -16,6 +16,7 @@ from app.platform.config import RULES_VERSION
 from app.study.model import StudyPack
 
 QUOTE_LIMIT = 160
+MAX_RESCUES = 30
 
 FLAG_ADVICE: dict[AntiGamingFlag, str] = {
     "too_short_to_verify": "Your recall is too short to check. Write at least one full sentence "
@@ -63,7 +64,10 @@ def _rescue(hit: Hit, graded: ConceptGrade, strict: set[tuple[str, str]]) -> Res
 def collect_rescues(
     pairs: list[tuple[Hit, ConceptGrade]], strict: set[tuple[str, str]]
 ) -> list[RescuedToken]:
-    """One entry per learner word and key term, in reading order; exact matches are not rescues."""
+    """One entry per learner word and key term, in reading order; exact matches are not rescues.
+
+    Capped, so a recall full of typos cannot grow the signed result past its size limit.
+    """
     seen: set[tuple[str, str]] = set()
     rescued = []
     for hit, graded in sorted(pairs, key=lambda pair: pair[0].start):
@@ -71,6 +75,8 @@ def collect_rescues(
         if hit.reason != "exact" and key not in seen:
             seen.add(key)
             rescued.append(_rescue(hit, graded, strict))
+            if len(rescued) == MAX_RESCUES:
+                break
     return rescued
 
 

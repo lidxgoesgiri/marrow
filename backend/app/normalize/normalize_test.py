@@ -124,3 +124,11 @@ def test_classify_accepts_a_matching_translation():
 )
 def test_classify_rejects_words_that_are_not_the_term(learner, target):
     assert classify(learner, target) is None
+
+
+def test_classify_does_not_turn_an_antonym_into_a_typo():
+    assert classify("increase", "decrease") is None
+
+
+def test_classify_still_forgives_swapped_first_letters():
+    assert classify("lgucose", "glucose") == "edit_distance"

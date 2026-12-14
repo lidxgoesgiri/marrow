@@ -8,163 +8,28 @@ import hashlib
 import math
 import re
 
+from app.audit.semantic_engine import CAUSAL_WORDS
 from app.normalize.tokenizer import Token, content_tokens, sentence_spans, term_key, tokenize
 from app.platform.apperr import AppError
 from app.study.model import CausalLink, ConceptNode, KeyTerm, MicroCheck, StudyPack
 
 MAX_NOTES = 8000
 MAX_CONCEPTS = 5
+# Key terms are at most 60 characters; two side-by-side words of 29 still fit.
+MAX_TERM_WORD = 29
 MIN_CONCEPTS = 2
 TERMS_PER_CONCEPT = 2
 # Everyday words that make weak key terms even though they are not function words.
 WEAK_WORDS = frozenset(
-    [
-        "about",
-        "across",
-        "also",
-        "always",
-        "another",
-        "around",
-        "away",
-        "back",
-        "became",
-        "become",
-        "becomes",
-        "before",
-        "being",
-        "best",
-        "better",
-        "big",
-        "came",
-        "come",
-        "comes",
-        "could",
-        "day",
-        "days",
-        "different",
-        "does",
-        "done",
-        "each",
-        "even",
-        "every",
-        "example",
-        "first",
-        "found",
-        "give",
-        "given",
-        "gives",
-        "going",
-        "good",
-        "great",
-        "help",
-        "helps",
-        "here",
-        "high",
-        "important",
-        "into",
-        "keep",
-        "keeps",
-        "kind",
-        "know",
-        "known",
-        "large",
-        "later",
-        "less",
-        "like",
-        "little",
-        "long",
-        "look",
-        "made",
-        "main",
-        "make",
-        "makes",
-        "many",
-        "means",
-        "more",
-        "most",
-        "much",
-        "must",
-        "need",
-        "needs",
-        "new",
-        "next",
-        "not",
-        "now",
-        "number",
-        "often",
-        "old",
-        "one",
-        "only",
-        "other",
-        "others",
-        "over",
-        "part",
-        "parts",
-        "people",
-        "place",
-        "put",
-        "said",
-        "see",
-        "seen",
-        "several",
-        "should",
-        "show",
-        "shows",
-        "side",
-        "small",
-        "some",
-        "something",
-        "sometimes",
-        "start",
-        "still",
-        "such",
-        "take",
-        "takes",
-        "than",
-        "then",
-        "there",
-        "these",
-        "thing",
-        "things",
-        "think",
-        "those",
-        "three",
-        "through",
-        "time",
-        "times",
-        "today",
-        "together",
-        "turn",
-        "turns",
-        "two",
-        "under",
-        "until",
-        "up",
-        "use",
-        "used",
-        "uses",
-        "using",
-        "very",
-        "want",
-        "way",
-        "ways",
-        "well",
-        "what",
-        "when",
-        "where",
-        "which",
-        "while",
-        "who",
-        "why",
-        "will",
-        "within",
-        "without",
-        "work",
-        "works",
-        "would",
-        "year",
-        "years",
-    ]
+    """
+    across always another around away back became become becomes best better big came come comes
+    day days different done each even every example first found give given gives going good
+    great help helps high important keep keeps know known large later less little long look made
+    main make makes many means more most much need needs new next now number often old one other
+    others part parts people place put said see seen several show shows side small something
+    sometimes start still take takes think three time times today together turn turns two up use
+    used uses using want ways within without work works year years
+    """.split()
 )
 NOUN_CUES = frozenset(
     [
@@ -220,10 +85,7 @@ NOUN_CUES = frozenset(
         "within",
     ]
 )
-CAUSAL = re.compile(
-    r"\b(because|so|therefore|causes?|leads? to|produces?|makes?|results? in|turns? into|allows?|"
-    r"stops?|prevents?)\b"
-)
+CAUSAL = re.compile(rf"\b({'|'.join(sorted(CAUSAL_WORDS))})\b")
 
 
 def _slug(text: str) -> str:
@@ -248,8 +110,9 @@ def _candidates(sentence: str) -> list[tuple[str, str]]:
     def fits(token: Token) -> bool:
         return (
             not token.stop
-            and len(token.norm) >= 4
+            and 4 <= len(token.norm) <= MAX_TERM_WORD
             and not token.norm.isdigit()
+            and token.norm not in WEAK_WORDS
             and token.stem not in WEAK_WORDS
         )
 

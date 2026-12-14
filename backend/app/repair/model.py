@@ -1,8 +1,12 @@
-from typing import Literal
+from datetime import date
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, Field
 
 from app.audit.model import ConceptStatus, RescuedToken, SignedAuditEnvelope
+
+# Dates far outside a school career would overflow when review days are added.
+StudyDay = Annotated[date, Field(ge=date(2020, 1, 1), le=date(2100, 12, 31))]
 
 
 class RepairAnswer(BaseModel):
@@ -13,6 +17,10 @@ class RepairAnswer(BaseModel):
 class RepairRequest(BaseModel):
     envelope: SignedAuditEnvelope
     responses: list[RepairAnswer] = Field(min_length=1, max_length=8)
+    base_date_iso: StudyDay | None = Field(
+        default=None,
+        description="The learner's local study day; review dates count from it. Defaults to today (UTC).",
+    )
 
 
 class RepairOutcome(BaseModel):

@@ -51,11 +51,11 @@ The contract is in [`../api/openapi.yaml`](../api/openapi.yaml). It is generated
    - handwriting-OCR confusions (`0`/`o`, `1`/`l`, `|`/`l`, `rn`/`m`);
    - words from a curated Indonesian and Spanish lexicon (`arus` → current, `agua` → water);
    - sound-alike spellings (`mitokndria` → mitochondria);
-   - small typos, scaled to word length. Words of 3 letters or less (`atp`, `co2`) need an exact match or an OCR fix, and words of 4–5 letters must keep their first letter.
+   - small typos, scaled to word length. A typo must keep the first letter (or swap the first two), so `increases` never counts as `decreases`. Words of 3 letters or less (`atp`, `co2`) need an exact match or an OCR fix.
 3. The meaning score is the weighted share of key terms found. A concept is mastered, partial, or a blind spot.
-4. Anti-gaming caps apply to both graders: under 4 real words or copied lesson text are capped at 15, and keyword lists without any explanation are capped at 50.
+4. Anti-gaming caps apply to both graders: under 4 real words or copied lesson text (including pasted text padded or cut into pieces) are capped at 15, and keyword lists without any explanation are capped at 50.
 
-`docs/eval.md` lists 21 labelled synthetic cases across five suites, from dyslexic spelling to copied text, with their results.
+`docs/eval.md` lists 26 labelled synthetic cases across five suites, from dyslexic spelling to copied text, with their results.
 
 ## Configuration
 
