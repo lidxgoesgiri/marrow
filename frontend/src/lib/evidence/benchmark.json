@@ -1,0 +1,55 @@
+{
+  "rules_version": "marrow-v1.0",
+  "summary": {
+    "cases": 26,
+    "passed": 26,
+    "anti_gaming_false_passes": 0
+  },
+  "suites": [
+    {
+      "suite": "dyslexia_phonetic",
+      "label": "Dyslexia: spelling by sound",
+      "cases": 4,
+      "passed": 4,
+      "mean_rigid": 17,
+      "mean_meaning": 89.8,
+      "mean_delta": 72.8
+    },
+    {
+      "suite": "dysgraphia_ocr_noise",
+      "label": "Dysgraphia: handwriting read by OCR",
+      "cases": 3,
+      "passed": 3,
+      "mean_rigid": 43.7,
+      "mean_meaning": 92.3,
+      "mean_delta": 48.7
+    },
+    {
+      "suite": "esl_codeswitch",
+      "label": "English learners switching to Indonesian or Spanish",
+      "cases": 3,
+      "passed": 3,
+      "mean_rigid": 22,
+      "mean_meaning": 92.3,
+      "mean_delta": 70.3
+    },
+    {
+      "suite": "partial_understanding",
+      "label": "Correct spelling, missing ideas: no over-credit",
+      "cases": 5,
+      "passed": 5,
+      "mean_rigid": 56.4,
+      "mean_meaning": 56.4,
+      "mean_delta": 0
+    },
+    {
+      "suite": "anti_gaming",
+      "label": "Answers that must not pass",
+      "cases": 11,
+      "passed": 11,
+      "mean_rigid": 19.8,
+      "mean_meaning": 19.8,
+      "mean_delta": 0
+    }
+  ]
+}
