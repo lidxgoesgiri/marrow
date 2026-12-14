@@ -1,0 +1,16 @@
+{
+  "suite": "esl_codeswitch",
+  "label": "English learners switching to Indonesian or Spanish",
+  "defaults": {"min_meaning": 75, "min_delta": 30},
+  "cases": [
+    {"id": "esl-id-physics", "study_pack_id": "physics-ohms-law", "channel": "voice",
+     "recall_text": "voltase V = arus I dikali hambatan R. kalau resistance naik, current turun. arus itu aliran elektron di kabel, dan voltase yang dorong arusnya.",
+     "expect": {"blind_spots": []}},
+    {"id": "esl-es-biology", "study_pack_id": "biology-respiration",
+     "recall_text": "la célula usa glucosa y oxígeno. las mitocondrias make energía, stored as ATP. it releases dióxido de carbono and agua.",
+     "expect": {"blind_spots": ["glycolysis"]}},
+    {"id": "esl-id-civics", "study_pack_id": "civics-checks-balances", "channel": "voice",
+     "recall_text": "di indonesia ada tiga cabang kekuasaan. DPR membuat undang-undang, presiden menjalankan undang-undang, dan mahkamah konstitusi menafsirkan konstitusi. tiap cabang saling mengawasi, contohnya presiden bisa veto, supaya tidak ada yang terlalu berkuasa.",
+     "expect": {"blind_spots": []}}
+  ]
+}

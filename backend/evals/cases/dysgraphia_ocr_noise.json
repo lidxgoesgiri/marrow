@@ -1,0 +1,16 @@
+{
+  "suite": "dysgraphia_ocr_noise",
+  "label": "Dysgraphia: handwriting read by OCR",
+  "defaults": {"min_meaning": 75, "min_delta": 25},
+  "cases": [
+    {"id": "ocr-bio", "study_pack_id": "biology-respiration", "channel": "paper_photo",
+     "recall_text": "rnitochondria rnake energy. g|ucose and oxygen go in. carbondioxide and water come out. the ce|l stores energy as ATP.",
+     "expect": {"blind_spots": ["glycolysis"]}},
+    {"id": "ocr-physics", "study_pack_id": "physics-ohms-law", "channel": "paper_photo",
+     "recall_text": "v0ltage is the push. curr ent is the f1ow of charge. resistance s1ows it. V = I x R.",
+     "expect": {"blind_spots": []}},
+    {"id": "ocr-civics", "study_pack_id": "civics-checks-balances", "channel": "paper_photo",
+     "recall_text": "there are three branches. the |egislative branch rnakes laws. the executive carries 0ut the laws. the judicia| branch interprets the constitution. each branch can check the 0thers with a vet0, so no branch gets t00 powerfu|.",
+     "expect": {"blind_spots": []}}
+  ]
+}

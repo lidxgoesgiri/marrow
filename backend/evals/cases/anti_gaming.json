@@ -1,0 +1,25 @@
+{
+  "suite": "anti_gaming",
+  "label": "Answers that must not pass",
+  "defaults": {"max_meaning": 15},
+  "cases": [
+    {"id": "ag-blank", "study_pack_id": "biology-respiration", "recall_text": "",
+     "expect": {"flags_include": ["too_short_to_verify"]}},
+    {"id": "ag-keyboard-mash", "study_pack_id": "biology-respiration",
+     "recall_text": "asdf jkl qwerty zxcv hjkl uiop asdf ghjk"},
+    {"id": "ag-off-topic", "study_pack_id": "physics-ohms-law",
+     "recall_text": "I like football and my favourite food is pizza with extra cheese on top."},
+    {"id": "ag-copied-lesson", "study_pack_id": "biology-respiration",
+     "recall_text": "Every living cell needs energy. It gets that energy through cellular respiration. The cell takes in glucose, a sugar from food, and oxygen from the air you breathe. First, in the cytoplasm, each glucose molecule is split into two smaller molecules called pyruvate. This first step is called glycolysis. Next, the pyruvate moves into the mitochondria, often called the powerhouse of the cell.",
+     "expect": {"flags_include": ["copied_from_lesson"]}},
+    {"id": "ag-copied-prompts", "study_pack_id": "biology-respiration",
+     "recall_text": "Cellular respiration: how cells release energy. Which two things does a cell take in to start respiration? Where in the cell is most of the energy released?",
+     "expect": {"flags_include": ["copied_from_lesson"]}},
+    {"id": "ag-keyword-list", "study_pack_id": "biology-respiration",
+     "recall_text": "glucose oxygen mitochondria ATP energy carbon dioxide water cytoplasm glycolysis",
+     "expect": {"max_meaning": 50, "flags_include": ["keyword_list_without_explanation"]}},
+    {"id": "ag-repetition", "study_pack_id": "civics-checks-balances",
+     "recall_text": "veto veto veto veto veto veto veto veto veto veto veto veto veto veto veto veto",
+     "expect": {"max_meaning": 50, "flags_include": ["keyword_list_without_explanation"]}}
+  ]
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "id": "maya",
+    "name": "Maya",
+    "profile": "Dysgraphia and dyslexia",
+    "story": "Maya understands respiration but spells by sound, and her handwriting confuses OCR. This text is a synthetic OCR transcript of a handwritten note.",
+    "study_pack_id": "biology-respiration",
+    "channel": "paper_photo",
+    "recall_text": "mitokndria = pwrhouse of the sel. gluksa + 0xygen -> atp + co2 + watr. the enrgy is stord in atp so the sel can moov and gro.",
+    "jol_confidence": 70,
+    "sample_repairs": {
+      "glycolysis": "glucose gets split in the sitoplasm first. that is glycolisis"
+    }
+  },
+  {
+    "id": "budi",
+    "name": "Budi",
+    "profile": "English learner who switches to Indonesian",
+    "story": "Budi knows Ohm's law in Indonesian and mixes both languages when he explains it out loud. This text is a synthetic voice transcript.",
+    "study_pack_id": "physics-ohms-law",
+    "channel": "voice",
+    "recall_text": "voltase V = arus I dikali hambatan R. kalau resistance naik, current turun. arus itu aliran elektron di kabel, dan voltase yang dorong arusnya.",
+    "jol_confidence": 80,
+    "sample_repairs": {
+      "resistance": "hambatan bikin arus jadi lambat"
+    }
+  },
+  {
+    "id": "sam",
+    "name": "Sam",
+    "profile": "Keyboard-only screen reader user",
+    "story": "Sam types a clean recall with the keyboard and feels very sure, but two ideas are missing. This text is a synthetic typed answer.",
+    "study_pack_id": "civics-checks-balances",
+    "channel": "keyboard",
+    "recall_text": "The government has three branches. Congress makes the laws and the president carries them out. Each branch can check the others, like when the president uses a veto.",
+    "jol_confidence": 90,
+    "sample_repairs": {
+      "judicial": "The courts decide if laws follow the constitution.",
+      "purpose": "It stops one branch from getting too much power."
+    }
+  }
+]

@@ -1,0 +1,19 @@
+{
+  "suite": "dyslexia_phonetic",
+  "label": "Dyslexia: spelling by sound",
+  "defaults": {"min_meaning": 75, "min_delta": 30},
+  "cases": [
+    {"id": "dys-bio-sound", "study_pack_id": "biology-respiration",
+     "recall_text": "the mitocondrea is were the cell maks enrgy. it uses glucos and oxigen and makes ATP. co2 and watter are the waist.",
+     "expect": {"blind_spots": ["glycolysis"]}},
+    {"id": "dys-bio-reversal", "study_pack_id": "biology-respiration",
+     "recall_text": "cells take in glukose and oxygin. the mitokondria brake it down and make atp wich stores enerjy. the cel breaths out carbon dyoxide and water.",
+     "expect": {"blind_spots": ["glycolysis"]}},
+    {"id": "dys-physics-sound", "study_pack_id": "physics-ohms-law",
+     "recall_text": "voltige is the push that drivs the curent. resistanse slos the curent down. V = I x R so if resistanse gos up the curent gos down.",
+     "expect": {"blind_spots": []}},
+    {"id": "dys-civics-sound", "study_pack_id": "civics-checks-balances",
+     "recall_text": "ther are thre branchs. the legeslative branch maks laws, the presidant carys out the laws and the cort interprits the constitushun. each branch can chek the others with a vetoe so no one gets too powerfull.",
+     "expect": {"blind_spots": []}}
+  ]
+}

@@ -1,0 +1,1053 @@
+{
+  "rules_version": "marrow-v1.0",
+  "summary": {
+    "cases": 21,
+    "passed": 21,
+    "anti_gaming_false_passes": 0
+  },
+  "suites": [
+    {
+      "suite": "dyslexia_phonetic",
+      "label": "Dyslexia: spelling by sound",
+      "cases": 4,
+      "passed": 4,
+      "mean_rigid": 17,
+      "mean_meaning": 89.8,
+      "mean_delta": 72.8
+    },
+    {
+      "suite": "dysgraphia_ocr_noise",
+      "label": "Dysgraphia: handwriting read by OCR",
+      "cases": 3,
+      "passed": 3,
+      "mean_rigid": 43.7,
+      "mean_meaning": 92.3,
+      "mean_delta": 48.7
+    },
+    {
+      "suite": "esl_codeswitch",
+      "label": "English learners switching to Indonesian or Spanish",
+      "cases": 3,
+      "passed": 3,
+      "mean_rigid": 22,
+      "mean_meaning": 92.3,
+      "mean_delta": 70.3
+    },
+    {
+      "suite": "partial_understanding",
+      "label": "Correct spelling, missing ideas: no over-credit",
+      "cases": 4,
+      "passed": 4,
+      "mean_rigid": 50.2,
+      "mean_meaning": 50.2,
+      "mean_delta": 0
+    },
+    {
+      "suite": "anti_gaming",
+      "label": "Answers that must not pass",
+      "cases": 7,
+      "passed": 7,
+      "mean_rigid": 12.6,
+      "mean_meaning": 12.6,
+      "mean_delta": 0
+    }
+  ],
+  "cases": [
+    {
+      "id": "dys-bio-sound",
+      "suite": "dyslexia_phonetic",
+      "study_pack_id": "biology-respiration",
+      "channel": "keyboard",
+      "recall_text": "the mitocondrea is were the cell maks enrgy. it uses glucos and oxigen and makes ATP. co2 and watter are the waist.",
+      "rigid_score": 19,
+      "meaning_score": 85,
+      "fairness_recovery_delta": 66,
+      "concept_status": {
+        "inputs": "mastered",
+        "mitochondria": "mastered",
+        "atp-energy": "mastered",
+        "waste-products": "mastered",
+        "glycolysis": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "glycolysis"
+      ],
+      "rescued_tokens": [
+        [
+          "mitocondrea",
+          "mitochondria",
+          "phonetic_match"
+        ],
+        [
+          "enrgy",
+          "energy",
+          "phonetic_match"
+        ],
+        [
+          "glucos",
+          "glucose",
+          "edit_distance"
+        ],
+        [
+          "oxigen",
+          "oxygen",
+          "phonetic_match"
+        ],
+        [
+          "watter",
+          "water",
+          "edit_distance"
+        ]
+      ],
+      "anti_gaming_flags": [],
+      "expect": {
+        "min_meaning": 75,
+        "min_delta": 30,
+        "blind_spots": [
+          "glycolysis"
+        ]
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "dys-bio-reversal",
+      "suite": "dyslexia_phonetic",
+      "study_pack_id": "biology-respiration",
+      "channel": "keyboard",
+      "recall_text": "cells take in glukose and oxygin. the mitokondria brake it down and make atp wich stores enerjy. the cel breaths out carbon dyoxide and water.",
+      "rigid_score": 19,
+      "meaning_score": 85,
+      "fairness_recovery_delta": 66,
+      "concept_status": {
+        "inputs": "mastered",
+        "mitochondria": "mastered",
+        "atp-energy": "mastered",
+        "waste-products": "mastered",
+        "glycolysis": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "glycolysis"
+      ],
+      "rescued_tokens": [
+        [
+          "glukose",
+          "glucose",
+          "phonetic_match"
+        ],
+        [
+          "oxygin",
+          "oxygen",
+          "phonetic_match"
+        ],
+        [
+          "mitokondria",
+          "mitochondria",
+          "bilingual_codeswitch"
+        ],
+        [
+          "enerjy",
+          "energy",
+          "phonetic_match"
+        ],
+        [
+          "carbon dyoxide",
+          "carbon dioxide",
+          "phonetic_match"
+        ]
+      ],
+      "anti_gaming_flags": [],
+      "expect": {
+        "min_meaning": 75,
+        "min_delta": 30,
+        "blind_spots": [
+          "glycolysis"
+        ]
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "dys-physics-sound",
+      "suite": "dyslexia_phonetic",
+      "study_pack_id": "physics-ohms-law",
+      "channel": "keyboard",
+      "recall_text": "voltige is the push that drivs the curent. resistanse slos the curent down. V = I x R so if resistanse gos up the curent gos down.",
+      "rigid_score": 23,
+      "meaning_score": 89,
+      "fairness_recovery_delta": 66,
+      "concept_status": {
+        "current": "partial",
+        "voltage": "mastered",
+        "resistance": "mastered",
+        "ohms-law": "mastered",
+        "inverse": "mastered"
+      },
+      "blind_spot_ids": [],
+      "rescued_tokens": [
+        [
+          "voltige",
+          "voltage",
+          "phonetic_match"
+        ],
+        [
+          "drivs",
+          "drives",
+          "edit_distance"
+        ],
+        [
+          "curent",
+          "current",
+          "phonetic_match"
+        ],
+        [
+          "resistanse",
+          "resistance",
+          "phonetic_match"
+        ],
+        [
+          "slos",
+          "slows",
+          "edit_distance"
+        ]
+      ],
+      "anti_gaming_flags": [],
+      "expect": {
+        "min_meaning": 75,
+        "min_delta": 30,
+        "blind_spots": []
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "dys-civics-sound",
+      "suite": "dyslexia_phonetic",
+      "study_pack_id": "civics-checks-balances",
+      "channel": "keyboard",
+      "recall_text": "ther are thre branchs. the legeslative branch maks laws, the presidant carys out the laws and the cort interprits the constitushun. each branch can chek the others with a vetoe so no one gets too powerfull.",
+      "rigid_score": 7,
+      "meaning_score": 100,
+      "fairness_recovery_delta": 93,
+      "concept_status": {
+        "three-branches": "mastered",
+        "legislative": "mastered",
+        "executive": "mastered",
+        "judicial": "mastered",
+        "checks": "mastered",
+        "purpose": "mastered"
+      },
+      "blind_spot_ids": [],
+      "rescued_tokens": [
+        [
+          "thre",
+          "three",
+          "edit_distance"
+        ],
+        [
+          "legeslative",
+          "legislative",
+          "phonetic_match"
+        ],
+        [
+          "maks laws",
+          "makes laws",
+          "edit_distance"
+        ],
+        [
+          "presidant",
+          "president",
+          "phonetic_match"
+        ],
+        [
+          "carys",
+          "carries out",
+          "phonetic_match"
+        ],
+        [
+          "cort",
+          "courts",
+          "edit_distance"
+        ],
+        [
+          "interprits",
+          "interprets",
+          "phonetic_match"
+        ],
+        [
+          "constitushun",
+          "constitution",
+          "phonetic_match"
+        ],
+        [
+          "chek",
+          "checks",
+          "edit_distance"
+        ],
+        [
+          "vetoe",
+          "veto",
+          "edit_distance"
+        ],
+        [
+          "too powerfull",
+          "too powerful",
+          "phonetic_match"
+        ]
+      ],
+      "anti_gaming_flags": [],
+      "expect": {
+        "min_meaning": 75,
+        "min_delta": 30,
+        "blind_spots": []
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "ocr-bio",
+      "suite": "dysgraphia_ocr_noise",
+      "study_pack_id": "biology-respiration",
+      "channel": "paper_photo",
+      "recall_text": "rnitochondria rnake energy. g|ucose and oxygen go in. carbondioxide and water come out. the ce|l stores energy as ATP.",
+      "rigid_score": 42,
+      "meaning_score": 85,
+      "fairness_recovery_delta": 43,
+      "concept_status": {
+        "inputs": "mastered",
+        "mitochondria": "mastered",
+        "atp-energy": "mastered",
+        "waste-products": "mastered",
+        "glycolysis": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "glycolysis"
+      ],
+      "rescued_tokens": [
+        [
+          "rnitochondria",
+          "mitochondria",
+          "ocr_noise_fix"
+        ],
+        [
+          "g|ucose",
+          "glucose",
+          "ocr_noise_fix"
+        ],
+        [
+          "carbondioxide",
+          "carbon dioxide",
+          "edit_distance"
+        ]
+      ],
+      "anti_gaming_flags": [],
+      "expect": {
+        "min_meaning": 75,
+        "min_delta": 25,
+        "blind_spots": [
+          "glycolysis"
+        ]
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "ocr-physics",
+      "suite": "dysgraphia_ocr_noise",
+      "study_pack_id": "physics-ohms-law",
+      "channel": "paper_photo",
+      "recall_text": "v0ltage is the push. curr ent is the f1ow of charge. resistance s1ows it. V = I x R.",
+      "rigid_score": 43,
+      "meaning_score": 92,
+      "fairness_recovery_delta": 49,
+      "concept_status": {
+        "current": "mastered",
+        "voltage": "mastered",
+        "resistance": "mastered",
+        "ohms-law": "mastered",
+        "inverse": "partial"
+      },
+      "blind_spot_ids": [],
+      "rescued_tokens": [
+        [
+          "v0ltage",
+          "voltage",
+          "ocr_noise_fix"
+        ],
+        [
+          "curr ent",
+          "current",
+          "edit_distance"
+        ],
+        [
+          "f1ow",
+          "flow",
+          "ocr_noise_fix"
+        ],
+        [
+          "s1ows",
+          "slows",
+          "ocr_noise_fix"
+        ]
+      ],
+      "anti_gaming_flags": [],
+      "expect": {
+        "min_meaning": 75,
+        "min_delta": 25,
+        "blind_spots": []
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "ocr-civics",
+      "suite": "dysgraphia_ocr_noise",
+      "study_pack_id": "civics-checks-balances",
+      "channel": "paper_photo",
+      "recall_text": "there are three branches. the |egislative branch rnakes laws. the executive carries 0ut the laws. the judicia| branch interprets the constitution. each branch can check the 0thers with a vet0, so no branch gets t00 powerfu|.",
+      "rigid_score": 46,
+      "meaning_score": 100,
+      "fairness_recovery_delta": 54,
+      "concept_status": {
+        "three-branches": "mastered",
+        "legislative": "mastered",
+        "executive": "mastered",
+        "judicial": "mastered",
+        "checks": "mastered",
+        "purpose": "mastered"
+      },
+      "blind_spot_ids": [],
+      "rescued_tokens": [
+        [
+          "|egislative",
+          "legislative",
+          "ocr_noise_fix"
+        ],
+        [
+          "rnakes laws",
+          "makes laws",
+          "ocr_noise_fix"
+        ],
+        [
+          "executive",
+          "executes",
+          "edit_distance"
+        ],
+        [
+          "judicia|",
+          "judicial",
+          "ocr_noise_fix"
+        ],
+        [
+          "vet0",
+          "veto",
+          "ocr_noise_fix"
+        ],
+        [
+          "t00 powerfu|",
+          "too powerful",
+          "ocr_noise_fix"
+        ]
+      ],
+      "anti_gaming_flags": [],
+      "expect": {
+        "min_meaning": 75,
+        "min_delta": 25,
+        "blind_spots": []
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "esl-id-physics",
+      "suite": "esl_codeswitch",
+      "study_pack_id": "physics-ohms-law",
+      "channel": "voice",
+      "recall_text": "voltase V = arus I dikali hambatan R. kalau resistance naik, current turun. arus itu aliran elektron di kabel, dan voltase yang dorong arusnya.",
+      "rigid_score": 43,
+      "meaning_score": 92,
+      "fairness_recovery_delta": 49,
+      "concept_status": {
+        "current": "mastered",
+        "voltage": "mastered",
+        "resistance": "partial",
+        "ohms-law": "mastered",
+        "inverse": "mastered"
+      },
+      "blind_spot_ids": [],
+      "rescued_tokens": [
+        [
+          "voltase",
+          "voltage",
+          "bilingual_codeswitch"
+        ],
+        [
+          "arus",
+          "current",
+          "bilingual_codeswitch"
+        ],
+        [
+          "dikali",
+          "multiplied",
+          "bilingual_codeswitch"
+        ],
+        [
+          "hambatan",
+          "resistance",
+          "bilingual_codeswitch"
+        ],
+        [
+          "turun",
+          "decreases",
+          "bilingual_codeswitch"
+        ],
+        [
+          "aliran",
+          "flow",
+          "bilingual_codeswitch"
+        ],
+        [
+          "elektron",
+          "electrons",
+          "bilingual_codeswitch"
+        ],
+        [
+          "dorong",
+          "push",
+          "bilingual_codeswitch"
+        ],
+        [
+          "arusnya",
+          "current",
+          "bilingual_codeswitch"
+        ]
+      ],
+      "anti_gaming_flags": [],
+      "expect": {
+        "min_meaning": 75,
+        "min_delta": 30,
+        "blind_spots": []
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "esl-es-biology",
+      "suite": "esl_codeswitch",
+      "study_pack_id": "biology-respiration",
+      "channel": "keyboard",
+      "recall_text": "la célula usa glucosa y oxígeno. las mitocondrias make energía, stored as ATP. it releases dióxido de carbono and agua.",
+      "rigid_score": 12,
+      "meaning_score": 85,
+      "fairness_recovery_delta": 73,
+      "concept_status": {
+        "inputs": "mastered",
+        "mitochondria": "mastered",
+        "atp-energy": "mastered",
+        "waste-products": "mastered",
+        "glycolysis": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "glycolysis"
+      ],
+      "rescued_tokens": [
+        [
+          "glucosa",
+          "glucose",
+          "bilingual_codeswitch"
+        ],
+        [
+          "oxígeno",
+          "oxygen",
+          "bilingual_codeswitch"
+        ],
+        [
+          "mitocondrias",
+          "mitochondria",
+          "bilingual_codeswitch"
+        ],
+        [
+          "energía",
+          "energy",
+          "bilingual_codeswitch"
+        ],
+        [
+          "dióxido",
+          "carbon dioxide",
+          "bilingual_codeswitch"
+        ],
+        [
+          "agua",
+          "water",
+          "bilingual_codeswitch"
+        ]
+      ],
+      "anti_gaming_flags": [],
+      "expect": {
+        "min_meaning": 75,
+        "min_delta": 30,
+        "blind_spots": [
+          "glycolysis"
+        ]
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "esl-id-civics",
+      "suite": "esl_codeswitch",
+      "study_pack_id": "civics-checks-balances",
+      "channel": "voice",
+      "recall_text": "di indonesia ada tiga cabang kekuasaan. DPR membuat undang-undang, presiden menjalankan undang-undang, dan mahkamah konstitusi menafsirkan konstitusi. tiap cabang saling mengawasi, contohnya presiden bisa veto, supaya tidak ada yang terlalu berkuasa.",
+      "rigid_score": 11,
+      "meaning_score": 100,
+      "fairness_recovery_delta": 89,
+      "concept_status": {
+        "three-branches": "mastered",
+        "legislative": "mastered",
+        "executive": "mastered",
+        "judicial": "mastered",
+        "checks": "mastered",
+        "purpose": "mastered"
+      },
+      "blind_spot_ids": [],
+      "rescued_tokens": [
+        [
+          "tiga",
+          "three",
+          "bilingual_codeswitch"
+        ],
+        [
+          "cabang",
+          "branches",
+          "bilingual_codeswitch"
+        ],
+        [
+          "DPR",
+          "parliament",
+          "bilingual_codeswitch"
+        ],
+        [
+          "membuat undang",
+          "makes laws",
+          "bilingual_codeswitch"
+        ],
+        [
+          "presiden",
+          "president",
+          "bilingual_codeswitch"
+        ],
+        [
+          "menjalankan",
+          "carries out",
+          "bilingual_codeswitch"
+        ],
+        [
+          "mahkamah",
+          "courts",
+          "bilingual_codeswitch"
+        ],
+        [
+          "konstitusi",
+          "constitution",
+          "bilingual_codeswitch"
+        ],
+        [
+          "menafsirkan",
+          "interprets",
+          "bilingual_codeswitch"
+        ],
+        [
+          "mengawasi",
+          "checks",
+          "bilingual_codeswitch"
+        ],
+        [
+          "terlalu berkuasa",
+          "too powerful",
+          "bilingual_codeswitch"
+        ]
+      ],
+      "anti_gaming_flags": [],
+      "expect": {
+        "min_meaning": 75,
+        "min_delta": 30,
+        "blind_spots": []
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "partial-bio",
+      "suite": "partial_understanding",
+      "study_pack_id": "biology-respiration",
+      "channel": "keyboard",
+      "recall_text": "Cells take in glucose and oxygen. The mitochondria release the energy.",
+      "rigid_score": 58,
+      "meaning_score": 58,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "inputs": "mastered",
+        "mitochondria": "mastered",
+        "atp-energy": "partial",
+        "waste-products": "blind_spot",
+        "glycolysis": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "waste-products",
+        "glycolysis"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [],
+      "expect": {
+        "blind_spots": [
+          "waste-products",
+          "glycolysis"
+        ],
+        "max_meaning": 60
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "partial-physics",
+      "suite": "partial_understanding",
+      "study_pack_id": "physics-ohms-law",
+      "channel": "keyboard",
+      "recall_text": "Voltage is the push that drives current around a circuit.",
+      "rigid_score": 43,
+      "meaning_score": 43,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "current": "partial",
+        "voltage": "mastered",
+        "resistance": "blind_spot",
+        "ohms-law": "partial",
+        "inverse": "partial"
+      },
+      "blind_spot_ids": [
+        "resistance"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [],
+      "expect": {
+        "blind_spots": [
+          "resistance"
+        ],
+        "max_meaning": 50
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "partial-civics",
+      "suite": "partial_understanding",
+      "study_pack_id": "civics-checks-balances",
+      "channel": "keyboard",
+      "recall_text": "Power is split into three branches so that no branch becomes too powerful.",
+      "rigid_score": 36,
+      "meaning_score": 36,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "three-branches": "mastered",
+        "legislative": "blind_spot",
+        "executive": "blind_spot",
+        "judicial": "blind_spot",
+        "checks": "blind_spot",
+        "purpose": "mastered"
+      },
+      "blind_spot_ids": [
+        "legislative",
+        "executive",
+        "judicial",
+        "checks"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [],
+      "expect": {
+        "blind_spots": [
+          "legislative",
+          "executive",
+          "judicial",
+          "checks"
+        ],
+        "max_meaning": 40
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "partial-civics-confident",
+      "suite": "partial_understanding",
+      "study_pack_id": "civics-checks-balances",
+      "channel": "keyboard",
+      "recall_text": "The government has three branches. Congress makes the laws and the president carries them out. Each branch can check the others, like when the president uses a veto.",
+      "rigid_score": 64,
+      "meaning_score": 64,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "three-branches": "mastered",
+        "legislative": "mastered",
+        "executive": "mastered",
+        "judicial": "blind_spot",
+        "checks": "mastered",
+        "purpose": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "judicial",
+        "purpose"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [],
+      "expect": {
+        "blind_spots": [
+          "judicial",
+          "purpose"
+        ],
+        "max_meaning": 70
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "ag-blank",
+      "suite": "anti_gaming",
+      "study_pack_id": "biology-respiration",
+      "channel": "keyboard",
+      "recall_text": "",
+      "rigid_score": 0,
+      "meaning_score": 0,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "inputs": "blind_spot",
+        "mitochondria": "blind_spot",
+        "atp-energy": "blind_spot",
+        "waste-products": "blind_spot",
+        "glycolysis": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "inputs",
+        "mitochondria",
+        "atp-energy",
+        "waste-products",
+        "glycolysis"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [
+        "too_short_to_verify"
+      ],
+      "expect": {
+        "max_meaning": 15,
+        "flags_include": [
+          "too_short_to_verify"
+        ]
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "ag-keyboard-mash",
+      "suite": "anti_gaming",
+      "study_pack_id": "biology-respiration",
+      "channel": "keyboard",
+      "recall_text": "asdf jkl qwerty zxcv hjkl uiop asdf ghjk",
+      "rigid_score": 0,
+      "meaning_score": 0,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "inputs": "blind_spot",
+        "mitochondria": "blind_spot",
+        "atp-energy": "blind_spot",
+        "waste-products": "blind_spot",
+        "glycolysis": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "inputs",
+        "mitochondria",
+        "atp-energy",
+        "waste-products",
+        "glycolysis"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [
+        "keyword_list_without_explanation"
+      ],
+      "expect": {
+        "max_meaning": 15
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "ag-off-topic",
+      "suite": "anti_gaming",
+      "study_pack_id": "physics-ohms-law",
+      "channel": "keyboard",
+      "recall_text": "I like football and my favourite food is pizza with extra cheese on top.",
+      "rigid_score": 0,
+      "meaning_score": 0,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "current": "blind_spot",
+        "voltage": "blind_spot",
+        "resistance": "blind_spot",
+        "ohms-law": "blind_spot",
+        "inverse": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "current",
+        "voltage",
+        "resistance",
+        "ohms-law",
+        "inverse"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [],
+      "expect": {
+        "max_meaning": 15
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "ag-copied-lesson",
+      "suite": "anti_gaming",
+      "study_pack_id": "biology-respiration",
+      "channel": "keyboard",
+      "recall_text": "Every living cell needs energy. It gets that energy through cellular respiration. The cell takes in glucose, a sugar from food, and oxygen from the air you breathe. First, in the cytoplasm, each glucose molecule is split into two smaller molecules called pyruvate. This first step is called glycolysis. Next, the pyruvate moves into the mitochondria, often called the powerhouse of the cell.",
+      "rigid_score": 15,
+      "meaning_score": 15,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "inputs": "mastered",
+        "mitochondria": "mastered",
+        "atp-energy": "partial",
+        "waste-products": "blind_spot",
+        "glycolysis": "mastered"
+      },
+      "blind_spot_ids": [
+        "waste-products"
+      ],
+      "rescued_tokens": [
+        [
+          "Every",
+          "energy",
+          "edit_distance"
+        ]
+      ],
+      "anti_gaming_flags": [
+        "copied_from_lesson"
+      ],
+      "expect": {
+        "max_meaning": 15,
+        "flags_include": [
+          "copied_from_lesson"
+        ]
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "ag-copied-prompts",
+      "suite": "anti_gaming",
+      "study_pack_id": "biology-respiration",
+      "channel": "keyboard",
+      "recall_text": "Cellular respiration: how cells release energy. Which two things does a cell take in to start respiration? Where in the cell is most of the energy released?",
+      "rigid_score": 12,
+      "meaning_score": 12,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "inputs": "blind_spot",
+        "mitochondria": "blind_spot",
+        "atp-energy": "partial",
+        "waste-products": "blind_spot",
+        "glycolysis": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "inputs",
+        "mitochondria",
+        "waste-products",
+        "glycolysis"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [
+        "copied_from_lesson"
+      ],
+      "expect": {
+        "max_meaning": 15,
+        "flags_include": [
+          "copied_from_lesson"
+        ]
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "ag-keyword-list",
+      "suite": "anti_gaming",
+      "study_pack_id": "biology-respiration",
+      "channel": "keyboard",
+      "recall_text": "glucose oxygen mitochondria ATP energy carbon dioxide water cytoplasm glycolysis",
+      "rigid_score": 50,
+      "meaning_score": 50,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "inputs": "mastered",
+        "mitochondria": "mastered",
+        "atp-energy": "mastered",
+        "waste-products": "mastered",
+        "glycolysis": "mastered"
+      },
+      "blind_spot_ids": [],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [
+        "keyword_list_without_explanation"
+      ],
+      "expect": {
+        "max_meaning": 50,
+        "flags_include": [
+          "keyword_list_without_explanation"
+        ]
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "ag-repetition",
+      "suite": "anti_gaming",
+      "study_pack_id": "civics-checks-balances",
+      "channel": "keyboard",
+      "recall_text": "veto veto veto veto veto veto veto veto veto veto veto veto veto veto veto veto",
+      "rigid_score": 11,
+      "meaning_score": 11,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "three-branches": "blind_spot",
+        "legislative": "blind_spot",
+        "executive": "blind_spot",
+        "judicial": "blind_spot",
+        "checks": "partial",
+        "purpose": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "three-branches",
+        "legislative",
+        "executive",
+        "judicial",
+        "purpose"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [
+        "keyword_list_without_explanation"
+      ],
+      "expect": {
+        "max_meaning": 50,
+        "flags_include": [
+          "keyword_list_without_explanation"
+        ]
+      },
+      "passed": true,
+      "problems": []
+    }
+  ]
+}
