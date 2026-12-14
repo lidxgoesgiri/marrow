@@ -1,0 +1,203 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* High-contrast mode reuses the components' dark variants (html.dark). */
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-link: var(--link);
+  --color-rule: var(--rule);
+  --color-rescued: var(--rescued);
+  --color-rescued-surface: var(--rescued-surface);
+  --color-blindspot: var(--blindspot);
+  --color-blindspot-surface: var(--blindspot-surface);
+  --color-penalty: var(--penalty);
+  --color-penalty-surface: var(--penalty-surface);
+
+  --font-sans: var(--font-reading);
+  --font-heading: var(--font-reading);
+  --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Menlo, monospace;
+
+  --text-base--line-height: 1.65;
+  --text-lg--line-height: 1.6;
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* Warm paper. Every text pair below is checked against WCAG 2.2 AA or better. */
+:root {
+  --font-reading: var(--font-atkinson), "Atkinson Hyperlegible", system-ui, sans-serif;
+
+  --background: #faf8f4;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --primary: #0e625b;
+  --primary-foreground: #ffffff;
+  --primary-hover: #0a4b45;
+  --secondary: #f3efe7;
+  --secondary-foreground: #18181b;
+  --muted: #f3efe7;
+  --muted-foreground: #47474e;
+  --accent: #f3efe7;
+  --accent-foreground: #18181b;
+  --destructive: #991b1b;
+  --border: #ddd5c7;
+  --border-strong: #78716c;
+  --input: #78716c;
+  --ring: #0e625b;
+  --link: #0e625b;
+  --rule: #ebe4d6;
+
+  --rescued: #14532d;
+  --rescued-surface: #ecfdf5;
+  --blindspot: #9a3412;
+  --blindspot-surface: #fff7ed;
+  --penalty: #991b1b;
+  --penalty-surface: #fef2f2;
+
+  --radius: 0.75rem;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ffffff;
+  --card: #141414;
+  --card-foreground: #ffffff;
+  --popover: #141414;
+  --popover-foreground: #ffffff;
+  --primary: #facc15;
+  --primary-foreground: #0a0a0a;
+  --primary-hover: #fde047;
+  --secondary: #1f1f1f;
+  --secondary-foreground: #ffffff;
+  --muted: #1f1f1f;
+  --muted-foreground: #e4e4e7;
+  --accent: #1f1f1f;
+  --accent-foreground: #ffffff;
+  --destructive: #fca5a5;
+  --border: #52525b;
+  --border-strong: #facc15;
+  --input: #a1a1aa;
+  --ring: #facc15;
+  --link: #facc15;
+  --rule: #262626;
+
+  --rescued: #86efac;
+  --rescued-surface: #052e16;
+  --blindspot: #fdba74;
+  --blindspot-surface: #431407;
+  --penalty: #fca5a5;
+  --penalty-surface: #450a0a;
+  color-scheme: dark;
+}
+
+html[data-font="system"] {
+  --font-reading: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+html[data-text="115"] {
+  font-size: 115%;
+}
+html[data-text="130"] {
+  font-size: 130%;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    @apply bg-background text-foreground;
+    line-height: 1.65;
+    font-variant-ligatures: none;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+    line-height: 1.2;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Grids default to one fluid column, so long words never force sideways scrolling.
+     Any grid-cols-* utility still wins at its breakpoint. */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 22%, transparent);
+  }
+}
+
+/* Faint notebook ruling that tracks the text's own line height. */
+@utility ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(1lh - 1px),
+    var(--rule) calc(1lh - 1px),
+    var(--rule) 1lh
+  );
+  background-attachment: local;
+}
+
+/* Unlayered on purpose: beats the components' outline-none so focus is always visible. */
+:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  [data-status] {
+    border: 1px solid CanvasText;
+  }
+}

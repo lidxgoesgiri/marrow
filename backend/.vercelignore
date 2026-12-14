@@ -1,0 +1,8 @@
+# Never upload local secrets or caches.
+.env
+.env.*
+.venv
+__pycache__
+.pytest_cache
+.ruff_cache
+.hypothesis

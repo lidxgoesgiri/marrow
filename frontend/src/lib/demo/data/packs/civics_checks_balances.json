@@ -1,0 +1,109 @@
+{
+  "id": "civics-checks-balances",
+  "title": "Checks and balances in a democracy",
+  "subject": "Civics",
+  "reading_level": "Grade 8-10, plain language",
+  "source_text": "In many democracies, power is split into three branches. The legislative branch, such as a parliament or congress, makes the laws. The executive branch, led by a president or prime minister, carries out the laws. The judicial branch, made up of the courts, interprets the laws and decides whether they follow the constitution. Each branch can limit the others. This is called checks and balances. For example, a president can veto a law, the legislature can override a veto, and the courts can strike down a law that breaks the constitution. Checks and balances stop any one branch from becoming too powerful.",
+  "concepts": [
+    {
+      "id": "three-branches",
+      "label": "Power is split into three branches",
+      "plain_definition": "Government power is split into three branches, so no single group holds all of it.",
+      "weight": 2,
+      "key_terms": [
+        {"term": "three", "aliases": ["3", "separation of powers"]},
+        {"term": "branches", "aliases": []}
+      ],
+      "micro_check": {
+        "prompt": "How is power divided in many democracies?",
+        "plain_hint": "Power is split into three branches: legislative, executive, and judicial."
+      }
+    },
+    {
+      "id": "legislative",
+      "label": "The legislative branch makes the laws",
+      "plain_definition": "The legislative branch, such as a parliament or congress, makes the laws.",
+      "weight": 2,
+      "key_terms": [
+        {"term": "legislative", "aliases": ["legislature", "parliament", "congress", "lawmakers"]},
+        {"term": "makes laws", "aliases": ["writes laws", "passes laws", "creates laws", "law making"]}
+      ],
+      "micro_check": {
+        "prompt": "Which branch makes the laws?",
+        "plain_hint": "The legislative branch, such as a parliament or congress, makes the laws."
+      }
+    },
+    {
+      "id": "executive",
+      "label": "The executive branch carries out the laws",
+      "plain_definition": "The executive branch, led by a president or prime minister, carries out the laws.",
+      "weight": 2,
+      "key_terms": [
+        {"term": "executive", "aliases": ["president", "prime minister"]},
+        {"term": "carries out", "aliases": ["carry out", "enforces", "executes", "applies", "implements", "runs"]}
+      ],
+      "micro_check": {
+        "prompt": "What does the executive branch do with the laws?",
+        "plain_hint": "The executive branch, led by a president or prime minister, carries out the laws."
+      }
+    },
+    {
+      "id": "judicial",
+      "label": "The judicial branch interprets the laws",
+      "plain_definition": "The courts interpret the laws and decide whether they follow the constitution.",
+      "weight": 2,
+      "key_terms": [
+        {"term": "judicial", "aliases": ["courts", "judges", "supreme court"]},
+        {"term": "interprets", "aliases": ["constitution", "constitutional", "unconstitutional"]}
+      ],
+      "micro_check": {
+        "prompt": "What do the courts do with the laws?",
+        "plain_hint": "The courts interpret the laws and decide whether they follow the constitution."
+      }
+    },
+    {
+      "id": "checks",
+      "label": "Each branch can limit the others",
+      "plain_definition": "Each branch can check the others, for example with a veto. This is called checks and balances.",
+      "weight": 3,
+      "key_terms": [
+        {"term": "checks", "aliases": ["checks and balances", "balances", "limits"]},
+        {"term": "veto", "aliases": ["override", "impeach", "impeachment", "strike down", "struck down"]}
+      ],
+      "micro_check": {
+        "prompt": "Name one way a branch can limit another branch.",
+        "plain_hint": "A president can veto a law, the legislature can override a veto, and courts can strike down a law."
+      }
+    },
+    {
+      "id": "purpose",
+      "label": "No branch becomes too powerful",
+      "plain_definition": "Checks and balances stop any one branch from becoming too powerful.",
+      "weight": 3,
+      "key_terms": [
+        {"term": "too powerful", "aliases": ["too much power", "abuse of power", "tyranny", "dictator", "dictatorship", "absolute power", "power grab"]}
+      ],
+      "micro_check": {
+        "prompt": "Why do democracies use checks and balances?",
+        "plain_hint": "They stop any one branch from becoming too powerful."
+      }
+    }
+  ],
+  "causal_links": [
+    {
+      "id": "checks-prevent-abuse",
+      "cause_concept_id": "checks",
+      "effect_concept_id": "purpose",
+      "connectors": ["so that", "so no"],
+      "description": "Branches limiting each other stops any one branch from becoming too powerful."
+    },
+    {
+      "id": "veto-checks-legislature",
+      "cause_concept_id": "checks",
+      "effect_concept_id": "legislative",
+      "connectors": [],
+      "description": "A veto can stop a law the legislature passed."
+    }
+  ],
+  "is_synthetic": true
+}

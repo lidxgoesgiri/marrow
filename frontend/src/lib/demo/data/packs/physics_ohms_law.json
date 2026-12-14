@@ -1,0 +1,100 @@
+{
+  "id": "physics-ohms-law",
+  "title": "Ohm's law: voltage, current, and resistance",
+  "subject": "Physics",
+  "reading_level": "Grade 8-10, plain language",
+  "source_text": "Electric current is the flow of electric charge through a circuit. The charge is carried by tiny particles called electrons. Current is measured in amperes. Voltage is the push that drives the current around the circuit. It is measured in volts. Resistance is how much a material slows the current down. It is measured in ohms. Ohm's law links all three: voltage equals current multiplied by resistance, written V = I × R. So if the voltage stays the same and the resistance goes up, the current goes down. Thin or long wires have more resistance than thick or short wires.",
+  "concepts": [
+    {
+      "id": "current",
+      "label": "Current is a flow of charge",
+      "plain_definition": "Electric current is the flow of electric charge, carried by electrons.",
+      "weight": 2,
+      "key_terms": [
+        {"term": "current", "aliases": ["electric current"]},
+        {"term": "flow", "aliases": ["flowing", "moving", "movement"]},
+        {"term": "charge", "aliases": ["electrons"]}
+      ],
+      "micro_check": {
+        "prompt": "What is electric current?",
+        "plain_hint": "Current is the flow of electric charge, carried by electrons, through a circuit."
+      }
+    },
+    {
+      "id": "voltage",
+      "label": "Voltage pushes the current",
+      "plain_definition": "Voltage is the push that drives current around a circuit. It is measured in volts.",
+      "weight": 2,
+      "key_terms": [
+        {"term": "voltage", "aliases": ["potential difference", "volts"]},
+        {"term": "push", "aliases": ["pushing", "drives", "force", "pressure"]}
+      ],
+      "micro_check": {
+        "prompt": "What does voltage do to the current?",
+        "plain_hint": "Voltage is the push that drives the current around the circuit."
+      }
+    },
+    {
+      "id": "resistance",
+      "label": "Resistance slows the current",
+      "plain_definition": "Resistance is how much a material slows the current down. It is measured in ohms.",
+      "weight": 2,
+      "key_terms": [
+        {"term": "resistance", "aliases": ["ohms"]},
+        {"term": "slows", "aliases": ["reduces", "opposes", "limits", "blocks", "resists"]}
+      ],
+      "micro_check": {
+        "prompt": "What does resistance do to the current?",
+        "plain_hint": "Resistance slows the current down, like a narrow pipe slows water."
+      }
+    },
+    {
+      "id": "ohms-law",
+      "label": "Voltage equals current times resistance",
+      "plain_definition": "Ohm's law: voltage equals current multiplied by resistance, written V = I × R.",
+      "weight": 3,
+      "key_terms": [
+        {"term": "voltage", "aliases": []},
+        {"term": "current", "aliases": []},
+        {"term": "resistance", "aliases": []},
+        {"term": "multiplied", "aliases": ["times", "multiply", "product", "v i r", "v ir", "v i x r"]}
+      ],
+      "micro_check": {
+        "prompt": "How do voltage, current, and resistance connect in Ohm's law?",
+        "plain_hint": "Voltage equals current multiplied by resistance: V = I × R."
+      }
+    },
+    {
+      "id": "inverse",
+      "label": "More resistance means less current",
+      "plain_definition": "If the voltage stays the same and the resistance goes up, the current goes down.",
+      "weight": 3,
+      "key_terms": [
+        {"term": "resistance", "aliases": []},
+        {"term": "current", "aliases": []},
+        {"term": "decreases", "aliases": ["down", "less", "lower", "drops", "falls", "smaller"]}
+      ],
+      "micro_check": {
+        "prompt": "If the voltage stays the same and the resistance goes up, what happens to the current?",
+        "plain_hint": "The current goes down. More resistance means less current."
+      }
+    }
+  ],
+  "causal_links": [
+    {
+      "id": "voltage-drives-current",
+      "cause_concept_id": "voltage",
+      "effect_concept_id": "current",
+      "connectors": [],
+      "description": "Voltage pushes charge around the circuit, which makes a current."
+    },
+    {
+      "id": "resistance-limits-current",
+      "cause_concept_id": "resistance",
+      "effect_concept_id": "current",
+      "connectors": ["goes up", "goes down"],
+      "description": "More resistance lets less current through."
+    }
+  ],
+  "is_synthetic": true
+}

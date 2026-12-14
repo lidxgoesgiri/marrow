@@ -1,0 +1,12 @@
+# Upload only what the build needs; everything else stays local.
+/*
+!src
+!public
+!scripts
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!next.config.ts
+!tsconfig.json
+!vercel.json
+public/ocr
