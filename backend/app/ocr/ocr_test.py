@@ -113,3 +113,21 @@ def test_photo_with_too_many_pixels_is_rejected_before_decoding():
     with pytest.raises(AppError) as error:
         clean_image(buffer.getvalue())
     assert error.value.status == 422
+
+
+def test_gemini_request_follows_gemini_3_guidance():
+    sent = {}
+
+    def reply(request: httpx.Request) -> httpx.Response:
+        sent["body"] = json.loads(request.content)
+        sent["key"] = request.headers["x-goog-api-key"]
+        text = json.dumps({"text": "glukosa", "legibility": "high"})
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": text}]}}]})
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(reply))
+    asyncio.run(transcribe(b"jpeg-bytes", "learner-key", settings(), client))
+    config = sent["body"]["generationConfig"]
+    assert "temperature" not in config  # Gemini 3: keep the default 1.0
+    assert config["thinkingConfig"] == {"thinkingLevel": "low"}
+    assert config["responseJsonSchema"]["required"] == ["text", "legibility"]
+    assert sent["key"] == "learner-key"
