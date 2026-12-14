@@ -4,7 +4,7 @@ from datetime import date, timedelta
 
 from app.audit.envelope import RepairState, SealedAudit
 from app.audit.model import ConceptStatus
-from app.audit.semantic_engine import grade
+from app.audit.semantic_engine import copied_from_lesson, grade, weighted_percent
 from app.audit.service import collect_rescues, half_up, join_words
 from app.normalize.tokenizer import content_tokens, tokenize
 from app.platform.apperr import AppError
@@ -19,17 +19,6 @@ def _status(concept: ConceptNode, covered: list[str]) -> ConceptStatus:
     if len(covered) == len(concept.key_terms):
         return "mastered"
     return "partial" if covered else "blind_spot"
-
-
-def _copies_the_lesson(answer: str, concept: ConceptNode, source_text: str) -> bool:
-    words = [t.norm for t in tokenize(answer)]
-    if len(words) < COPY_MIN_WORDS:
-        return False
-    phrase = f" {' '.join(words)} "
-    for reference in (concept.micro_check.plain_hint, concept.plain_definition, source_text):
-        if phrase in f" {' '.join(t.norm for t in tokenize(reference))} ":
-            return True
-    return False
 
 
 def _feedback(concept: ConceptNode, covered: list[str], rescued: list) -> str:
@@ -66,7 +55,7 @@ def apply_repairs(
         rescued = []
         if sum(len(w.norm) >= 2 for w in content_tokens(tokens)) < 2:
             feedback = "Write a few words about this idea, then check again."
-        elif _copies_the_lesson(answer.answer_text, concept, pack.source_text):
+        elif copied_from_lesson(pack, tokens, min_tokens=COPY_MIN_WORDS):
             feedback = "That matches the hint word for word. Try saying it in your own words."
         else:
             found = next(
@@ -105,12 +94,14 @@ def apply_repairs(
             )
         )
 
-    total = sum(c.weight for c in pack.concepts)
-    extra = sum(
-        c.weight * (len(covered[c.id]) - len(original[c.id])) / len(c.key_terms)
-        for c in pack.concepts
+    # Round each total once, so a repaired score equals a fresh audit with the same terms.
+    before = half_up(
+        weighted_percent((c.weight, len(original[c.id]), len(c.key_terms)) for c in pack.concepts)
     )
-    updated = min(100, report.meaning_score + half_up(100 * extra / total))
+    after = half_up(
+        weighted_percent((c.weight, len(covered[c.id]), len(c.key_terms)) for c in pack.concepts)
+    )
+    updated = min(100, report.meaning_score + after - before)
     state = RepairState(
         covered={
             cid: [t for t in terms if t not in original[cid]] for cid, terms in covered.items()

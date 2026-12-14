@@ -1,8 +1,11 @@
 """Invariants that must hold for any input, checked with generated text."""
 
+from fractions import Fraction
+
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from app.audit.semantic_engine import weighted_percent
 from app.audit.service import audit_recall
 from app.demo.catalog import study_packs
 from app.normalize.tokenizer import stem
@@ -69,3 +72,23 @@ keyboard_mash = st.lists(
 def test_keyboard_mash_never_passes(pack, words):
     report = audit_recall(pack, " ".join(words), channel="keyboard", jol_confidence=50)
     assert report.meaning_score <= 15
+
+
+shapes = st.lists(
+    st.tuples(st.integers(1, 5), st.integers(1, 6)).flatmap(
+        lambda wn: st.tuples(st.just(wn[0]), st.integers(0, wn[1]), st.just(wn[1]))
+    ),
+    min_size=1,
+    max_size=8,
+)
+
+
+@settings(derandomize=True, max_examples=500)
+@given(parts=shapes)
+def test_weighted_percent_is_the_exact_fraction_correctly_rounded(parts):
+    # Exact arithmetic means the offline TypeScript engine gets the same float, whatever
+    # order or summation method it uses.
+    exact = (
+        Fraction(100) * sum(Fraction(w * c, n) for w, c, n in parts) / sum(w for w, _, _ in parts)
+    )
+    assert weighted_percent(parts) == float(exact)

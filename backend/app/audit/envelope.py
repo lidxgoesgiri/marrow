@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ValidationError
 
 from app.audit.model import SemanticAuditReport, SignedAuditEnvelope
 from app.platform.apperr import AppError
@@ -41,4 +41,12 @@ def unseal(envelope: SignedAuditEnvelope, now: datetime | None = None) -> Sealed
         payload = verify(envelope, get_settings().hmac_secret, now or datetime.now(UTC))
     except EnvelopeError as exc:
         raise AppError(401, exc.code, exc.detail) from exc
-    return SealedAudit.model_validate(payload)
+    try:
+        return SealedAudit.model_validate(payload)
+    except ValidationError as exc:
+        # Signed by us, but in a shape from before a deploy that changed the models.
+        raise AppError(
+            401,
+            "rules_version_mismatch",
+            "This result was graded by an older version. Check your recall again.",
+        ) from exc

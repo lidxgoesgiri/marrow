@@ -45,7 +45,7 @@ def test_partial_progress_carries_over_to_the_next_round():
     assert first.repair.updated_score == 64 + 7  # half of a weight-2 concept out of 14
     second, outcomes = apply_repairs(first, [answer("judicial", "they interpret the constitution")])
     assert outcomes[0].status_after == "mastered"
-    assert second.repair.updated_score == 64 + 14
+    assert second.repair.updated_score == 79  # same as a fresh audit with these terms
     assert second.repair.repaired_ids == ["judicial"]
 
 
@@ -77,3 +77,10 @@ def test_spaced_reviews_revisit_every_idea_that_was_not_mastered():
         ("judicial", 7, "2026-12-21"),
         ("purpose", 7, "2026-12-21"),
     ]
+
+
+def test_hint_with_a_word_in_front_is_still_a_copy():
+    hint = find_pack("biology-respiration").concept("glycolysis").micro_check.plain_hint
+    sealed, outcomes = apply_repairs(sealed_for("maya"), [answer("glycolysis", "ok " + hint)])
+    assert outcomes[0].repaired is False
+    assert sealed.repair.updated_score == 85

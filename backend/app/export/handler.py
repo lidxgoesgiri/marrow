@@ -1,4 +1,4 @@
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Response
 from pydantic import BaseModel, Field
@@ -9,6 +9,7 @@ from app.export.html_proof import build_proof_html
 from app.export.ics_builder import build_review_ics
 from app.platform.problems import problem_responses
 from app.platform.ratelimit import limit
+from app.repair.model import StudyDay
 
 router = APIRouter(tags=["export"], dependencies=[Depends(limit("export", 30))])
 
@@ -22,8 +23,9 @@ class ProofRequest(BaseModel):
 
 class CalendarRequest(BaseModel):
     envelope: SignedAuditEnvelope
-    base_date_iso: date | None = Field(
-        default=None, description="Study day; defaults to today (UTC)."
+    base_date_iso: StudyDay | None = Field(
+        default=None,
+        description="The learner's local study day; review dates count from it. Defaults to today (UTC).",
     )
 
 

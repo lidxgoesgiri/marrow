@@ -11,6 +11,7 @@ operations identical so both produce the same numbers.
 """
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Literal
 
@@ -69,6 +70,8 @@ CAUSAL_WORDS = frozenset(
         "stops",
         "prevent",
         "prevents",
+        "result",
+        "results",
         "limit",
         "limits",
         "keep",
@@ -76,8 +79,21 @@ CAUSAL_WORDS = frozenset(
     ]
 )
 CAUSAL_SYMBOLS = ("->", "→", "=>", "=")
-# Symbols that show a learner relating ideas even in note form ("glucose + o2 -> atp").
-RELATION_SYMBOLS = (*CAUSAL_SYMBOLS, "+", ":")
+# Marks that relate ideas in note form ("glucose + o2 -> atp"); each counts like a joining word.
+# Longest first, so "=>" is one mark and not "=" plus ">".
+RELATION_MARKS = re.compile(
+    "|".join(map(re.escape, sorted((*CAUSAL_SYMBOLS, "+", ":"), key=len, reverse=True)))
+)
+# Articles and possessives add no explanation: "the glucose the oxygen" is still a list.
+ARTICLES = frozenset(
+    "a an the this these those my your our their his her its some any si sang para "
+    "el la los las un una unos unas su sus".split()
+)
+# Lowest common multiple of 1..6, the most key terms a concept can have.
+TERM_LCM = 60
+COPY_RATIO = 0.8
+# Four-word runs shared with the lesson that mark a paste, even padded or cut into pieces.
+COPY_RUNS = 25
 
 TOO_SHORT_CAP = 15
 COPIED_CAP = 15
@@ -204,18 +220,26 @@ def _has_connector(link: CausalLink, sentence: str, tokens: list[Token]) -> bool
 def _explains(
     link: CausalLink, graded: dict[str, ConceptGrade], text: str, tokens: list[Token]
 ) -> bool:
+    # One pass per side, then one connector check per sentence: linear in the number of
+    # hits, so a long repetitive recall cannot turn this into a pairwise loop.
+    effect_spans: dict[int, set[tuple[int, int]]] = {}
+    for effect in graded[link.effect_concept_id].hits:
+        effect_spans.setdefault(effect.sentence, set()).add((effect.start, effect.end))
+    candidates = {
+        cause.sentence
+        for cause in graded[link.cause_concept_id].hits
+        if effect_spans.get(cause.sentence, set()) - {(cause.start, cause.end)}
+    }
+    if not candidates:
+        return False
     spans = sentence_spans(text)
-    for cause in graded[link.cause_concept_id].hits:
-        for effect in graded[link.effect_concept_id].hits:
-            if cause.sentence != effect.sentence or (cause.start, cause.end) == (
-                effect.start,
-                effect.end,
-            ):
-                continue
-            start, end = spans[cause.sentence]
-            in_sentence = [t for t in tokens if t.sentence == cause.sentence]
-            if _has_connector(link, text[start:end], in_sentence):
-                return True
+    by_sentence: dict[int, list[Token]] = {}
+    for token in tokens:
+        by_sentence.setdefault(token.sentence, []).append(token)
+    for index in sorted(candidates):
+        start, end = spans[index]
+        if _has_connector(link, text[start:end], by_sentence[index]):
+            return True
     return False
 
 
@@ -236,11 +260,29 @@ def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Gradin
             (covered if found else missing).append(key_term.term)
         hits.sort(key=lambda h: h.start)
         graded.append(ConceptGrade(concept, tuple(hits), tuple(covered), tuple(missing)))
-    total = sum(c.weight for c in pack.concepts)
-    score = 100 * sum(g.concept.weight * g.earned for g in graded) / total
+    score = weighted_percent(
+        (g.concept.weight, len(g.covered), len(g.concept.key_terms)) for g in graded
+    )
     by_id = {g.concept.id: g for g in graded}
     links = tuple(link.id for link in pack.causal_links if _explains(link, by_id, text, tokens))
     return Grading(tuple(graded), links, score)
+
+
+def weighted_percent(parts: Iterable[tuple[int, int, int]]) -> float:
+    """100 x the weighted share of covered key terms, from (weight, covered, total) per concept.
+
+    Integers and a single division, so the offline TypeScript engine gets the identical float
+    whatever summation it uses (Python's sum() of floats is compensated; a JS loop is not).
+    """
+    numerator = denominator = 0
+    for weight, covered, total in parts:
+        numerator += weight * covered * (TERM_LCM // total)
+        denominator += weight * TERM_LCM
+    return 100 * numerator / denominator
+
+
+def _runs(norms: list[str]) -> list[tuple[str, ...]]:
+    return [tuple(norms[i : i + 4]) for i in range(len(norms) - 3)]
 
 
 def _shingles(tokens: list[Token]) -> list[tuple[str, ...]]:
@@ -252,27 +294,31 @@ def _shingles(tokens: list[Token]) -> list[tuple[str, ...]]:
     return [tuple(n[i : i + 4]) for n in runs.values() for i in range(len(n) - 3)]
 
 
-def _copied_from_lesson(pack: StudyPack, tokens: list[Token]) -> bool:
-    if len(tokens) < 12:
+def copied_from_lesson(pack: StudyPack, tokens: list[Token], min_tokens: int = 12) -> bool:
+    """Mostly the lesson's own words, or many long runs of them."""
+    if len(tokens) < min_tokens:
         return False
     pieces = [pack.title, pack.source_text] + [
         text
         for c in pack.concepts
         for text in (c.label, c.plain_definition, c.micro_check.prompt, c.micro_check.plain_hint)
     ]
-    known = {shingle for piece in pieces for shingle in _shingles(tokenize(piece))}
+    known = {run for piece in pieces for run in _runs([t.norm for t in tokenize(piece)])}
     mine = _shingles(tokens)
-    return bool(mine) and sum(s in known for s in mine) / len(mine) >= 0.8
+    if mine and sum(s in known for s in mine) / len(mine) >= COPY_RATIO:
+        return True
+    # Pasted text padded with junk, or cut into short pieces, still repeats the lesson's runs.
+    return sum(run in known for run in _runs([t.norm for t in tokens])) >= COPY_RUNS
 
 
 def _keyword_list(text: str, tokens: list[Token], words: list[Token]) -> bool:
     if not tokens:
         return False
-    listing = (
-        len(words) >= 5
-        and not any(symbol in text for symbol in RELATION_SYMBOLS)
-        and sum(t.stop for t in tokens) / len(tokens) < 0.15
-    )
+    # Share of joining words and relation marks in everything written: one "Notes:" in front
+    # of a list of terms does not turn the list into an explanation.
+    marks = len(RELATION_MARKS.findall(text))
+    glue = sum(t.stop and t.norm not in ARTICLES for t in tokens) + marks
+    listing = len(words) >= 5 and glue / (len(tokens) + marks) < 0.15
     repeating = len(tokens) > 12 and len({t.norm for t in tokens}) / len(tokens) < 0.35
     return listing or repeating
 
@@ -285,7 +331,7 @@ def screen(pack: StudyPack, text: str, tokens: list[Token]) -> tuple[list[AntiGa
     if sum(len(w.norm) >= 2 for w in words) < 4:
         flags.append("too_short_to_verify")
         cap = min(cap, TOO_SHORT_CAP)
-    if _copied_from_lesson(pack, tokens):
+    if copied_from_lesson(pack, tokens):
         flags.append("copied_from_lesson")
         cap = min(cap, COPIED_CAP)
     if _keyword_list(text, tokens, words):

@@ -3,6 +3,7 @@
 import time
 from io import BytesIO
 
+import pytest
 from PIL import Image
 
 PROBLEM = "application/problem+json"
@@ -237,3 +238,44 @@ def test_forwarded_ip_header_is_ignored_off_vercel(client):
         for n in range(11)
     ]
     assert statuses[10] == 429
+
+
+def test_review_dates_follow_the_learners_local_day(client):
+    envelope = audit(client, maya(client)).json()["envelope"]
+    repaired = client.post(
+        "/api/v1/audits/repair",
+        json={
+            "envelope": envelope,
+            "responses": [{"concept_id": "glycolysis", "answer_text": "x y"}],
+            "base_date_iso": "2026-12-15",
+        },
+    )
+    assert [r["due_date"] for r in repaired.json()["spaced_reviews"]] == [
+        "2026-12-18",
+        "2026-12-22",
+    ]
+
+
+def test_unexpected_errors_reach_the_browser_as_problem_json(client):
+    def boom():
+        raise RuntimeError("private learner text")
+
+    client.app.add_api_route("/api/v1/boom", boom)
+    response = client.get("/api/v1/boom", headers={"Origin": "http://localhost:3000"})
+    assert response.status_code == 500
+    assert response.headers["content-type"].startswith(PROBLEM)
+    assert response.headers["access-control-allow-origin"] == "http://localhost:3000"
+    assert response.headers["x-request-id"]
+    assert "private learner text" not in response.text
+
+
+@pytest.mark.parametrize("path", ["/api/v1/audits/repair", "/api/v1/exports/spaced-ics"])
+def test_far_future_study_day_is_rejected_not_crashed(client, path):
+    body = {
+        "envelope": audit(client, maya(client)).json()["envelope"],
+        "base_date_iso": "9999-12-30",
+    }
+    if path.endswith("repair"):
+        body["responses"] = [{"concept_id": "glycolysis", "answer_text": "x y"}]
+    response = client.post(path, json=body)
+    assert response.status_code == 422

@@ -4,7 +4,7 @@ import re
 from datetime import date, datetime, timedelta
 
 from app.audit.envelope import SealedAudit
-from app.repair.service import REVIEW_DAYS
+from app.repair.service import REVIEW_DAYS, spaced_reviews
 
 _CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
 
@@ -30,17 +30,7 @@ def _fold(line: str) -> str:
 
 
 def build_review_ics(sealed: SealedAudit, base_date: date, now: datetime) -> str:
-    pack, report = sealed.pack, sealed.report
-    weak = [item for item in report.concept_results if item.status != "mastered"]
-    if weak:
-        steps = []
-        for item in weak:
-            concept = pack.concept(item.concept_id)
-            steps.append(f"- {item.label}: {concept.micro_check.prompt if concept else item.label}")
-    else:
-        steps = ["- Recall the whole lesson from memory."]
-    description = "Recall from memory first, then check your notes.\n" + "\n".join(steps)
-
+    reviews = spaced_reviews(sealed, base_date)
     lines = [
         "BEGIN:VCALENDAR",
         "VERSION:2.0",
@@ -50,13 +40,17 @@ def build_review_ics(sealed: SealedAudit, base_date: date, now: datetime) -> str
     ]
     for days in REVIEW_DAYS:
         day = base_date + timedelta(days=days)
+        steps = [f"- {r.label}: {r.prompt}" for r in reviews if r.interval_days == days]
+        description = "Recall from memory first, then check your notes.\n" + "\n".join(
+            steps or ["- Recall the whole lesson from memory."]
+        )
         lines += [
             "BEGIN:VEVENT",
-            f"UID:marrow-{report.audit_id}-day{days}",
+            f"UID:marrow-{sealed.report.audit_id}-day{days}",
             f"DTSTAMP:{now:%Y%m%dT%H%M%SZ}",
             f"DTSTART;VALUE=DATE:{day:%Y%m%d}",
             f"DTEND;VALUE=DATE:{day + timedelta(days=1):%Y%m%d}",
-            f"SUMMARY:{_text(f'Marrow review (day {days}): {pack.title}')}",
+            f"SUMMARY:{_text(f'Marrow review (day {days}): {sealed.pack.title}')}",
             f"DESCRIPTION:{_text(description)}",
             "TRANSP:TRANSPARENT",
             "END:VEVENT",
