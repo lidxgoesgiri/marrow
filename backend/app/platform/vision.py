@@ -18,6 +18,14 @@ PROMPT = (
     'or add words. Reply as JSON: {"text": string, "legibility": "high" | "medium" | "low"}.'
 )
 CONFIDENCE = {"high": 0.9, "medium": 0.6, "low": 0.3}
+TRANSCRIPT_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "text": {"type": "string"},
+        "legibility": {"type": "string", "enum": list(CONFIDENCE)},
+    },
+    "required": ["text", "legibility"],
+}
 
 
 class VisionUnavailable(Exception):
@@ -36,7 +44,13 @@ async def gemini_transcribe(
                 ]
             }
         ],
-        "generationConfig": {"responseMimeType": "application/json", "temperature": 0},
+        # Gemini 3: keep the default temperature (lower values can loop); low thinking is
+        # enough to copy text and keeps latency down.
+        "generationConfig": {
+            "responseMimeType": "application/json",
+            "responseJsonSchema": TRANSCRIPT_SCHEMA,
+            "thinkingConfig": {"thinkingLevel": "low"},
+        },
     }
     try:
         response = await client.post(

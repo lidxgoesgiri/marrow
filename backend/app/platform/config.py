@@ -33,6 +33,6 @@ def get_settings() -> Settings:
         cors_origins=tuple(o.strip() for o in origins.split(",") if o.strip()),
         ocr_provider=os.environ.get("MARROW_OCR_PROVIDER", "none"),
         gemini_api_key=os.environ.get("GEMINI_API_KEY") or None,
-        gemini_model=os.environ.get("MARROW_GEMINI_MODEL", "gemini-3.8-flash"),
+        gemini_model=os.environ.get("MARROW_GEMINI_MODEL", "gemini-3.1-flash-lite"),
         allow_byok=os.environ.get("MARROW_ALLOW_BYOK", "true").lower() == "true",
     )
