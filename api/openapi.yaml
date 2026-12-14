@@ -1,0 +1,1932 @@
+openapi: 3.1.0
+info:
+  title: Marrow API
+  description: 'Stateless grading service for Marrow, an active-recall studio that grades understanding,
+    not spelling or handwriting. No accounts, no database, no stored learner data: results travel back
+    to the browser in a signed envelope. Every endpoint has an offline twin in the web app, so learning
+    keeps working without a connection.'
+  version: 0.1.0
+paths:
+  /api/v1/health:
+    get:
+      tags:
+      - platform
+      summary: Liveness and grading rules
+      operationId: health_api_v1_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
+  /api/v1/demo:
+    get:
+      tags:
+      - demo
+      summary: Bundled lessons and synthetic learners
+      operationId: demo_api_v1_demo_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DemoBundle'
+  /api/v1/study-packs/extract:
+    post:
+      tags:
+      - study
+      summary: Build a concept answer key from pasted notes, a .txt file, or a text PDF
+      operationId: extract_api_v1_study_packs_extract_post
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_extract_api_v1_study_packs_extract_post'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ExtractResponse'
+        '413':
+          description: Request Entity Too Large
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                  instance:
+                    type: string
+                    title: Instance
+                  code:
+                    type: string
+                    title: Code
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                type: object
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                  instance:
+                    type: string
+                    title: Instance
+                  code:
+                    type: string
+                    title: Code
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                type: object
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                  instance:
+                    type: string
+                    title: Instance
+                  code:
+                    type: string
+                    title: Code
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                type: object
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                  instance:
+                    type: string
+                    title: Instance
+                  code:
+                    type: string
+                    title: Code
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                type: object
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+  /api/v1/ocr/transcribe:
+    post:
+      tags:
+      - ocr
+      summary: Clean a paper-photo upload and optionally transcribe it on the server
+      operationId: transcribe_photo_api_v1_ocr_transcribe_post
+      parameters:
+      - name: x-gemini-key
+        in: header
+        required: false
+        schema:
+          anyOf:
+          - type: string
+            maxLength: 200
+          - type: 'null'
+          description: Optional own API key
+          title: X-Gemini-Key
+        description: Optional own API key
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/Body_transcribe_photo_api_v1_ocr_transcribe_post'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OcrResult'
+        '413':
+          description: Request Entity Too Large
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    title: Type
+                    type: string
+                  title:
+                    title: Title
+                    type: string
+                  status:
+                    title: Status
+                    type: integer
+                  detail:
+                    title: Detail
+                    type: string
+                  instance:
+                    title: Instance
+                    type: string
+                  code:
+                    title: Code
+                    type: string
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+                type: object
+        '415':
+          description: Unsupported Media Type
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    title: Type
+                    type: string
+                  title:
+                    title: Title
+                    type: string
+                  status:
+                    title: Status
+                    type: integer
+                  detail:
+                    title: Detail
+                    type: string
+                  instance:
+                    title: Instance
+                    type: string
+                  code:
+                    title: Code
+                    type: string
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+                type: object
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    title: Type
+                    type: string
+                  title:
+                    title: Title
+                    type: string
+                  status:
+                    title: Status
+                    type: integer
+                  detail:
+                    title: Detail
+                    type: string
+                  instance:
+                    title: Instance
+                    type: string
+                  code:
+                    title: Code
+                    type: string
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+                type: object
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    title: Type
+                    type: string
+                  title:
+                    title: Title
+                    type: string
+                  status:
+                    title: Status
+                    type: integer
+                  detail:
+                    title: Detail
+                    type: string
+                  instance:
+                    title: Instance
+                    type: string
+                  code:
+                    title: Code
+                    type: string
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+                type: object
+  /api/v1/audits:
+    post:
+      tags:
+      - audit
+      summary: 'Grade a recall: strict baseline vs. Marrow meaning audit'
+      operationId: create_audit_api_v1_audits_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuditRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditResponse'
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                  instance:
+                    type: string
+                    title: Instance
+                  code:
+                    type: string
+                    title: Code
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                type: object
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                  instance:
+                    type: string
+                    title: Instance
+                  code:
+                    type: string
+                    title: Code
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                type: object
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+  /api/v1/audits/repair:
+    post:
+      tags:
+      - repair
+      summary: Check micro-repair answers for blind spots and schedule spaced review
+      operationId: repair_api_v1_audits_repair_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RepairRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RepairResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                  instance:
+                    type: string
+                    title: Instance
+                  code:
+                    type: string
+                    title: Code
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                type: object
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                  instance:
+                    type: string
+                    title: Instance
+                  code:
+                    type: string
+                    title: Code
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                type: object
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                  instance:
+                    type: string
+                    title: Instance
+                  code:
+                    type: string
+                    title: Code
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                type: object
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+  /api/v1/exports/proof-html:
+    post:
+      tags:
+      - export
+      summary: Download an offline HTML study proof (under 15 KB)
+      operationId: proof_html_api_v1_exports_proof_html_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProofRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            text/html: {}
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                  instance:
+                    type: string
+                    title: Instance
+                  code:
+                    type: string
+                    title: Code
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                type: object
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                  instance:
+                    type: string
+                    title: Instance
+                  code:
+                    type: string
+                    title: Code
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                type: object
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                  instance:
+                    type: string
+                    title: Instance
+                  code:
+                    type: string
+                    title: Code
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                type: object
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+  /api/v1/exports/spaced-ics:
+    post:
+      tags:
+      - export
+      summary: Download day-3 and day-7 review reminders as an .ics calendar file
+      operationId: spaced_ics_api_v1_exports_spaced_ics_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalendarRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            text/calendar: {}
+        '401':
+          description: Unauthorized
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                  instance:
+                    type: string
+                    title: Instance
+                  code:
+                    type: string
+                    title: Code
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                type: object
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+        '422':
+          description: Unprocessable Entity
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                  instance:
+                    type: string
+                    title: Instance
+                  code:
+                    type: string
+                    title: Code
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                type: object
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+        '429':
+          description: Too Many Requests
+          content:
+            application/problem+json:
+              schema:
+                properties:
+                  type:
+                    type: string
+                    title: Type
+                  title:
+                    type: string
+                    title: Title
+                  status:
+                    type: integer
+                    title: Status
+                  detail:
+                    type: string
+                    title: Detail
+                  instance:
+                    type: string
+                    title: Instance
+                  code:
+                    type: string
+                    title: Code
+                  request_id:
+                    anyOf:
+                    - type: string
+                    - type: 'null'
+                    title: Request Id
+                  errors:
+                    anyOf:
+                    - items:
+                        additionalProperties: true
+                        type: object
+                      type: array
+                    - type: 'null'
+                    title: Errors
+                type: object
+                required:
+                - type
+                - title
+                - status
+                - detail
+                - instance
+                - code
+                title: Problem
+components:
+  schemas:
+    AuditRequest:
+      properties:
+        study_pack_id:
+          anyOf:
+          - type: string
+            maxLength: 64
+          - type: 'null'
+          title: Study Pack Id
+          description: A bundled lesson.
+        custom_study_pack:
+          anyOf:
+          - $ref: '#/components/schemas/StudyPack'
+          - type: 'null'
+          description: A lesson built from the learner's own notes.
+        recall_text:
+          type: string
+          maxLength: 3000
+          title: Recall Text
+          description: What the learner remembered, unedited.
+        channel:
+          type: string
+          enum:
+          - paper_photo
+          - keyboard
+          - voice
+          - synthetic_sample
+          title: Channel
+        jol_confidence:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Jol Confidence
+          description: Confidence set before seeing results.
+      type: object
+      required:
+      - recall_text
+      - channel
+      - jol_confidence
+      title: AuditRequest
+    AuditResponse:
+      properties:
+        envelope:
+          $ref: '#/components/schemas/SignedAuditEnvelope'
+        report:
+          $ref: '#/components/schemas/SemanticAuditReport'
+      type: object
+      required:
+      - envelope
+      - report
+      title: AuditResponse
+    Body_extract_api_v1_study_packs_extract_post:
+      properties:
+        title:
+          type: string
+          maxLength: 120
+          minLength: 1
+          title: Title
+        raw_text:
+          anyOf:
+          - type: string
+            maxLength: 20000
+          - type: 'null'
+          title: Raw Text
+        subject:
+          anyOf:
+          - type: string
+            maxLength: 60
+          - type: 'null'
+          title: Subject
+        file:
+          anyOf:
+          - type: string
+            format: binary
+            contentMediaType: application/octet-stream
+          - type: 'null'
+          title: File
+          description: PDF or .txt, up to 4 MB
+      type: object
+      required:
+      - title
+      title: Body_extract_api_v1_study_packs_extract_post
+    Body_transcribe_photo_api_v1_ocr_transcribe_post:
+      properties:
+        image:
+          type: string
+          format: binary
+          contentMediaType: application/octet-stream
+          title: Image
+          description: PNG, JPEG, or WebP, up to 4 MB
+      type: object
+      required:
+      - image
+      title: Body_transcribe_photo_api_v1_ocr_transcribe_post
+    CalendarRequest:
+      properties:
+        envelope:
+          $ref: '#/components/schemas/SignedAuditEnvelope'
+        base_date_iso:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Base Date Iso
+          description: Study day; defaults to today (UTC).
+      type: object
+      required:
+      - envelope
+      title: CalendarRequest
+    CalibrationInsight:
+      properties:
+        jol_confidence:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Jol Confidence
+        meaning_score:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Meaning Score
+        gap:
+          type: integer
+          title: Gap
+          description: jol_confidence - meaning_score
+        band:
+          type: string
+          enum:
+          - well_calibrated
+          - overconfident
+          - underconfident
+          title: Band
+        plain_advice:
+          type: string
+          title: Plain Advice
+      type: object
+      required:
+      - jol_confidence
+      - meaning_score
+      - gap
+      - band
+      - plain_advice
+      title: CalibrationInsight
+    CausalLink:
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,63}$
+          title: Id
+          examples:
+          - glycolysis
+        cause_concept_id:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,63}$
+          title: Cause Concept Id
+          examples:
+          - glycolysis
+        effect_concept_id:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,63}$
+          title: Effect Concept Id
+          examples:
+          - glycolysis
+        connectors:
+          items:
+            type: string
+            maxLength: 60
+            minLength: 1
+          type: array
+          maxItems: 20
+          title: Connectors
+          description: Extra cause-effect words for this link, on top of the built-in list.
+        description:
+          type: string
+          maxLength: 300
+          minLength: 1
+          title: Description
+      type: object
+      required:
+      - id
+      - cause_concept_id
+      - effect_concept_id
+      - description
+      title: CausalLink
+    ConceptAuditItem:
+      properties:
+        concept_id:
+          type: string
+          title: Concept Id
+        label:
+          type: string
+          title: Label
+        weight:
+          type: integer
+          title: Weight
+        status:
+          type: string
+          enum:
+          - mastered
+          - partial
+          - blind_spot
+          title: Status
+        earned_ratio:
+          type: number
+          maximum: 1.0
+          minimum: 0.0
+          title: Earned Ratio
+        matched_terms:
+          items:
+            type: string
+          type: array
+          title: Matched Terms
+        missing_terms:
+          items:
+            type: string
+          type: array
+          title: Missing Terms
+        evidence_quote:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Evidence Quote
+          description: The learner's own sentence; never generated.
+        rescued_tokens:
+          items:
+            $ref: '#/components/schemas/RescuedToken'
+          type: array
+          title: Rescued Tokens
+        plain_feedback:
+          type: string
+          title: Plain Feedback
+      type: object
+      required:
+      - concept_id
+      - label
+      - weight
+      - status
+      - earned_ratio
+      - matched_terms
+      - missing_terms
+      - evidence_quote
+      - rescued_tokens
+      - plain_feedback
+      title: ConceptAuditItem
+    ConceptNode:
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,63}$
+          title: Id
+          examples:
+          - glycolysis
+        label:
+          type: string
+          maxLength: 120
+          minLength: 1
+          title: Label
+        plain_definition:
+          type: string
+          maxLength: 300
+          minLength: 1
+          title: Plain Definition
+        weight:
+          type: integer
+          maximum: 5.0
+          minimum: 1.0
+          title: Weight
+          description: Share of the meaning score.
+        key_terms:
+          items:
+            $ref: '#/components/schemas/KeyTerm'
+          type: array
+          maxItems: 6
+          minItems: 1
+          title: Key Terms
+          description: All must appear for the concept to count as mastered.
+        micro_check:
+          $ref: '#/components/schemas/MicroCheck'
+      type: object
+      required:
+      - id
+      - label
+      - plain_definition
+      - weight
+      - key_terms
+      - micro_check
+      title: ConceptNode
+    DemoBundle:
+      properties:
+        study_packs:
+          items:
+            $ref: '#/components/schemas/StudyPack'
+          type: array
+          title: Study Packs
+        personas:
+          items:
+            $ref: '#/components/schemas/SyntheticPersona'
+          type: array
+          title: Personas
+        rules_version:
+          type: string
+          title: Rules Version
+      type: object
+      required:
+      - study_packs
+      - personas
+      - rules_version
+      title: DemoBundle
+    ExtractResponse:
+      properties:
+        study_pack:
+          $ref: '#/components/schemas/StudyPack'
+        extraction_mode:
+          type: string
+          const: deterministic
+          title: Extraction Mode
+          default: deterministic
+        warnings:
+          items:
+            type: string
+          type: array
+          title: Warnings
+      type: object
+      required:
+      - study_pack
+      - warnings
+      title: ExtractResponse
+    Health:
+      properties:
+        status:
+          type: string
+          const: ok
+          title: Status
+        version:
+          type: string
+          title: Version
+        rules_version:
+          type: string
+          title: Rules Version
+        vision_provider:
+          type: string
+          enum:
+          - gemini
+          - none
+          title: Vision Provider
+        offline_mirror_supported:
+          type: boolean
+          title: Offline Mirror Supported
+      type: object
+      required:
+      - status
+      - version
+      - rules_version
+      - vision_provider
+      - offline_mirror_supported
+      title: Health
+    KeyTerm:
+      properties:
+        term:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Term
+          description: Answer-key spelling in English.
+        aliases:
+          items:
+            type: string
+            maxLength: 60
+            minLength: 1
+          type: array
+          maxItems: 8
+          title: Aliases
+          description: Other correct English forms (abbreviations, synonyms). The strict baseline grader
+            accepts these too.
+      type: object
+      required:
+      - term
+      title: KeyTerm
+    MicroCheck:
+      properties:
+        prompt:
+          type: string
+          maxLength: 300
+          minLength: 1
+          title: Prompt
+          description: One plain-language question.
+        plain_hint:
+          type: string
+          maxLength: 400
+          minLength: 1
+          title: Plain Hint
+          description: Supportive explanation shown after an attempt.
+      type: object
+      required:
+      - prompt
+      - plain_hint
+      title: MicroCheck
+    OcrResult:
+      properties:
+        text:
+          type: string
+          title: Text
+          description: Transcript to review and edit before checking.
+        confidence:
+          type: number
+          maximum: 1.0
+          minimum: 0.0
+          title: Confidence
+        provider:
+          type: string
+          enum:
+          - gemini
+          - none
+          title: Provider
+        fallback_to_browser_ocr:
+          type: boolean
+          title: Fallback To Browser Ocr
+          description: 'True: read the photo in the browser instead.'
+        exif_stripped:
+          type: boolean
+          title: Exif Stripped
+          description: Camera and location metadata were removed before any use.
+        warnings:
+          items:
+            type: string
+          type: array
+          title: Warnings
+      type: object
+      required:
+      - text
+      - confidence
+      - provider
+      - fallback_to_browser_ocr
+      - exif_stripped
+      - warnings
+      title: OcrResult
+    ProofRequest:
+      properties:
+        envelope:
+          $ref: '#/components/schemas/SignedAuditEnvelope'
+        learner_alias:
+          anyOf:
+          - type: string
+            maxLength: 40
+          - type: 'null'
+          title: Learner Alias
+          description: Optional, never stored.
+      type: object
+      required:
+      - envelope
+      title: ProofRequest
+    RepairAnswer:
+      properties:
+        concept_id:
+          type: string
+          maxLength: 64
+          title: Concept Id
+        answer_text:
+          type: string
+          maxLength: 1000
+          title: Answer Text
+      type: object
+      required:
+      - concept_id
+      - answer_text
+      title: RepairAnswer
+    RepairOutcome:
+      properties:
+        concept_id:
+          type: string
+          title: Concept Id
+        label:
+          type: string
+          title: Label
+        repaired:
+          type: boolean
+          title: Repaired
+        status_before:
+          type: string
+          enum:
+          - mastered
+          - partial
+          - blind_spot
+          title: Status Before
+        status_after:
+          type: string
+          enum:
+          - mastered
+          - partial
+          - blind_spot
+          title: Status After
+        matched_terms:
+          items:
+            type: string
+          type: array
+          title: Matched Terms
+        missing_terms:
+          items:
+            type: string
+          type: array
+          title: Missing Terms
+        rescued_tokens:
+          items:
+            $ref: '#/components/schemas/RescuedToken'
+          type: array
+          title: Rescued Tokens
+        feedback:
+          type: string
+          title: Feedback
+      type: object
+      required:
+      - concept_id
+      - label
+      - repaired
+      - status_before
+      - status_after
+      - matched_terms
+      - missing_terms
+      - rescued_tokens
+      - feedback
+      title: RepairOutcome
+    RepairRequest:
+      properties:
+        envelope:
+          $ref: '#/components/schemas/SignedAuditEnvelope'
+        responses:
+          items:
+            $ref: '#/components/schemas/RepairAnswer'
+          type: array
+          maxItems: 8
+          minItems: 1
+          title: Responses
+      type: object
+      required:
+      - envelope
+      - responses
+      title: RepairRequest
+    RepairResponse:
+      properties:
+        envelope:
+          $ref: '#/components/schemas/SignedAuditEnvelope'
+        initial_score:
+          type: integer
+          title: Initial Score
+        updated_score:
+          type: integer
+          title: Updated Score
+        score_gain:
+          type: integer
+          title: Score Gain
+        repaired_ids:
+          items:
+            type: string
+          type: array
+          title: Repaired Ids
+        concept_outcomes:
+          items:
+            $ref: '#/components/schemas/RepairOutcome'
+          type: array
+          title: Concept Outcomes
+        spaced_reviews:
+          items:
+            $ref: '#/components/schemas/SpacedReviewItem'
+          type: array
+          title: Spaced Reviews
+      type: object
+      required:
+      - envelope
+      - initial_score
+      - updated_score
+      - score_gain
+      - repaired_ids
+      - concept_outcomes
+      - spaced_reviews
+      title: RepairResponse
+    RescuedToken:
+      properties:
+        learner_token:
+          type: string
+          title: Learner Token
+          description: Exactly what the learner wrote.
+        matched_term:
+          type: string
+          title: Matched Term
+          description: Answer-key form it was read as (term or alias).
+        key_term:
+          type: string
+          title: Key Term
+          description: The key term it counts for.
+        concept_id:
+          type: string
+          title: Concept Id
+        rescue_reason:
+          type: string
+          enum:
+          - ocr_noise_fix
+          - bilingual_codeswitch
+          - phonetic_match
+          - edit_distance
+          title: Rescue Reason
+        rigid_grader_penalized:
+          type: boolean
+          title: Rigid Grader Penalized
+          description: True when the strict grader missed this key term.
+      type: object
+      required:
+      - learner_token
+      - matched_term
+      - key_term
+      - concept_id
+      - rescue_reason
+      - rigid_grader_penalized
+      title: RescuedToken
+    RigidBaselineResult:
+      properties:
+        score:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Score
+        matched_exact_terms:
+          items:
+            type: string
+          type: array
+          title: Matched Exact Terms
+        penalized_tokens:
+          items:
+            type: string
+          type: array
+          title: Penalized Tokens
+          description: Learner words a strict grader marked as missing.
+        verdict_summary:
+          type: string
+          title: Verdict Summary
+      type: object
+      required:
+      - score
+      - matched_exact_terms
+      - penalized_tokens
+      - verdict_summary
+      title: RigidBaselineResult
+    SemanticAuditReport:
+      properties:
+        audit_id:
+          type: string
+          title: Audit Id
+        study_pack_id:
+          type: string
+          title: Study Pack Id
+        study_pack_title:
+          type: string
+          title: Study Pack Title
+        channel:
+          type: string
+          enum:
+          - paper_photo
+          - keyboard
+          - voice
+          - synthetic_sample
+          title: Channel
+        rigid_baseline:
+          $ref: '#/components/schemas/RigidBaselineResult'
+        meaning_score:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Meaning Score
+        fairness_recovery_delta:
+          type: integer
+          title: Fairness Recovery Delta
+          description: meaning_score - rigid_baseline.score
+        rescued_tokens:
+          items:
+            $ref: '#/components/schemas/RescuedToken'
+          type: array
+          title: Rescued Tokens
+        concept_results:
+          items:
+            $ref: '#/components/schemas/ConceptAuditItem'
+          type: array
+          title: Concept Results
+        blind_spot_ids:
+          items:
+            type: string
+          type: array
+          title: Blind Spot Ids
+        causal_links_matched:
+          items:
+            type: string
+          type: array
+          title: Causal Links Matched
+          description: Cause-effect links the learner explained in one sentence. Reported, not scored.
+        calibration:
+          $ref: '#/components/schemas/CalibrationInsight'
+        anti_gaming_flags:
+          items:
+            type: string
+            enum:
+            - too_short_to_verify
+            - copied_from_lesson
+            - keyword_list_without_explanation
+          type: array
+          title: Anti Gaming Flags
+        tts_summary:
+          type: string
+          title: Tts Summary
+          description: Plain-language summary for text-to-speech.
+        rules_version:
+          type: string
+          title: Rules Version
+      type: object
+      required:
+      - audit_id
+      - study_pack_id
+      - study_pack_title
+      - channel
+      - rigid_baseline
+      - meaning_score
+      - fairness_recovery_delta
+      - rescued_tokens
+      - concept_results
+      - blind_spot_ids
+      - causal_links_matched
+      - calibration
+      - anti_gaming_flags
+      - tts_summary
+      - rules_version
+      title: SemanticAuditReport
+    SignedAuditEnvelope:
+      properties:
+        payload_b64:
+          type: string
+          maxLength: 200000
+          pattern: ^[A-Za-z0-9_-]+$
+          title: Payload B64
+          description: 'Base64url JSON: lesson snapshot, report and repair state.'
+        expires_at:
+          type: string
+          pattern: ^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$
+          title: Expires At
+          description: ISO-8601 UTC
+        rules_version:
+          type: string
+          maxLength: 32
+          title: Rules Version
+        signature:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+          title: Signature
+          description: hex HMAC-SHA256 of rules_version.expires_at.payload_b64
+      type: object
+      required:
+      - payload_b64
+      - expires_at
+      - rules_version
+      - signature
+      title: SignedAuditEnvelope
+    SpacedReviewItem:
+      properties:
+        concept_id:
+          type: string
+          title: Concept Id
+        label:
+          type: string
+          title: Label
+        prompt:
+          type: string
+          title: Prompt
+        interval_days:
+          type: integer
+          enum:
+          - 3
+          - 7
+          title: Interval Days
+        due_date:
+          type: string
+          title: Due Date
+          description: YYYY-MM-DD
+      type: object
+      required:
+      - concept_id
+      - label
+      - prompt
+      - interval_days
+      - due_date
+      title: SpacedReviewItem
+    StudyPack:
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,63}$
+          title: Id
+          examples:
+          - glycolysis
+        title:
+          type: string
+          maxLength: 120
+          minLength: 1
+          title: Title
+        subject:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Subject
+        reading_level:
+          type: string
+          maxLength: 60
+          minLength: 1
+          title: Reading Level
+        source_text:
+          type: string
+          maxLength: 8000
+          minLength: 1
+          title: Source Text
+        concepts:
+          items:
+            $ref: '#/components/schemas/ConceptNode'
+          type: array
+          maxItems: 8
+          minItems: 1
+          title: Concepts
+        causal_links:
+          items:
+            $ref: '#/components/schemas/CausalLink'
+          type: array
+          maxItems: 6
+          title: Causal Links
+        is_synthetic:
+          type: boolean
+          title: Is Synthetic
+          default: true
+      type: object
+      required:
+      - id
+      - title
+      - subject
+      - reading_level
+      - source_text
+      - concepts
+      title: StudyPack
+    SyntheticPersona:
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,63}$
+          title: Id
+          examples:
+          - glycolysis
+        name:
+          type: string
+          title: Name
+        profile:
+          type: string
+          title: Profile
+        story:
+          type: string
+          title: Story
+        study_pack_id:
+          type: string
+          pattern: ^[a-z0-9][a-z0-9-]{0,63}$
+          title: Study Pack Id
+          examples:
+          - glycolysis
+        channel:
+          type: string
+          enum:
+          - paper_photo
+          - keyboard
+          - voice
+          - synthetic_sample
+          title: Channel
+        recall_text:
+          type: string
+          title: Recall Text
+        jol_confidence:
+          type: integer
+          maximum: 100.0
+          minimum: 0.0
+          title: Jol Confidence
+        sample_repairs:
+          additionalProperties:
+            type: string
+          type: object
+          title: Sample Repairs
+          description: Example micro-repair answers, keyed by concept id.
+        is_synthetic:
+          type: boolean
+          title: Is Synthetic
+          default: true
+      type: object
+      required:
+      - id
+      - name
+      - profile
+      - story
+      - study_pack_id
+      - channel
+      - recall_text
+      - jol_confidence
+      title: SyntheticPersona

@@ -1,0 +1,19 @@
+{
+  "suite": "partial_understanding",
+  "label": "Correct spelling, missing ideas: no over-credit",
+  "defaults": {},
+  "cases": [
+    {"id": "partial-bio", "study_pack_id": "biology-respiration",
+     "recall_text": "Cells take in glucose and oxygen. The mitochondria release the energy.",
+     "expect": {"blind_spots": ["waste-products", "glycolysis"], "max_meaning": 60}},
+    {"id": "partial-physics", "study_pack_id": "physics-ohms-law",
+     "recall_text": "Voltage is the push that drives current around a circuit.",
+     "expect": {"blind_spots": ["resistance"], "max_meaning": 50}},
+    {"id": "partial-civics", "study_pack_id": "civics-checks-balances",
+     "recall_text": "Power is split into three branches so that no branch becomes too powerful.",
+     "expect": {"blind_spots": ["legislative", "executive", "judicial", "checks"], "max_meaning": 40}},
+    {"id": "partial-civics-confident", "study_pack_id": "civics-checks-balances",
+     "recall_text": "The government has three branches. Congress makes the laws and the president carries them out. Each branch can check the others, like when the president uses a veto.",
+     "expect": {"blind_spots": ["judicial", "purpose"], "max_meaning": 70}}
+  ]
+}

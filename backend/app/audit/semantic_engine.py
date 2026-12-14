@@ -1,0 +1,294 @@
+"""Grade a recall against a study pack's answer key.
+
+The strict baseline and Marrow share this code; only the word matching differs:
+- rigid: the answer key's exact English forms (term or alias, plural ignored),
+  the way a strict auto-grader works;
+- marrow: also OCR noise, Indonesian or Spanish words, sound-alike spellings and typos.
+Marrow accepts everything rigid accepts, so it can never score lower.
+
+Mirrored line by line in the offline TypeScript engine; keep the order of
+operations identical so both produce the same numbers.
+"""
+
+import re
+from dataclasses import dataclass
+from typing import Literal
+
+from app.audit.model import AntiGamingFlag
+from app.normalize.bilingual import translate
+from app.normalize.compare import Reason, classify
+from app.normalize.editdist import osa_distance
+from app.normalize.tokenizer import Token, content_tokens, fold, sentence_spans, term_key, tokenize
+from app.study.model import CausalLink, ConceptNode, KeyTerm, StudyPack
+
+Mode = Literal["rigid", "marrow"]
+
+_RANK = {
+    "exact": 0,
+    "ocr_noise_fix": 1,
+    "bilingual_codeswitch": 2,
+    "phonetic_match": 3,
+    "edit_distance": 4,
+}
+
+CAUSAL_WORDS = frozenset(
+    [
+        "because",
+        "so",
+        "therefore",
+        "then",
+        "if",
+        "when",
+        "make",
+        "makes",
+        "made",
+        "produce",
+        "produces",
+        "produced",
+        "create",
+        "creates",
+        "release",
+        "releases",
+        "give",
+        "gives",
+        "cause",
+        "causes",
+        "lead",
+        "leads",
+        "turn",
+        "turns",
+        "become",
+        "becomes",
+        "push",
+        "pushes",
+        "drive",
+        "drives",
+        "allow",
+        "allows",
+        "stop",
+        "stops",
+        "prevent",
+        "prevents",
+        "limit",
+        "limits",
+        "keep",
+        "keeps",
+    ]
+)
+CAUSAL_SYMBOLS = ("->", "→", "=>", "=")
+# Symbols that show a learner relating ideas even in note form ("glucose + o2 -> atp").
+RELATION_SYMBOLS = (*CAUSAL_SYMBOLS, "+", ":")
+
+TOO_SHORT_CAP = 15
+COPIED_CAP = 15
+KEYWORD_LIST_CAP = 50
+
+
+@dataclass(frozen=True, slots=True)
+class Hit:
+    key_term: str  # answer-key term this counts for
+    form: str  # the form that matched: the term or one of its aliases
+    surface: str  # learner text exactly as written
+    start: int
+    end: int
+    sentence: int
+    reason: Reason
+
+
+@dataclass(frozen=True, slots=True)
+class ConceptGrade:
+    concept: ConceptNode
+    hits: tuple[Hit, ...]
+    covered: tuple[str, ...]
+    missing: tuple[str, ...]
+
+    @property
+    def earned(self) -> float:
+        return len(self.covered) / len(self.concept.key_terms)
+
+
+@dataclass(frozen=True, slots=True)
+class Grading:
+    concepts: tuple[ConceptGrade, ...]
+    links: tuple[str, ...]
+    score: float  # weighted share of covered key terms, 0-100, not rounded
+
+
+def _forms(key_term: KeyTerm) -> list[tuple[str, tuple[str, ...], str]]:
+    """(phrase as written, its content-word stems, stems joined) for the term and each alias."""
+    forms = []
+    for phrase in (key_term.term, *key_term.aliases):
+        stems = tuple(w.stem for w in content_tokens(tokenize(phrase)))
+        forms.append((phrase, stems, "".join(stems)))
+    return forms
+
+
+def _match(
+    window: list[Token],
+    english: list[str | None],
+    stems: tuple[str, ...],
+    joined: str,
+    mode: Mode,
+) -> Reason | None:
+    if len(window) == len(stems):
+        if mode == "rigid":
+            return "exact" if all(w.stem == s for w, s in zip(window, stems, strict=True)) else None
+        # Word by word, so a two-word term needs both words: "powerful" alone is not "too powerful".
+        reasons = [classify(w.stem, s, e) for w, s, e in zip(window, stems, english, strict=True)]
+        return max(reasons, key=lambda r: _RANK[r]) if all(reasons) else None
+    # One word more or less than the key: a split or merged word ("mito chondria",
+    # "carbondioxide", Spanish "dioxido" for carbon dioxide). Only a one-letter slip is forgiven.
+    if len(window) == 1 and english[0] == joined:
+        return "bilingual_codeswitch"
+    learner = "".join(w.stem for w in window)
+    if abs(len(learner) - len(joined)) > 2:
+        return None
+    if learner == joined:
+        return "edit_distance"  # only the spacing differs
+    if classify(learner, joined) == "ocr_noise_fix":
+        return "ocr_noise_fix"
+    if len(joined) >= 6 and osa_distance(learner, joined, 1) <= 1:
+        return "edit_distance"
+    return None
+
+
+def _find(
+    key_term: KeyTerm, words: list[Token], english: list[str | None], text: str, mode: Mode
+) -> list[Hit]:
+    forms = _forms(key_term)
+    hits: list[Hit] = []
+    i = 0
+    while i < len(words):
+        best = None
+        for phrase, stems, joined in forms:
+            size = len(stems)
+            widths = (size,) if mode == "rigid" else (size, size + 1, size - 1)
+            for width in widths:
+                if width < 1 or i + width > len(words):
+                    continue
+                window = words[i : i + width]
+                if window[0].sentence != window[-1].sentence:
+                    continue
+                reason = _match(window, english[i : i + width], stems, joined, mode)
+                if reason and (best is None or _RANK[reason] < _RANK[best[0]]):
+                    best = (reason, phrase, window)
+        if best is None:
+            i += 1
+            continue
+        reason, phrase, window = best
+        start, end = window[0].start, window[-1].end
+        hits.append(
+            Hit(key_term.term, phrase, text[start:end], start, end, window[0].sentence, reason)
+        )
+        i += len(window)
+    return hits
+
+
+def _has_connector(link: CausalLink, sentence: str, tokens: list[Token]) -> bool:
+    if any(symbol in sentence for symbol in CAUSAL_SYMBOLS):
+        return True
+    words = {t.norm for t in tokens} | {t.stem for t in tokens}
+    words |= {english for t in tokens if (english := translate(t.norm))}
+    if words & CAUSAL_WORDS:
+        return True
+    folded = fold(sentence)
+    for connector in map(fold, link.connectors):
+        if " " in connector:
+            if re.search(rf"\b{re.escape(connector)}\b", folded):
+                return True
+        elif connector in words:
+            return True
+    return False
+
+
+def _explains(
+    link: CausalLink, graded: dict[str, ConceptGrade], text: str, tokens: list[Token]
+) -> bool:
+    spans = sentence_spans(text)
+    for cause in graded[link.cause_concept_id].hits:
+        for effect in graded[link.effect_concept_id].hits:
+            if cause.sentence != effect.sentence or (cause.start, cause.end) == (
+                effect.start,
+                effect.end,
+            ):
+                continue
+            start, end = spans[cause.sentence]
+            in_sentence = [t for t in tokens if t.sentence == cause.sentence]
+            if _has_connector(link, text[start:end], in_sentence):
+                return True
+    return False
+
+
+def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Grading:
+    words = content_tokens(tokens)
+    english: list[str | None] = [
+        term_key(found) if mode == "marrow" and (found := translate(w.norm)) else None
+        for w in words
+    ]
+    graded = []
+    for concept in pack.concepts:
+        hits: list[Hit] = []
+        covered: list[str] = []
+        missing: list[str] = []
+        for key_term in concept.key_terms:
+            found = _find(key_term, words, english, text, mode)
+            hits.extend(found)
+            (covered if found else missing).append(key_term.term)
+        hits.sort(key=lambda h: h.start)
+        graded.append(ConceptGrade(concept, tuple(hits), tuple(covered), tuple(missing)))
+    total = sum(c.weight for c in pack.concepts)
+    score = 100 * sum(g.concept.weight * g.earned for g in graded) / total
+    by_id = {g.concept.id: g for g in graded}
+    links = tuple(link.id for link in pack.causal_links if _explains(link, by_id, text, tokens))
+    return Grading(tuple(graded), links, score)
+
+
+def _shingles(tokens: list[Token]) -> list[tuple[str, ...]]:
+    """Runs of four words inside one sentence, so pasted pieces from different
+    places in the lesson are caught as easily as one long paste."""
+    runs: dict[int, list[str]] = {}
+    for token in tokens:
+        runs.setdefault(token.sentence, []).append(token.norm)
+    return [tuple(n[i : i + 4]) for n in runs.values() for i in range(len(n) - 3)]
+
+
+def _copied_from_lesson(pack: StudyPack, tokens: list[Token]) -> bool:
+    if len(tokens) < 12:
+        return False
+    pieces = [pack.title, pack.source_text] + [
+        text
+        for c in pack.concepts
+        for text in (c.label, c.plain_definition, c.micro_check.prompt, c.micro_check.plain_hint)
+    ]
+    known = {shingle for piece in pieces for shingle in _shingles(tokenize(piece))}
+    mine = _shingles(tokens)
+    return bool(mine) and sum(s in known for s in mine) / len(mine) >= 0.8
+
+
+def _keyword_list(text: str, tokens: list[Token], words: list[Token]) -> bool:
+    if not tokens:
+        return False
+    listing = (
+        len(words) >= 5
+        and not any(symbol in text for symbol in RELATION_SYMBOLS)
+        and sum(t.stop for t in tokens) / len(tokens) < 0.15
+    )
+    repeating = len(tokens) > 12 and len({t.norm for t in tokens}) / len(tokens) < 0.35
+    return listing or repeating
+
+
+def screen(pack: StudyPack, text: str, tokens: list[Token]) -> tuple[list[AntiGamingFlag], int]:
+    """Anti-gaming checks. The cap applies to both graders, so the comparison stays fair."""
+    words = content_tokens(tokens)
+    flags: list[AntiGamingFlag] = []
+    cap = 100
+    if sum(len(w.norm) >= 2 for w in words) < 4:
+        flags.append("too_short_to_verify")
+        cap = min(cap, TOO_SHORT_CAP)
+    if _copied_from_lesson(pack, tokens):
+        flags.append("copied_from_lesson")
+        cap = min(cap, COPIED_CAP)
+    if _keyword_list(text, tokens, words):
+        flags.append("keyword_list_without_explanation")
+        cap = min(cap, KEYWORD_LIST_CAP)
+    return flags, cap
