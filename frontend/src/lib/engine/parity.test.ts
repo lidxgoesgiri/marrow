@@ -117,13 +117,13 @@ describe("personas", () => {
     expect([sealed.report.rigid_baseline.score, sealed.report.meaning_score]).toEqual([64, 64]);
     expect(sealed.report.blind_spot_ids).toEqual(["judicial", "purpose"]);
     expect(sealed.report.rigid_baseline.verdict_summary).toBe(
-      "No spelling penalties: every key term matched the answer key exactly.",
+      "No spelling penalties: the key terms you wrote match the answer key exactly.",
     );
 
     const first = applyRepairs(sealed, [{ concept_id: "judicial", answer_text: "the courts decide" }]);
     expect(first.outcomes[0].status_after).toBe("partial");
     expect(first.outcomes[0].feedback).toBe(
-      "Closer. Still missing: interprets. Hint: The courts interpret the laws and decide whether they follow the constitution.",
+      "Closer. Part of this idea is still missing. Hint: The courts interpret the laws and decide whether they follow the constitution.",
     );
     expect(first.sealed.repair.updated_score).toBe(71);
 

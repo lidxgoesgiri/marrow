@@ -10,9 +10,9 @@ import type {
   StudyPack,
 } from "@/lib/api/types";
 import { cpLen, pyStrip, sentenceSpans, tokenize } from "./normalize";
-import { type ConceptGrade, type Hit, grade, screen } from "./semantic";
+import { type ConceptGrade, type Hit, grade, reversedIdeas, screen, without } from "./semantic";
 
-export const RULES_VERSION = "marrow-v1.0";
+export const RULES_VERSION = "marrow-v1.1";
 
 const QUOTE_LIMIT = 160;
 const MAX_RESCUES = 30;
@@ -85,14 +85,39 @@ export function collectRescues(
   return rescued;
 }
 
-function feedback(graded: ConceptGrade, rescued: RescuedToken[]): string {
+type Note = "copied" | "reversed" | null;
+
+const COPIED_FEEDBACK =
+  "This matches the lesson word for word, so it does not count yet. Explain it in your own words.";
+
+export const reversedFeedback = (definition: string) =>
+  `Check the direction: your answer says the opposite of the lesson. ${definition}`;
+
+/** First hit of the sentence that holds the most of this idea's key terms. */
+function evidence(hits: Hit[]): Hit | undefined {
+  const terms = new Map<number, Set<string>>();
+  for (const hit of hits) {
+    terms.set(hit.sentence, (terms.get(hit.sentence) ?? new Set<string>()).add(hit.keyTerm));
+  }
+  let best: number | undefined;
+  for (const [sentence, found] of terms) {
+    const size = best === undefined ? -1 : terms.get(best)!.size;
+    if (found.size > size || (found.size === size && sentence < best!)) best = sentence;
+  }
+  return hits.find((hit) => hit.sentence === best);
+}
+
+function feedback(graded: ConceptGrade, rescued: RescuedToken[], note: Note): string {
+  if (note === "copied") return COPIED_FEEDBACK;
+  if (note === "reversed") return reversedFeedback(graded.concept.plain_definition);
   if (graded.missing.length && !graded.covered.length) {
     return `Not in your recall yet. ${graded.concept.plain_definition}`;
   }
   if (graded.missing.length) {
+    // A question, not a list of words to add: naming the missing term invites stuffing it in.
     return (
-      `You mentioned ${joinWords(graded.covered)}. ` +
-      `Add ${joinWords(graded.missing)} to complete this idea.`
+      `You mentioned ${joinWords(graded.covered)}. Part of this idea is still missing. ` +
+      `Ask yourself: ${graded.concept.micro_check.prompt}`
     );
   }
   if (rescued.length) {
@@ -106,12 +131,13 @@ function conceptItem(
   strict: Set<string>,
   text: string,
   spans: [number, number][],
+  note: Note,
 ): ConceptAuditItem {
   const rescued = collectRescues(
     graded.hits.map((hit) => [hit, graded]),
     strict,
   );
-  const first = graded.hits[0];
+  const first = evidence(graded.hits);
   const status = !graded.missing.length
     ? "mastered"
     : graded.covered.length
@@ -128,13 +154,18 @@ function conceptItem(
     missing_terms: [...graded.missing],
     evidence_quote: first ? quote(text, spans[first.sentence], first) : null,
     rescued_tokens: rescued,
-    plain_feedback: feedback(graded, rescued),
+    plain_feedback: feedback(graded, rescued, note),
   };
 }
 
-function verdict(penalized: string[]): string {
+const COPIED_VERDICT = "Not compared word by word: this recall matches the lesson text.";
+
+function verdict(penalized: string[], matched: boolean): string {
+  if (!penalized.length && !matched) {
+    return "No key terms from the answer key were found in this recall.";
+  }
   if (!penalized.length) {
-    return "No spelling penalties: every key term matched the answer key exactly.";
+    return "No spelling penalties: the key terms you wrote match the answer key exactly.";
   }
   const words = penalized
     .slice(0, 5)
@@ -187,23 +218,43 @@ export function auditRecall(
   jolConfidence: number,
 ): SemanticAuditReport {
   const tokens = tokenize(recallText);
-  const rigid = grade(pack, recallText, tokens, "rigid");
-  const marrow = grade(pack, recallText, tokens, "marrow");
+  let marrow = grade(pack, recallText, tokens, "marrow");
+  // A backwards idea earns nothing from either grader, so the comparison stays fair.
+  const backwards = reversedIdeas(marrow.concepts, tokens);
+  let rigid = without(grade(pack, recallText, tokens, "rigid"), backwards);
+  marrow = without(marrow, backwards);
   const { flags, cap } = screen(pack, recallText, tokens);
   const rigidScore = Math.min(halfUp(rigid.score), cap);
   const meaning = Math.min(halfUp(marrow.score), cap);
+  const copied = flags.includes("copied_from_lesson");
+  if (copied) {
+    // Pasted text proves nothing: no idea counts as recalled, so each one is reviewed again.
+    const everything = new Set(pack.concepts.map((c) => c.id));
+    rigid = without(rigid, everything);
+    marrow = without(marrow, everything);
+  }
 
   const strict = new Set(
     rigid.concepts.flatMap((g) => g.covered.map((term) => `${g.concept.id}\0${term}`)),
   );
   const spans = sentenceSpans(recallText);
-  const items = marrow.concepts.map((g) => conceptItem(g, strict, recallText, spans));
+  const items = marrow.concepts.map((g) =>
+    conceptItem(
+      g,
+      strict,
+      recallText,
+      spans,
+      copied ? "copied" : backwards.has(g.concept.id) ? "reversed" : null,
+    ),
+  );
 
   const rescued = collectRescues(
     marrow.concepts.flatMap((g) => g.hits.map((hit): [Hit, ConceptGrade] => [hit, g])),
     strict,
   );
   const penalized = unique(rescued.filter((r) => r.rigid_grader_penalized).map((r) => r.learner_token));
+
+  const matched = unique(rigid.concepts.flatMap((g) => g.covered));
 
   return {
     audit_id: auditId(),
@@ -212,17 +263,17 @@ export function auditRecall(
     channel,
     rigid_baseline: {
       score: rigidScore,
-      matched_exact_terms: unique(rigid.concepts.flatMap((g) => g.covered)),
+      matched_exact_terms: matched,
       penalized_tokens: penalized,
-      verdict_summary: verdict(penalized),
+      verdict_summary: copied ? COPIED_VERDICT : verdict(penalized, matched.length > 0),
     },
     meaning_score: meaning,
     fairness_recovery_delta: meaning - rigidScore,
     rescued_tokens: rescued,
     concept_results: items,
     blind_spot_ids: items.filter((i) => i.status === "blind_spot").map((i) => i.concept_id),
-    // A copied or keyword-only answer explains nothing, so no link is claimed.
-    causal_links_matched: flags.length ? [] : [...marrow.links],
+    // A copied, keyword-only or backwards answer explains nothing, so no link is claimed.
+    causal_links_matched: flags.length || backwards.size ? [] : [...marrow.links],
     calibration: calibrate(jolConfidence, meaning),
     anti_gaming_flags: flags,
     tts_summary: tts(items, meaning, rigidScore, flags),

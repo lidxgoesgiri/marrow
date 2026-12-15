@@ -262,7 +262,7 @@ function ConceptCard({
       {copied ? (
         <p>{t.studio.results.copiedCardNote}</p>
       ) : (
-        !outcome?.repaired && <p>{item.plain_feedback}</p>
+        !outcome && <p>{item.plain_feedback}</p>
       )}
 
       {outcome && <p className="font-bold">{outcome.feedback}</p>}

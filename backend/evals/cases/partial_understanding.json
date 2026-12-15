@@ -1,6 +1,6 @@
 {
   "suite": "partial_understanding",
-  "label": "Correct spelling, missing ideas: no over-credit",
+  "label": "Correct spelling, missing or backwards ideas: no over-credit",
   "defaults": {},
   "cases": [
     {
@@ -57,8 +57,43 @@
       "study_pack_id": "physics-ohms-law",
       "recall_text": "Voltage is the push that drives current. Resistance slows the current. V = I x R. With more resistance the current increases.",
       "expect": {
+        "blind_spots": [
+          "inverse"
+        ],
+        "max_meaning": 64
+      }
+    },
+    {
+      "id": "reversed-physics-same-direction",
+      "study_pack_id": "physics-ohms-law",
+      "recall_text": "When the resistance goes up, the current goes up too.",
+      "expect": {
+        "blind_spots": [
+          "voltage",
+          "inverse"
+        ],
+        "max_meaning": 26
+      }
+    },
+    {
+      "id": "reversed-physics-indonesian",
+      "study_pack_id": "physics-ohms-law",
+      "recall_text": "Kalau hambatan naik, arus juga naik.",
+      "expect": {
+        "blind_spots": [
+          "voltage",
+          "inverse"
+        ],
+        "max_meaning": 26
+      }
+    },
+    {
+      "id": "direction-physics-third-quantity",
+      "study_pack_id": "physics-ohms-law",
+      "recall_text": "When the voltage goes up and the resistance stays the same, the current goes up.",
+      "expect": {
         "blind_spots": [],
-        "max_meaning": 81
+        "max_meaning": 70
       }
     }
   ]

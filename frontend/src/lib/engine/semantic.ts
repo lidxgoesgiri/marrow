@@ -45,6 +45,21 @@ const TERM_LCM = 60;
 const COPY_RATIO = 0.8;
 // Four-word runs shared with the lesson that mark a paste, even padded or cut into pieces.
 const COPY_RUNS = 25;
+// Direction words as stems, with the Indonesian and Spanish ones learners mix in.
+const UP = new Set(
+  `increase increased increasing up more higher rise rising grow growing bigger larger greater
+  faster stronger
+  naik bertambah meningkat sube aumenta mayor`.split(/\s+/),
+);
+const DOWN = new Set(
+  `decrease decreased decreasing down less lower drop dropping fall falling smaller fewer reduce
+  reduced slower weaker
+  turun berkurang menurun baja disminuye menos menor`.split(/\s+/),
+);
+// "t" is what the tokenizer leaves of "doesn't" and "isn't".
+const NEGATIONS = new Set(
+  "not no never cannot without t wrong false incorrect tidak bukan tak nggak gak salah nunca".split(" "),
+);
 const TOO_SHORT_CAP = 15;
 const COPIED_CAP = 15;
 const KEYWORD_LIST_CAP = 50;
@@ -78,17 +93,30 @@ const forms = (keyTerm: KeyTerm) =>
     return { phrase, stems, joined: stems.join("") };
   });
 
+function word(
+  learner: string,
+  target: string,
+  translated: string | null,
+  known: Set<string>,
+): Reason | null {
+  const reason = classify(learner, target, translated);
+  // A word the lesson itself uses is spelled right: "every" is not a typo of "energy".
+  if ((reason === "phonetic_match" || reason === "edit_distance") && known.has(learner)) return null;
+  return reason;
+}
+
 function match(
   window: Token[],
   english: (string | null)[],
   stems: string[],
   joined: string,
   mode: Mode,
+  known: Set<string>,
 ): Reason | null {
   if (window.length === stems.length) {
     if (mode === "rigid") return window.every((w, i) => w.stem === stems[i]) ? "exact" : null;
     // Word by word, so a two-word term needs both words: "powerful" alone is not "too powerful".
-    const reasons = window.map((w, i) => classify(w.stem, stems[i], english[i]));
+    const reasons = window.map((w, i) => word(w.stem, stems[i], english[i], known));
     if (reasons.some((r) => r === null)) return null;
     return (reasons as Reason[]).reduce((worst, r) => (RANK[r] > RANK[worst] ? r : worst));
   }
@@ -109,6 +137,7 @@ function find(
   english: (string | null)[],
   text: string,
   mode: Mode,
+  known: Set<string>,
 ): Hit[] {
   const options = forms(keyTerm);
   const hits: Hit[] = [];
@@ -122,7 +151,7 @@ function find(
         if (width < 1 || i + width > words.length) continue;
         const window = words.slice(i, i + width);
         if (window[0].sentence !== window[window.length - 1].sentence) continue;
-        const reason = match(window, english.slice(i, i + width), stems, joined, mode);
+        const reason = match(window, english.slice(i, i + width), stems, joined, mode, known);
         if (reason && (best === null || RANK[reason] < RANK[best.reason])) {
           best = { reason, phrase, window };
         }
@@ -227,12 +256,13 @@ export function grade(pack: StudyPack, text: string, tokens: Token[], mode: Mode
     const found = mode === "marrow" ? translate(w.norm) : null;
     return found ? termKey(found) : null;
   });
+  const known = new Set(lessonPieces(pack).flatMap((piece) => tokenize(piece).map((t) => t.stem)));
   const graded = pack.concepts.map((concept): ConceptGrade => {
     const hits: Hit[] = [];
     const covered: string[] = [];
     const missing: string[] = [];
     for (const keyTerm of concept.key_terms) {
-      const found = find(keyTerm, words, english, text, mode);
+      const found = find(keyTerm, words, english, text, mode, known);
       hits.push(...found);
       (found.length ? covered : missing).push(keyTerm.term);
     }
@@ -247,6 +277,91 @@ export function grade(pack: StudyPack, text: string, tokens: Token[], mode: Mode
     .filter((link) => explains(link, byId, text, tokens))
     .map((link) => link.id);
   return { concepts: graded, links, score };
+}
+
+const lessonPieces = (pack: StudyPack): string[] => [
+  pack.title,
+  pack.source_text,
+  ...pack.concepts.flatMap((c) => [
+    c.label,
+    c.plain_definition,
+    c.micro_check.prompt,
+    c.micro_check.plain_hint,
+  ]),
+];
+
+/**
+ * Ideas the recall states backwards: "more resistance, more current".
+ *
+ * Only fires when the idea's direction word (say "decreases") is absent and one sentence
+ * holds all its other key terms and two opposite direction words with a key term between
+ * them ("more and more resistance" is one side, not two). Any word of the expected
+ * direction, a negation, or a key term of another idea ("voltage up, resistance the same,
+ * current up" is correct) clears the sentence.
+ * A cautious rule: it misses some reversals rather than accuse a correct answer.
+ */
+export function reversedIdeas(graded: ConceptGrade[], tokens: Token[]): Set<string> {
+  const bySentence = new Map<number, Token[]>();
+  for (const token of tokens) {
+    const list = bySentence.get(token.sentence) ?? [];
+    bySentence.set(token.sentence, list);
+    list.push(token);
+  }
+  const mentioned = new Map<number, Set<string>>();
+  for (const g of graded) {
+    for (const hit of g.hits) {
+      mentioned.set(hit.sentence, (mentioned.get(hit.sentence) ?? new Set<string>()).add(hit.keyTerm));
+    }
+  }
+  const found = new Set<string>();
+  for (const g of graded) {
+    const own = new Set(g.concept.key_terms.map((kt) => kt.term));
+    for (const keyTerm of g.concept.key_terms) {
+      const stems = contentTokens(tokenize(keyTerm.term)).map((w) => w.stem);
+      if (stems.length !== 1 || g.covered.includes(keyTerm.term)) continue;
+      const opposite = DOWN.has(stems[0]) ? UP : UP.has(stems[0]) ? DOWN : null;
+      const expected = opposite === UP ? DOWN : UP;
+      const others = [...own].filter((term) => term !== keyTerm.term);
+      if (opposite === null || !others.length) continue;
+      const seen = new Map<number, Set<string>>();
+      for (const hit of g.hits) {
+        seen.set(hit.sentence, (seen.get(hit.sentence) ?? new Set<string>()).add(hit.keyTerm));
+      }
+      for (const [sentence, terms] of seen) {
+        const words = bySentence.get(sentence) ?? [];
+        const cleared = words.some((t) => NEGATIONS.has(t.norm) || expected.has(t.stem));
+        const marks = words.filter((t) => opposite.has(t.stem)).map((t) => t.start);
+        const twoSides =
+          marks.length > 0 &&
+          g.hits.some(
+            (h) => h.sentence === sentence && marks[0] < h.start && h.start < marks[marks.length - 1],
+          );
+        if (
+          others.every((term) => terms.has(term)) &&
+          [...mentioned.get(sentence)!].every((term) => own.has(term)) &&
+          !cleared &&
+          twoSides
+        ) {
+          found.add(g.concept.id);
+        }
+      }
+    }
+  }
+  return found;
+}
+
+/** The same grading with no credit for the given ideas. */
+export function without(grading: Grading, conceptIds: Set<string>): Grading {
+  if (!conceptIds.size) return grading;
+  const concepts = grading.concepts.map((g) =>
+    conceptIds.has(g.concept.id)
+      ? { ...g, hits: [], covered: [], missing: g.concept.key_terms.map((kt) => kt.term) }
+      : g,
+  );
+  const score = weightedPercent(
+    concepts.map((g) => [g.concept.weight, g.covered.length, g.concept.key_terms.length]),
+  );
+  return { concepts, links: grading.links, score };
 }
 
 /**
@@ -284,17 +399,7 @@ function shingles(tokens: Token[]): string[] {
 /** Mostly the lesson's own words, or many long runs of them. */
 export function copiedFromLesson(pack: StudyPack, tokens: Token[], minTokens = 12): boolean {
   if (tokens.length < minTokens) return false;
-  const pieces = [
-    pack.title,
-    pack.source_text,
-    ...pack.concepts.flatMap((c) => [
-      c.label,
-      c.plain_definition,
-      c.micro_check.prompt,
-      c.micro_check.plain_hint,
-    ]),
-  ];
-  const known = new Set(pieces.flatMap((piece) => runs(tokenize(piece).map((t) => t.norm))));
+  const known = new Set(lessonPieces(pack).flatMap((piece) => runs(tokenize(piece).map((t) => t.norm))));
   const mine = shingles(tokens);
   if (mine.length && mine.filter((s) => known.has(s)).length / mine.length >= COPY_RATIO) {
     return true;

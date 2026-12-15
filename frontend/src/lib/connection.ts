@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { api } from "@/lib/api/client";
+import { api, ApiUnreachable } from "@/lib/api/client";
 
 export type ServerState = "unknown" | "reachable" | "unreachable";
 export type Connection = "checking" | "online" | "offline";
@@ -32,17 +32,27 @@ export async function checkServer(): Promise<ServerState> {
     setServerState("unreachable");
     return server;
   }
-  try {
-    const health = await api.health();
-    visionProvider = health.vision_provider;
-    server = "reachable";
-    notify();
-  } catch {
-    server = "unreachable";
-    notify();
+  // A cold start can outlast the first try. Only a failed network means offline: a server
+  // that stays slow leaves the badge on "checking", since grading never waits for it.
+  for (const timeout of [4_000, 20_000]) {
+    try {
+      const health = await api.health(timeout);
+      visionProvider = health.vision_provider;
+      server = "reachable";
+      notify();
+      return server;
+    } catch (err) {
+      if (!(err instanceof ApiUnreachable) || err.offline) {
+        server = "unreachable";
+        notify();
+        return server;
+      }
+    }
   }
   return server;
 }
+
+export const isOffline = () => snapshot() === "offline";
 
 function subscribe(listener: () => void) {
   listeners.add(listener);

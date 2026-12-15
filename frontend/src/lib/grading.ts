@@ -1,7 +1,8 @@
 "use client";
 
-// One entry point for grading, repair, and exports. Each call tries the API first and
-// falls back to the on-device engine, which applies the same rules and gives the same numbers.
+// One entry point for grading, repair, and exports. Grading runs on this device at once;
+// the server signs the same result in the background. The device engine applies the same
+// rules and gives the same numbers, so nothing waits for the network.
 import { api, ApiProblem, ApiUnreachable, decodeEnvelope } from "@/lib/api/client";
 import type {
   Channel,
@@ -39,7 +40,8 @@ async function tryServer<T>(call: () => Promise<T>): Promise<T | null> {
     return result;
   } catch (err) {
     if (err instanceof ApiUnreachable) {
-      setServerState("unreachable");
+      // A slow or failing server is not "offline": only a failed network flips the badge.
+      if (err.offline) setServerState("unreachable");
       return null;
     }
     if (err instanceof ApiProblem && err.status === 401) return null;
@@ -47,27 +49,21 @@ async function tryServer<T>(call: () => Promise<T>): Promise<T | null> {
   }
 }
 
-export async function gradeRecall(input: {
+export interface GradeInput {
   pack: StudyPack;
   lessonSource: SealedAudit["lesson_source"];
   recallText: string;
   channel: Channel;
   jol: number;
-}): Promise<Graded> {
-  const res = await tryServer(() =>
-    api.audit({
-      study_pack_id: input.lessonSource === "bundled" ? input.pack.id : null,
-      custom_study_pack: input.lessonSource === "learner_notes" ? input.pack : null,
-      recall_text: input.recallText,
-      channel: input.channel,
-      jol_confidence: input.jol,
-    }),
-  );
-  if (res) {
-    return { sealed: decodeEnvelope<SealedAudit>(res.envelope), envelope: res.envelope, source: "server" };
-  }
+}
+
+/**
+ * Grade on this device right away. `signed` resolves later with the server's signed copy,
+ * or null when the server is away or disagrees (an older rules version): keep the device result.
+ */
+export function gradeRecall(input: GradeInput): { graded: Graded; signed: Promise<Graded | null> } {
   const report = engine.auditRecall(input.pack, input.recallText, input.channel, input.jol);
-  return {
+  const graded: Graded = {
     sealed: {
       pack: input.pack,
       lesson_source: input.lessonSource,
@@ -77,6 +73,26 @@ export async function gradeRecall(input: {
     envelope: null,
     source: "device",
   };
+  const signed = tryServer(() =>
+    api.audit({
+      study_pack_id: input.lessonSource === "bundled" ? input.pack.id : null,
+      custom_study_pack: input.lessonSource === "learner_notes" ? input.pack : null,
+      recall_text: input.recallText,
+      channel: input.channel,
+      jol_confidence: input.jol,
+    }),
+  )
+    .then((res): Graded | null => {
+      if (!res) return null;
+      const sealed = decodeEnvelope<SealedAudit>(res.envelope);
+      const same =
+        sealed.report.rules_version === report.rules_version &&
+        sealed.report.meaning_score === report.meaning_score &&
+        sealed.report.rigid_baseline.score === report.rigid_baseline.score;
+      return same ? { sealed, envelope: res.envelope, source: "server" } : null;
+    })
+    .catch(() => null);
+  return { graded, signed };
 }
 
 export interface Repaired {

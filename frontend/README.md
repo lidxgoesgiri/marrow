@@ -16,8 +16,9 @@ pnpm dev          # http://localhost:3000, expects the API on :8000 (see .env.de
 pnpm build        # static export in out/, plus out/sw.js
 ```
 
-Set `NEXT_PUBLIC_API_BASE` to point at the API in development. Without it, the app calls `/api/v1`
-on its own origin, which the production host rewrites to the API.
+Set `NEXT_PUBLIC_API_BASE` to the API's origin (in production: `https://marrow-api.vercel.app`).
+Grading does not wait for it: the result is computed in the browser first, and the API adds a
+signed copy in the background.
 
 ## Check it
 
@@ -27,8 +28,8 @@ pnpm test         # engine parity with the backend on every benchmark case
 pnpm test:e2e     # needs `pnpm build`; starts the API and a static server itself
 ```
 
-The end-to-end suite covers a keyboard-only session, WCAG 2.2 AA checks with axe on every page and
-both color themes, offline grading through the service worker, no sideways scrolling at 320 px with
+The end-to-end suite covers a keyboard-only session, WCAG 2.2 AA checks with axe on every page,
+both color themes and both languages (English and Indonesian), the language switch, offline grading through the service worker, no sideways scrolling at 320 px with
 130% text, and reading a photo on the device without sending it anywhere.
 
 ## Layout

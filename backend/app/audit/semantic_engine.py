@@ -12,7 +12,7 @@ operations identical so both produce the same numbers.
 
 import re
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Literal
 
 from app.audit.model import AntiGamingFlag
@@ -95,6 +95,22 @@ COPY_RATIO = 0.8
 # Four-word runs shared with the lesson that mark a paste, even padded or cut into pieces.
 COPY_RUNS = 25
 
+# Direction words as stems, with the Indonesian and Spanish ones learners mix in.
+UP = frozenset(
+    "increase increased increasing up more higher rise rising grow growing bigger larger greater "
+    "faster stronger "
+    "naik bertambah meningkat sube aumenta mayor".split()
+)
+DOWN = frozenset(
+    "decrease decreased decreasing down less lower drop dropping fall falling smaller fewer reduce "
+    "reduced slower weaker "
+    "turun berkurang menurun baja disminuye menos menor".split()
+)
+# "t" is what the tokenizer leaves of "doesn't" and "isn't".
+NEGATIONS = frozenset(
+    "not no never cannot without t wrong false incorrect tidak bukan tak nggak gak salah nunca".split()
+)
+
 TOO_SHORT_CAP = 15
 COPIED_CAP = 15
 KEYWORD_LIST_CAP = 50
@@ -139,18 +155,31 @@ def _forms(key_term: KeyTerm) -> list[tuple[str, tuple[str, ...], str]]:
     return forms
 
 
+def _word(
+    learner: str, target: str, translated: str | None, known: frozenset[str]
+) -> Reason | None:
+    reason = classify(learner, target, translated)
+    # A word the lesson itself uses is spelled right: "every" is not a typo of "energy".
+    if reason in ("phonetic_match", "edit_distance") and learner in known:
+        return None
+    return reason
+
+
 def _match(
     window: list[Token],
     english: list[str | None],
     stems: tuple[str, ...],
     joined: str,
     mode: Mode,
+    known: frozenset[str],
 ) -> Reason | None:
     if len(window) == len(stems):
         if mode == "rigid":
             return "exact" if all(w.stem == s for w, s in zip(window, stems, strict=True)) else None
         # Word by word, so a two-word term needs both words: "powerful" alone is not "too powerful".
-        reasons = [classify(w.stem, s, e) for w, s, e in zip(window, stems, english, strict=True)]
+        reasons = [
+            _word(w.stem, s, e, known) for w, s, e in zip(window, stems, english, strict=True)
+        ]
         return max(reasons, key=lambda r: _RANK[r]) if all(reasons) else None
     # One word more or less than the key: a split or merged word ("mito chondria",
     # "carbondioxide", Spanish "dioxido" for carbon dioxide). Only a one-letter slip is forgiven.
@@ -169,7 +198,12 @@ def _match(
 
 
 def _find(
-    key_term: KeyTerm, words: list[Token], english: list[str | None], text: str, mode: Mode
+    key_term: KeyTerm,
+    words: list[Token],
+    english: list[str | None],
+    text: str,
+    mode: Mode,
+    known: frozenset[str],
 ) -> list[Hit]:
     forms = _forms(key_term)
     hits: list[Hit] = []
@@ -185,7 +219,7 @@ def _find(
                 window = words[i : i + width]
                 if window[0].sentence != window[-1].sentence:
                     continue
-                reason = _match(window, english[i : i + width], stems, joined, mode)
+                reason = _match(window, english[i : i + width], stems, joined, mode, known)
                 if reason and (best is None or _RANK[reason] < _RANK[best[0]]):
                     best = (reason, phrase, window)
         if best is None:
@@ -249,13 +283,14 @@ def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Gradin
         term_key(found) if mode == "marrow" and (found := translate(w.norm)) else None
         for w in words
     ]
+    known = frozenset(t.stem for piece in lesson_pieces(pack) for t in tokenize(piece))
     graded = []
     for concept in pack.concepts:
         hits: list[Hit] = []
         covered: list[str] = []
         missing: list[str] = []
         for key_term in concept.key_terms:
-            found = _find(key_term, words, english, text, mode)
+            found = _find(key_term, words, english, text, mode, known)
             hits.extend(found)
             (covered if found else missing).append(key_term.term)
         hits.sort(key=lambda h: h.start)
@@ -266,6 +301,74 @@ def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Gradin
     by_id = {g.concept.id: g for g in graded}
     links = tuple(link.id for link in pack.causal_links if _explains(link, by_id, text, tokens))
     return Grading(tuple(graded), links, score)
+
+
+def lesson_pieces(pack: StudyPack) -> list[str]:
+    return [pack.title, pack.source_text] + [
+        text
+        for c in pack.concepts
+        for text in (c.label, c.plain_definition, c.micro_check.prompt, c.micro_check.plain_hint)
+    ]
+
+
+def reversed_ideas(graded: Iterable[ConceptGrade], tokens: list[Token]) -> set[str]:
+    """Ideas the recall states backwards: "more resistance, more current".
+
+    Only fires when the idea's direction word (say "decreases") is absent and one sentence
+    holds all its other key terms and two opposite direction words with a key term between
+    them ("more and more resistance" is one side, not two). Any word of the expected
+    direction, a negation, or a key term of another idea ("voltage up, resistance the same,
+    current up" is correct) clears the sentence.
+    A cautious rule: it misses some reversals rather than accuse a correct answer.
+    """
+    graded = list(graded)
+    by_sentence: dict[int, list[Token]] = {}
+    for token in tokens:
+        by_sentence.setdefault(token.sentence, []).append(token)
+    mentioned: dict[int, set[str]] = {}
+    for g in graded:
+        for hit in g.hits:
+            mentioned.setdefault(hit.sentence, set()).add(hit.key_term)
+    found = set()
+    for g in graded:
+        for key_term in g.concept.key_terms:
+            stems = [w.stem for w in content_tokens(tokenize(key_term.term))]
+            if len(stems) != 1 or key_term.term in g.covered:
+                continue
+            opposite = UP if stems[0] in DOWN else DOWN if stems[0] in UP else None
+            expected = DOWN if opposite is UP else UP
+            own = {kt.term for kt in g.concept.key_terms}
+            others = own - {key_term.term}
+            if opposite is None or not others:
+                continue
+            seen: dict[int, set[str]] = {}
+            for hit in g.hits:
+                seen.setdefault(hit.sentence, set()).add(hit.key_term)
+            for sentence, terms in seen.items():
+                words = by_sentence.get(sentence, [])
+                cleared = any(t.norm in NEGATIONS or t.stem in expected for t in words)
+                marks = [t.start for t in words if t.stem in opposite]
+                starts = [h.start for h in g.hits if h.sentence == sentence]
+                two_sides = bool(marks) and any(marks[0] < s < marks[-1] for s in starts)
+                if terms >= others and mentioned[sentence] <= own and not cleared and two_sides:
+                    found.add(g.concept.id)
+    return found
+
+
+def without(grading: Grading, concept_ids: set[str]) -> Grading:
+    """The same grading with no credit for the given ideas."""
+    if not concept_ids:
+        return grading
+    concepts = tuple(
+        replace(g, hits=(), covered=(), missing=tuple(kt.term for kt in g.concept.key_terms))
+        if g.concept.id in concept_ids
+        else g
+        for g in grading.concepts
+    )
+    score = weighted_percent(
+        (g.concept.weight, len(g.covered), len(g.concept.key_terms)) for g in concepts
+    )
+    return Grading(concepts, grading.links, score)
 
 
 def weighted_percent(parts: Iterable[tuple[int, int, int]]) -> float:
@@ -298,12 +401,9 @@ def copied_from_lesson(pack: StudyPack, tokens: list[Token], min_tokens: int = 1
     """Mostly the lesson's own words, or many long runs of them."""
     if len(tokens) < min_tokens:
         return False
-    pieces = [pack.title, pack.source_text] + [
-        text
-        for c in pack.concepts
-        for text in (c.label, c.plain_definition, c.micro_check.prompt, c.micro_check.plain_hint)
-    ]
-    known = {run for piece in pieces for run in _runs([t.norm for t in tokenize(piece)])}
+    known = {
+        run for piece in lesson_pieces(pack) for run in _runs([t.norm for t in tokenize(piece)])
+    }
     mine = _shingles(tokens)
     if mine and sum(s in known for s in mine) / len(mine) >= COPY_RATIO:
         return True
