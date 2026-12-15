@@ -29,8 +29,11 @@ pnpm test:e2e     # needs `pnpm build`; starts the API and a static server itsel
 ```
 
 The end-to-end suite covers a keyboard-only session, WCAG 2.2 AA checks with axe on every page,
-both color themes and both languages (English and Indonesian), the language switch, offline grading through the service worker, no sideways scrolling at 320 px with
-130% text, and reading a photo on the device without sending it anywhere.
+both color themes and both languages (English and Indonesian), the language switch, the three
+sample learners on the home page, reduced motion, offline grading through the service worker, no
+sideways scrolling at 320 px with 130% text, and reading a photo on the device without sending it
+anywhere. The test server sends the same security headers as production (`vercel.json`), so the
+whole suite runs under the real Content-Security-Policy.
 
 ## Layout
 

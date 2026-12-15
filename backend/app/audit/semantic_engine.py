@@ -416,8 +416,11 @@ def _keyword_list(text: str, tokens: list[Token], words: list[Token]) -> bool:
         return False
     # Share of joining words and relation marks in everything written: one "Notes:" in front
     # of a list of terms does not turn the list into an explanation.
+    # Direction words state a relationship too: "resistance goes up, current goes down".
     marks = len(RELATION_MARKS.findall(text))
-    glue = sum(t.stop and t.norm not in ARTICLES for t in tokens) + marks
+    glue = marks + sum(
+        (t.stop and t.norm not in ARTICLES) or t.norm in UP or t.norm in DOWN for t in tokens
+    )
     listing = len(words) >= 5 and glue / (len(tokens) + marks) < 0.15
     repeating = len(tokens) > 12 and len({t.norm for t in tokens}) / len(tokens) < 0.35
     return listing or repeating

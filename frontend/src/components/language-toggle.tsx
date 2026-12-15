@@ -1,49 +1,49 @@
 "use client";
 
+import { useState } from "react";
 import { Globe } from "lucide-react";
+import { motion } from "motion/react";
+import { PillSwitch } from "@/components/motion-primitives";
 import { useT } from "@/lib/i18n";
 import { setPrefs, type Locale } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 
-const OPTIONS: { value: Locale; short: string; full: string }[] = [
-  { value: "en", short: "EN", full: "English" },
-  { value: "id", short: "ID", full: "Bahasa Indonesia" },
+const OPTIONS: { value: Locale; label: string; ariaLabel: string }[] = [
+  { value: "en", label: "EN", ariaLabel: "EN — English" },
+  { value: "id", label: "ID", ariaLabel: "ID — Bahasa Indonesia" },
 ];
 
-/** Compact accessible EN / ID language switcher with instant full-contrast active state. */
+/** Compact accessible EN / ID pill switch. The globe gives a half turn on each change. */
 export function LanguageToggle({ className }: { className?: string }) {
   const { lang, t } = useT();
+  const [turns, setTurns] = useState(0);
 
   return (
     <div
       role="group"
       aria-label={t.nav.languageLabel}
       className={cn(
-        "inline-flex min-h-11 items-center gap-0.5 rounded-lg border border-input bg-card p-0.5 dark:border-border-strong",
+        "inline-flex min-h-11 items-center rounded-full border border-input bg-secondary/80 p-0.5 dark:border-border-strong",
         className,
       )}
     >
-      <Globe aria-hidden className="mx-1.5 size-4 shrink-0 text-muted-foreground" />
-      {OPTIONS.map((opt) => {
-        const active = lang === opt.value;
-        return (
-          <button
-            key={opt.value}
-            type="button"
-            aria-pressed={active}
-            aria-label={`${opt.short} — ${opt.full}`}
-            onClick={() => setPrefs({ lang: opt.value })}
-            className={cn(
-              "inline-flex min-h-10 min-w-10 items-center justify-center rounded-md px-2.5 text-sm font-bold active:scale-[0.97] motion-safe:transition-transform motion-safe:duration-100",
-              active
-                ? "bg-primary text-primary-foreground shadow-2xs"
-                : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground",
-            )}
-          >
-            {opt.short}
-          </button>
-        );
-      })}
+      <motion.span
+        aria-hidden
+        initial={false}
+        animate={{ rotate: turns * 180 }}
+        transition={{ type: "spring", duration: 0.4, bounce: 0 }}
+        className="mx-2 grid shrink-0 place-items-center text-muted-foreground"
+      >
+        <Globe className="size-4" />
+      </motion.span>
+      <PillSwitch
+        options={OPTIONS}
+        value={lang}
+        onChange={(next) => {
+          setTurns((n) => n + 1);
+          setPrefs({ lang: next });
+        }}
+      />
     </div>
   );
 }

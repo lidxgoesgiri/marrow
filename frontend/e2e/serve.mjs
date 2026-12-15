@@ -1,6 +1,6 @@
 // Test-only static server: serves the export in out/ with clean URLs, like Vercel, and
 // forwards /api/ to the local backend, like the production rewrite.
-import { createReadStream } from "node:fs";
+import { createReadStream, readFileSync } from "node:fs";
 import { stat } from "node:fs/promises";
 import { createServer, request } from "node:http";
 import { extname, join, normalize, sep } from "node:path";
@@ -9,6 +9,12 @@ import { fileURLToPath } from "node:url";
 const OUT = fileURLToPath(new URL("../out/", import.meta.url));
 const API = new URL(process.env.API_ORIGIN ?? "http://localhost:8100");
 const PORT = Number(process.env.PORT ?? 3100);
+// The same site-wide headers production sends, so the suite runs under the real CSP.
+const SITE_HEADERS = Object.fromEntries(
+  JSON.parse(readFileSync(new URL("../vercel.json", import.meta.url), "utf8"))
+    .headers.find((rule) => rule.source === "/(.*)")
+    .headers.map(({ key, value }) => [key.toLowerCase(), value]),
+);
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript; charset=utf-8",
@@ -54,6 +60,9 @@ createServer(async (req, res) => {
   }
   const found = await file(url.pathname === "/" ? "/index.html" : url.pathname);
   const path = found ?? join(OUT, "404.html");
-  res.writeHead(found ? 200 : 404, { "content-type": TYPES[extname(path)] ?? "application/octet-stream" });
+  res.writeHead(found ? 200 : 404, {
+    ...SITE_HEADERS,
+    "content-type": TYPES[extname(path)] ?? "application/octet-stream",
+  });
   createReadStream(path).pipe(res);
 }).listen(PORT, () => console.log(`serving out/ on http://localhost:${PORT}`));

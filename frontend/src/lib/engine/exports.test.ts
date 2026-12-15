@@ -13,6 +13,12 @@ function sealedFor(personaId: string): SealedAudit {
 }
 
 describe("HTML study proof", () => {
+  it("escapes a tampered saved score", () => {
+    const sealed = sealedFor("maya");
+    const tampered = { ...sealed, report: { ...sealed.report, meaning_score: "<img src=x>" as unknown as number } };
+    expect(buildProofHtml(tampered, null, NOW)).not.toContain("<img");
+  });
+
   it("is small, self-contained and escaped", () => {
     const html = buildProofHtml(sealedFor("maya"), "<script>alert(1)</script>", NOW);
     expect(new TextEncoder().encode(html).length).toBeLessThan(15_000);
