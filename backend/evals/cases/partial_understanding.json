@@ -106,6 +106,27 @@
         "blind_spots": [],
         "max_meaning": 70
       }
+    },
+    {
+      "id": "reversed-physics-both-down",
+      "study_pack_id": "physics-ohms-law",
+      "recall_text": "Less resistance means less current.",
+      "expect": {
+        "blind_spots": [
+          "voltage",
+          "inverse"
+        ],
+        "max_meaning": 26
+      }
+    },
+    {
+      "id": "denied-physics-key-terms",
+      "study_pack_id": "physics-ohms-law",
+      "recall_text": "Voltage is not the push and current is not a flow of electrons. Resistance does not slow the current.",
+      "expect": {
+        "blind_spots": [],
+        "max_meaning": 63
+      }
     }
   ]
 }

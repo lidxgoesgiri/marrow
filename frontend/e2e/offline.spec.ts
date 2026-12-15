@@ -51,3 +51,49 @@ test("a slow server never delays the grade or shows the offline notice", async (
   await page.waitForResponse("**/api/v1/audits");
   await expect(page.getByText(/Unable to reach the server/)).toHaveCount(0);
 });
+
+async function openPhotoTab(page: import("@playwright/test").Page) {
+  await page.goto("/studio");
+  await page.getByRole("radio", { name: /Cellular respiration/ }).check();
+  await page.getByRole("button", { name: "Hide notes and start recall" }).click();
+  await page.getByRole("tab", { name: "Paper photo" }).click();
+}
+
+test("opening the photo tab online lets the device reader work offline later", async ({ page, context }) => {
+  test.setTimeout(180_000);
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.reload();
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+
+  const language = page.waitForResponse((r) => r.url().includes("/ocr/eng.traineddata") && r.ok(), {
+    timeout: 60_000,
+  });
+  await openPhotoTab(page);
+  await language;
+  await page.waitForTimeout(2_000);
+
+  await context.setOffline(true);
+  await page.reload();
+  await openPhotoTab(page);
+  await page.getByRole("button", { name: "Try Maya’s sample photo" }).click();
+  await page.getByRole("button", { name: "Read it on this device" }).click();
+  await expect(page.getByText(/^Reading confidence: (High|Medium)/)).toBeVisible({ timeout: 120_000 });
+  await expect(page.getByRole("textbox", { name: "Your recall" })).toHaveValue(/^mitokndria/);
+});
+
+test("offline with no reader downloaded, the message says so instead of blaming the photo", async ({
+  page,
+  context,
+}) => {
+  await page.goto("/");
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await page.reload();
+  await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+
+  await context.setOffline(true);
+  await openPhotoTab(page);
+  await page.getByRole("button", { name: "Try Maya’s sample photo" }).click();
+  await page.getByRole("button", { name: "Read it on this device" }).click();
+  await expect(page.getByText(/photo reader has not been downloaded/)).toBeVisible({ timeout: 60_000 });
+});

@@ -244,7 +244,7 @@ export const MESSAGES = {
       } as Record<AntiGamingFlag, string>,
       channel: {
         keyboard: "Typed",
-        paper_photo: "Photo of a handwritten note",
+        paper_photo: "Transcript of a handwritten note",
         voice: "Spoken",
         synthetic_sample: "Sample text",
       } as Record<Channel, string>,
@@ -364,8 +364,10 @@ export const MESSAGES = {
         errUnreadable:
           "Marrow could not read words in this photo. Try a brighter, flatter photo, or type your recall instead.",
         cameraTitle: "Take a photo of your notes",
+        errReaderOffline:
+          "The photo reader has not been downloaded to this device yet. Connect to the internet once, or type your recall instead.",
         cameraDesc:
-          "Hold the page flat in bright light. Nothing leaves your device unless you choose online reading later.",
+          "Hold the page flat in bright light. The photo stays on this device unless you choose online reading later.",
         cameraPreviewAria: "Live camera preview",
         cameraStarting: "Starting camera…",
         cameraSwitch: "Switch camera",
@@ -807,7 +809,7 @@ export const MESSAGES = {
       } as Record<AntiGamingFlag, string>,
       channel: {
         keyboard: "Ketikan",
-        paper_photo: "Foto catatan tulisan tangan",
+        paper_photo: "Transkrip catatan tulisan tangan",
         voice: "Suara",
         synthetic_sample: "Teks sampel",
       } as Record<Channel, string>,
@@ -928,8 +930,10 @@ export const MESSAGES = {
         errUnreadable:
           "Marrow tidak menemukan kata yang terbaca pada foto ini. Coba foto yang lebih terang dan rata, atau ketik langsung.",
         cameraTitle: "Ambil foto catatanmu",
+        errReaderOffline:
+          "Pembaca foto belum terunduh ke perangkat ini. Sambungkan internet sekali, atau ketik langsung ingatanmu.",
         cameraDesc:
-          "Posisikan kertas rata di tempat terang. Tidak ada foto yang dikirim keluar kecuali kamu memilih baca online nanti.",
+          "Posisikan kertas rata di tempat terang. Foto tetap di perangkat ini kecuali kamu memilih baca online nanti.",
         cameraPreviewAria: "Pratinjau kamera langsung",
         cameraStarting: "Menyalakan kamera…",
         cameraSwitch: "Ganti kamera",

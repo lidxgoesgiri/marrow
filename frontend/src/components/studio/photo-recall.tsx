@@ -36,7 +36,7 @@ import { Progress } from "@/components/ui/progress";
 import { ApiProblem } from "@/lib/api/client";
 import { useConnection, useVisionProvider } from "@/lib/connection";
 import { useT } from "@/lib/i18n";
-import { confidenceLabel, prepareImage, readOnDevice, readOnServer } from "@/lib/ocr";
+import { confidenceLabel, prepareImage, readOnDevice, readOnServer, warmReader } from "@/lib/ocr";
 import { cn } from "@/lib/utils";
 
 type Phase = "idle" | "ready" | "reading" | "done" | "error";
@@ -212,6 +212,10 @@ export function PhotoRecall({
     }
   }
 
+  useEffect(() => {
+    if (navigator.onLine) warmReader().catch(() => {});
+  }, []);
+
   async function read(where: "server" | "device") {
     if (!file) return;
     setPhase("reading");
@@ -235,7 +239,15 @@ export function PhotoRecall({
           setMessage(t.studio.photo.fallbackMsg);
         }
       }
-      result ??= await readOnDevice(image, setProgress);
+      try {
+        result ??= await readOnDevice(image, setProgress);
+      } catch (err) {
+        // Offline before the reader was ever downloaded: say so, the photo is not the problem.
+        if (navigator.onLine) throw err;
+        setPhase("error");
+        setMessage(t.studio.photo.errReaderOffline);
+        return;
+      }
       if (!result.text) throw new Error("empty");
       onTranscript(result.text);
       const rawLevel = confidenceLabel(result.confidence);

@@ -110,6 +110,9 @@ DOWN = frozenset(
 NEGATIONS = frozenset(
     "not no never cannot without t wrong false incorrect tidak bukan tak nggak gak salah nunca".split()
 )
+# "Voltage is not the push" does not state the push: a key term right after one of these
+# earns nothing. Kept narrow ("no" and "without" often start a true statement).
+DENIALS = frozenset("not never t tidak bukan tak nggak gak nunca".split())
 
 TOO_SHORT_CAP = 15
 COPIED_CAP = 15
@@ -284,13 +287,18 @@ def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Gradin
         for w in words
     ]
     known = frozenset(t.stem for piece in lesson_pieces(pack) for t in tokenize(piece))
+    denied = _denied(tokens)
     graded = []
     for concept in pack.concepts:
         hits: list[Hit] = []
         covered: list[str] = []
         missing: list[str] = []
         for key_term in concept.key_terms:
-            found = _find(key_term, words, english, text, mode, known)
+            found = [
+                h
+                for h in _find(key_term, words, english, text, mode, known)
+                if h.start not in denied
+            ]
             hits.extend(found)
             (covered if found else missing).append(key_term.term)
         hits.sort(key=lambda h: h.start)
@@ -301,6 +309,18 @@ def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Gradin
     by_id = {g.concept.id: g for g in graded}
     links = tuple(link.id for link in pack.causal_links if _explains(link, by_id, text, tokens))
     return Grading(tuple(graded), links, score)
+
+
+def _denied(tokens: list[Token]) -> set[int]:
+    """Starts of words that directly follow a denial, articles aside: "not the push"."""
+    denied: set[int] = set()
+    before: Token | None = None
+    for token in tokens:
+        if before and before.sentence == token.sentence and before.norm in DENIALS:
+            denied.add(token.start)
+        if token.norm not in ARTICLES:
+            before = token
+    return denied
 
 
 def lesson_pieces(pack: StudyPack) -> list[str]:
@@ -319,6 +339,9 @@ def reversed_ideas(graded: Iterable[ConceptGrade], tokens: list[Token]) -> set[s
     them ("more and more resistance" is one side, not two). Any word of the expected
     direction, a negation, or a key term of another idea among the two sides ("voltage up,
     resistance the same, current up" is correct) clears the sentence.
+    The mirror case, "less resistance, less current", fires the same way when the first
+    direction word comes before the key terms ("resistance lowers the current, so it is
+    smaller" is correct and starts with a key term).
     A cautious rule: it misses some reversals rather than accuse a correct answer.
     """
     graded = list(graded)
@@ -333,7 +356,7 @@ def reversed_ideas(graded: Iterable[ConceptGrade], tokens: list[Token]) -> set[s
     for g in graded:
         for key_term in g.concept.key_terms:
             stems = [w.stem for w in content_tokens(tokenize(key_term.term))]
-            if len(stems) != 1 or key_term.term in g.covered:
+            if len(stems) != 1:
                 continue
             opposite = UP if stems[0] in DOWN else DOWN if stems[0] in UP else None
             expected = DOWN if opposite is UP else UP
@@ -346,17 +369,29 @@ def reversed_ideas(graded: Iterable[ConceptGrade], tokens: list[Token]) -> set[s
                 seen.setdefault(hit.sentence, set()).add(hit.key_term)
             for sentence, terms in seen.items():
                 words = by_sentence.get(sentence, [])
-                cleared = any(t.norm in NEGATIONS or t.stem in expected for t in words)
-                marks = [t.start for t in words if t.stem in opposite]
-                starts = [h.start for h in g.hits if h.sentence == sentence]
-                two_sides = bool(marks) and any(marks[0] < s < marks[-1] for s in starts)
-                # A term of another idea only counts before the last direction word, where it
-                # can be one of the two sides. "…because voltage pushes" after the claim does not.
-                outside = two_sides and any(
-                    h.key_term not in own and h.start < marks[-1] for h in mentioned[sentence]
-                )
-                if terms >= others and not outside and not cleared and two_sides:
-                    found.add(g.concept.id)
+                negated = any(t.norm in NEGATIONS for t in words)
+                starts = [
+                    h.start
+                    for h in g.hits
+                    if h.sentence == sentence and h.key_term != key_term.term
+                ]
+                for same, other in ((opposite, expected), (expected, opposite)):
+                    mirror = same is expected
+                    if not mirror and key_term.term in g.covered:
+                        continue
+                    marks = [t.start for t in words if t.stem in same]
+                    cleared = negated or any(t.stem in other for t in words)
+                    two_sides = bool(marks) and any(marks[0] < s < marks[-1] for s in starts)
+                    if mirror and two_sides and marks[0] > min(starts):
+                        continue
+                    # A term of another idea only counts before the last direction word, where
+                    # it can be one of the two sides. "…because voltage pushes" after the claim
+                    # does not.
+                    outside = two_sides and any(
+                        h.key_term not in own and h.start < marks[-1] for h in mentioned[sentence]
+                    )
+                    if terms >= others and not outside and not cleared and two_sides:
+                        found.add(g.concept.id)
     return found
 
 

@@ -40,8 +40,13 @@ test("every home illustration loads", async ({ page }) => {
 });
 
 test("step drawings are complete for people who ask for reduced motion", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(String(error)));
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  // The server cannot know the preference: the first client render must match its markup.
+  expect(errors).toEqual([]);
   const steps = page.locator("ol").filter({ has: page.getByRole("heading", { name: "Recall", exact: true }) });
   await steps.scrollIntoViewIfNeeded();
   await expect

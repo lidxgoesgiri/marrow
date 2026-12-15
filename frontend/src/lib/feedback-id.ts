@@ -5,10 +5,10 @@
 const list = (terms: string) => terms.replace(/,? and /, " dan ");
 
 const RULES: [RegExp, (m: RegExpMatchArray) => [string, string]][] = [
-  [/^You explained this clearly\.$/, () => ["Kamu menjelaskan ini dengan jelas.", ""]],
+  [/^You used the key terms of this idea\.$/, () => ["Kamu memakai istilah kunci gagasan ini.", ""]],
   [
-    /^You explained this\. Marrow read “(.+)” as “(.+)”\.$/,
-    (m) => [`Kamu menjelaskan ini. Marrow membaca “${m[1]}” sebagai “${m[2]}”.`, ""],
+    /^You used the key terms of this idea\. Marrow read “(.+)” as “(.+)”\.$/,
+    (m) => [`Kamu memakai istilah kunci gagasan ini. Marrow membaca “${m[1]}” sebagai “${m[2]}”.`, ""],
   ],
   [/^Not in your recall yet\. (.+)$/, (m) => ["Belum ada di jawabanmu.", m[1]]],
   [

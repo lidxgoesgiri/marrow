@@ -60,6 +60,10 @@ const DOWN = new Set(
 const NEGATIONS = new Set(
   "not no never cannot without t wrong false incorrect tidak bukan tak nggak gak salah nunca".split(" "),
 );
+// "Voltage is not the push" does not state the push: a key term right after one of these
+// earns nothing. Kept narrow ("no" and "without" often start a true statement).
+const DENIALS = new Set("not never t tidak bukan tak nggak gak nunca".split(" "));
+
 const TOO_SHORT_CAP = 15;
 const COPIED_CAP = 15;
 const KEYWORD_LIST_CAP = 50;
@@ -250,6 +254,17 @@ function explains(
   return false;
 }
 
+/** Starts of words that directly follow a denial, articles aside: "not the push". */
+function deniedStarts(tokens: Token[]): Set<number> {
+  const denied = new Set<number>();
+  let before: Token | null = null;
+  for (const token of tokens) {
+    if (before && before.sentence === token.sentence && DENIALS.has(before.norm)) denied.add(token.start);
+    if (!ARTICLES.has(token.norm)) before = token;
+  }
+  return denied;
+}
+
 export function grade(pack: StudyPack, text: string, tokens: Token[], mode: Mode): Grading {
   const words = contentTokens(tokens);
   const english = words.map((w) => {
@@ -257,12 +272,13 @@ export function grade(pack: StudyPack, text: string, tokens: Token[], mode: Mode
     return found ? termKey(found) : null;
   });
   const known = new Set(lessonPieces(pack).flatMap((piece) => tokenize(piece).map((t) => t.stem)));
+  const denied = deniedStarts(tokens);
   const graded = pack.concepts.map((concept): ConceptGrade => {
     const hits: Hit[] = [];
     const covered: string[] = [];
     const missing: string[] = [];
     for (const keyTerm of concept.key_terms) {
-      const found = find(keyTerm, words, english, text, mode, known);
+      const found = find(keyTerm, words, english, text, mode, known).filter((h) => !denied.has(h.start));
       hits.push(...found);
       (found.length ? covered : missing).push(keyTerm.term);
     }
@@ -320,7 +336,7 @@ export function reversedIdeas(graded: ConceptGrade[], tokens: Token[]): Set<stri
     const own = new Set(g.concept.key_terms.map((kt) => kt.term));
     for (const keyTerm of g.concept.key_terms) {
       const stems = contentTokens(tokenize(keyTerm.term)).map((w) => w.stem);
-      if (stems.length !== 1 || g.covered.includes(keyTerm.term)) continue;
+      if (stems.length !== 1) continue;
       const opposite = DOWN.has(stems[0]) ? UP : UP.has(stems[0]) ? DOWN : null;
       const expected = opposite === UP ? DOWN : UP;
       const others = [...own].filter((term) => term !== keyTerm.term);
@@ -331,20 +347,31 @@ export function reversedIdeas(graded: ConceptGrade[], tokens: Token[]): Set<stri
       }
       for (const [sentence, terms] of seen) {
         const words = bySentence.get(sentence) ?? [];
-        const cleared = words.some((t) => NEGATIONS.has(t.norm) || expected.has(t.stem));
-        const marks = words.filter((t) => opposite.has(t.stem)).map((t) => t.start);
-        const twoSides =
-          marks.length > 0 &&
-          g.hits.some(
-            (h) => h.sentence === sentence && marks[0] < h.start && h.start < marks[marks.length - 1],
-          );
-        // A term of another idea only counts before the last direction word, where it
-        // can be one of the two sides. "…because voltage pushes" after the claim does not.
-        const outside =
-          twoSides &&
-          mentioned.get(sentence)!.some((h) => !own.has(h.keyTerm) && h.start < marks[marks.length - 1]);
-        if (others.every((term) => terms.has(term)) && !outside && !cleared && twoSides) {
-          found.add(g.concept.id);
+        const negated = words.some((t) => NEGATIONS.has(t.norm));
+        const starts = g.hits
+          .filter((h) => h.sentence === sentence && h.keyTerm !== keyTerm.term)
+          .map((h) => h.start);
+        // The mirror case, "less resistance, less current", only when the first direction
+        // word comes before the key terms: "resistance lowers the current, so it is smaller"
+        // is correct.
+        for (const [same, other] of [
+          [opposite, expected],
+          [expected, opposite],
+        ]) {
+          const mirror = same === expected;
+          if (!mirror && g.covered.includes(keyTerm.term)) continue;
+          const marks = words.filter((t) => same.has(t.stem)).map((t) => t.start);
+          const last = marks[marks.length - 1];
+          const cleared = negated || words.some((t) => other.has(t.stem));
+          const twoSides = marks.length > 0 && starts.some((start) => marks[0] < start && start < last);
+          if (mirror && twoSides && marks[0] > Math.min(...starts)) continue;
+          // A term of another idea only counts before the last direction word, where it
+          // can be one of the two sides. "…because voltage pushes" after the claim does not.
+          const outside =
+            twoSides && mentioned.get(sentence)!.some((h) => !own.has(h.keyTerm) && h.start < last);
+          if (others.every((term) => terms.has(term)) && !outside && !cleared && twoSides) {
+            found.add(g.concept.id);
+          }
         }
       }
     }
