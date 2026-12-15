@@ -1,8 +1,8 @@
 {
-  "rules_version": "marrow-v1.1",
+  "rules_version": "marrow-v1.2",
   "summary": {
-    "cases": 29,
-    "passed": 29,
+    "cases": 30,
+    "passed": 30,
     "anti_gaming_false_passes": 0
   },
   "suites": [
@@ -36,11 +36,11 @@
     {
       "suite": "partial_understanding",
       "label": "Correct spelling, missing or backwards ideas: no over-credit",
-      "cases": 8,
-      "passed": 8,
-      "mean_rigid": 43.6,
-      "mean_meaning": 46.9,
-      "mean_delta": 3.2
+      "cases": 9,
+      "passed": 9,
+      "mean_rigid": 44.9,
+      "mean_meaning": 47.8,
+      "mean_delta": 2.9
     },
     {
       "suite": "anti_gaming",

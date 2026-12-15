@@ -292,3 +292,15 @@ def test_a_short_sentence_that_states_a_direction_is_not_a_keyword_list():
     text = "If the resistance goes up, the current goes down."
     report = audit_recall(find_pack("physics-ohms-law"), text, "keyboard", 50)
     assert "keyword_list_without_explanation" not in report.anti_gaming_flags
+
+
+def test_a_reason_after_the_claim_does_not_excuse_a_backwards_answer():
+    text = "Adding more resistance makes more current flow because voltage pushes harder."
+    report = audit(PHYSICS, text)
+    assert concept(report, "inverse").plain_feedback.startswith("Check the direction")
+    assert concept(report, "voltage").status == "mastered"
+
+
+def test_text_without_any_key_term_is_not_called_a_keyword_list():
+    report = audit(PHYSICS, "asdf qwer zxcv hjkl uiop bnm")
+    assert report.meaning_score == 0 and report.anti_gaming_flags == []

@@ -317,18 +317,18 @@ def reversed_ideas(graded: Iterable[ConceptGrade], tokens: list[Token]) -> set[s
     Only fires when the idea's direction word (say "decreases") is absent and one sentence
     holds all its other key terms and two opposite direction words with a key term between
     them ("more and more resistance" is one side, not two). Any word of the expected
-    direction, a negation, or a key term of another idea ("voltage up, resistance the same,
-    current up" is correct) clears the sentence.
+    direction, a negation, or a key term of another idea among the two sides ("voltage up,
+    resistance the same, current up" is correct) clears the sentence.
     A cautious rule: it misses some reversals rather than accuse a correct answer.
     """
     graded = list(graded)
     by_sentence: dict[int, list[Token]] = {}
     for token in tokens:
         by_sentence.setdefault(token.sentence, []).append(token)
-    mentioned: dict[int, set[str]] = {}
+    mentioned: dict[int, list[Hit]] = {}
     for g in graded:
         for hit in g.hits:
-            mentioned.setdefault(hit.sentence, set()).add(hit.key_term)
+            mentioned.setdefault(hit.sentence, []).append(hit)
     found = set()
     for g in graded:
         for key_term in g.concept.key_terms:
@@ -350,7 +350,12 @@ def reversed_ideas(graded: Iterable[ConceptGrade], tokens: list[Token]) -> set[s
                 marks = [t.start for t in words if t.stem in opposite]
                 starts = [h.start for h in g.hits if h.sentence == sentence]
                 two_sides = bool(marks) and any(marks[0] < s < marks[-1] for s in starts)
-                if terms >= others and mentioned[sentence] <= own and not cleared and two_sides:
+                # A term of another idea only counts before the last direction word, where it
+                # can be one of the two sides. "…because voltage pushes" after the claim does not.
+                outside = two_sides and any(
+                    h.key_term not in own and h.start < marks[-1] for h in mentioned[sentence]
+                )
+                if terms >= others and not outside and not cleared and two_sides:
                     found.add(g.concept.id)
     return found
 
@@ -426,7 +431,9 @@ def _keyword_list(text: str, tokens: list[Token], words: list[Token]) -> bool:
     return listing or repeating
 
 
-def screen(pack: StudyPack, text: str, tokens: list[Token]) -> tuple[list[AntiGamingFlag], int]:
+def screen(
+    pack: StudyPack, text: str, tokens: list[Token], matched: bool
+) -> tuple[list[AntiGamingFlag], int]:
     """Anti-gaming checks. The cap applies to both graders, so the comparison stays fair."""
     words = content_tokens(tokens)
     flags: list[AntiGamingFlag] = []
@@ -437,7 +444,8 @@ def screen(pack: StudyPack, text: str, tokens: list[Token]) -> tuple[list[AntiGa
     if copied_from_lesson(pack, tokens):
         flags.append("copied_from_lesson")
         cap = min(cap, COPIED_CAP)
-    if _keyword_list(text, tokens, words):
+    # Text with no key term in it is not a list of key words; it already scores 0.
+    if matched and _keyword_list(text, tokens, words):
         flags.append("keyword_list_without_explanation")
         cap = min(cap, KEYWORD_LIST_CAP)
     return flags, cap

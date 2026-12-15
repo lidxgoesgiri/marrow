@@ -2,6 +2,7 @@
 
 import type { AntiGamingFlag, Channel, ConceptStatus, RescueReason } from "@/lib/api/types";
 import { usePrefs, type Locale } from "@/lib/prefs";
+import { feedbackId } from "@/lib/feedback-id";
 
 export type { Locale };
 
@@ -414,6 +415,7 @@ export const MESSAGES = {
         twoGrades: "Two grades for the same answer",
         readFeedback: "Read feedback aloud",
         feedbackLanguageNote: "",
+        feedback: (text: string): [string, string] => [text, ""],
         masteryAnnounced: (score: number) => `Mastery is now ${score}%.`,
         calibrationLine: (jol: number, score: number, band: string) =>
           `You felt ${jol}% sure. Marrow scored ${score}%. ${band}.`,
@@ -975,7 +977,9 @@ export const MESSAGES = {
           `Penguasaanmu naik dari ${before}% ke 100%. Pengingat ulasan hari ke-3 dan ke-7 tetap tersimpan agar makin melekat.`,
         twoGrades: "Dua nilai untuk jawaban yang sama",
         readFeedback: "Bacakan umpan balik",
-        feedbackLanguageNote: "Catatan: umpan balik per gagasan dari mesin penilai masih berbahasa Inggris.",
+        feedbackLanguageNote:
+          "Catatan: isi pelajaran (judul gagasan, definisi, dan pertanyaan) tetap dalam bahasa pelajarannya, yaitu Inggris.",
+        feedback: feedbackId,
         masteryAnnounced: (score: number) => `Penguasaan sekarang ${score}%.`,
         calibrationLine: (jol: number, score: number, band: string) =>
           `Kamu merasa ${jol}% yakin. Skor Marrow ${score}%. ${band}.`,

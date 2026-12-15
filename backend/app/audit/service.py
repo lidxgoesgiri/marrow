@@ -193,10 +193,11 @@ def audit_recall(
     tokens = tokenize(recall_text)
     marrow = grade(pack, recall_text, tokens, "marrow")
     # A backwards idea earns nothing from either grader, so the comparison stays fair.
+    # Before backwards ideas are blanked, so their key terms still count as written.
+    flags, cap = screen(pack, recall_text, tokens, any(g.covered for g in marrow.concepts))
     backwards = reversed_ideas(marrow.concepts, tokens)
     rigid = without(grade(pack, recall_text, tokens, "rigid"), backwards)
     marrow = without(marrow, backwards)
-    flags, cap = screen(pack, recall_text, tokens)
     rigid_score = min(half_up(rigid.score), cap)
     meaning = min(half_up(marrow.score), cap)
     copied = "copied_from_lesson" in flags
