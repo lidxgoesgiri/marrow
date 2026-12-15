@@ -4,8 +4,8 @@ from datetime import date, timedelta
 
 from app.audit.envelope import RepairState, SealedAudit
 from app.audit.model import ConceptStatus
-from app.audit.semantic_engine import copied_from_lesson, grade, weighted_percent
-from app.audit.service import collect_rescues, half_up, join_words
+from app.audit.semantic_engine import copied_from_lesson, grade, reversed_ideas, weighted_percent
+from app.audit.service import collect_rescues, half_up, reversed_feedback
 from app.normalize.tokenizer import content_tokens, tokenize
 from app.platform.apperr import AppError
 from app.repair.model import RepairAnswer, RepairOutcome, SpacedReviewItem
@@ -31,9 +31,7 @@ def _feedback(concept: ConceptNode, covered: list[str], rescued: list) -> str:
             )
         return fixed
     if covered:
-        return (
-            f"Closer. Still missing: {join_words(missing)}. Hint: {concept.micro_check.plain_hint}"
-        )
+        return f"Closer. Part of this idea is still missing. Hint: {concept.micro_check.plain_hint}"
     return f"Not yet. Hint: {concept.micro_check.plain_hint}"
 
 
@@ -58,25 +56,26 @@ def apply_repairs(
         elif copied_from_lesson(pack, tokens, min_tokens=COPY_MIN_WORDS):
             feedback = "That matches the hint word for word. Try saying it in your own words."
         else:
-            found = next(
-                g
-                for g in grade(pack, answer.answer_text, tokens, "marrow").concepts
-                if g.concept.id == concept.id
-            )
+            graded = grade(pack, answer.answer_text, tokens, "marrow").concepts
+            found = next(g for g in graded if g.concept.id == concept.id)
             strict = next(
                 g
                 for g in grade(pack, answer.answer_text, tokens, "rigid").concepts
                 if g.concept.id == concept.id
             )
-            covered[concept.id] = [
-                kt.term
-                for kt in concept.key_terms
-                if kt.term in covered[concept.id] or kt.term in found.covered
-            ]
-            rescued = collect_rescues(
-                [(hit, found) for hit in found.hits], {(concept.id, t) for t in strict.covered}
-            )
-            feedback = _feedback(concept, covered[concept.id], rescued)
+            if concept.id in reversed_ideas(graded, tokens):
+                feedback = reversed_feedback(concept.plain_definition)
+            else:
+                covered[concept.id] = [
+                    kt.term
+                    for kt in concept.key_terms
+                    if kt.term in covered[concept.id] or kt.term in found.covered
+                ]
+                rescued = collect_rescues(
+                    [(hit, found) for hit in found.hits],
+                    {(concept.id, t) for t in strict.covered},
+                )
+                feedback = _feedback(concept, covered[concept.id], rescued)
         outcomes.append(
             RepairOutcome(
                 concept_id=concept.id,

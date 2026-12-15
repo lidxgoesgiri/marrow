@@ -2,6 +2,8 @@ from datetime import date
 
 import pytest
 
+from app.audit.envelope import SealedAudit
+from app.audit.service import audit_recall
 from app.demo.catalog import find_pack
 from app.platform.apperr import AppError
 from app.repair.model import RepairAnswer
@@ -84,3 +86,14 @@ def test_hint_with_a_word_in_front_is_still_a_copy():
     sealed, outcomes = apply_repairs(sealed_for("maya"), [answer("glycolysis", "ok " + hint)])
     assert outcomes[0].repaired is False
     assert sealed.repair.updated_score == 85
+
+
+def test_backwards_repair_answer_is_not_counted():
+    pack = find_pack("physics-ohms-law")
+    report = audit_recall(pack, "Voltage is the push that drives things.", "keyboard", 50)
+    sealed, outcomes = apply_repairs(
+        SealedAudit(pack=pack, lesson_source="bundled", report=report),
+        [answer("inverse", "more resistance means the current goes up, more current")],
+    )
+    assert outcomes[0].status_after == "blind_spot"
+    assert outcomes[0].feedback.startswith("Check the direction")

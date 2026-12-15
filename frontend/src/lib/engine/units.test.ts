@@ -2,7 +2,7 @@
 import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import type { StudyPack } from "@/lib/api/types";
-import { auditRecall, extractStudyPack, findPack } from "./index";
+import { applyRepairs, auditRecall, buildProofHtml, extractStudyPack, findPack, spacedReviews } from "./index";
 import { log, sha256Hex } from "./extract";
 import {
   classify,
@@ -332,5 +332,83 @@ describe("extractStudyPack", () => {
 
   it.each(["", "abc", "é𐐀 notes", "x".repeat(200)])("hashes %j like node:crypto", (text) => {
     expect(sha256Hex(text)).toBe(createHash("sha256").update(text, "utf8").digest("hex"));
+  });
+});
+
+// Ported from backend audit_test.py and repair_test.py: same inputs, same sentences.
+describe("honest feedback", () => {
+  const physics = findPack("physics-ohms-law")!;
+  const biology = findPack("biology-respiration")!;
+  const audit = (pack: StudyPack, text: string) => auditRecall(pack, text, "keyboard", 50);
+  const idea = (pack: StudyPack, text: string, id: string) =>
+    audit(pack, text).concept_results.find((c) => c.concept_id === id)!;
+  const sealedFor = (pack: StudyPack, text: string) => ({
+    pack,
+    lesson_source: "bundled" as const,
+    report: audit(pack, text),
+    repair: { covered: {}, updated_score: null, score_gain: 0, repaired_ids: [] },
+  });
+
+  it("masters nothing from a pasted lesson and reviews every idea", () => {
+    const sealed = sealedFor(biology, biology.source_text);
+    const report = sealed.report;
+    expect([report.anti_gaming_flags, report.meaning_score]).toEqual([["copied_from_lesson"], 15]);
+    expect(new Set(report.concept_results.map((c) => c.status))).toEqual(new Set(["blind_spot"]));
+    expect(report.rescued_tokens).toEqual([]);
+    expect(report.concept_results[0].plain_feedback).toBe(
+      "This matches the lesson word for word, so it does not count yet. Explain it in your own words.",
+    );
+    expect(spacedReviews(sealed, "2026-12-16")).toHaveLength(2 * biology.concepts.length);
+    expect(buildProofHtml(sealed, null, new Date(0))).not.toContain("Mastered");
+  });
+
+  it("never reads a word the lesson uses as a typo of a key term", () => {
+    const text = "Electric things are fun and my teacher explains them very nicely.";
+    expect(audit(physics, text).rescued_tokens).toEqual([]);
+  });
+
+  it("gives a backwards relationship nothing for that idea", () => {
+    const report = audit(physics, "When the resistance goes up, the current goes up too.");
+    const inverse = report.concept_results.find((c) => c.concept_id === "inverse")!;
+    expect([inverse.status, inverse.matched_terms]).toEqual(["blind_spot", []]);
+    expect(inverse.plain_feedback).toBe(
+      "Check the direction: your answer says the opposite of the lesson. " +
+        "If the voltage stays the same and the resistance goes up, the current goes down.",
+    );
+    expect([report.rigid_baseline.score, report.meaning_score, report.causal_links_matched]).toEqual([26, 26, []]);
+  });
+
+  it.each([
+    "If the resistance goes up, the current goes down.",
+    "More resistance does not mean more current.",
+    "More resistance doesn't mean more current.",
+    "More and more resistance makes the current weaker.",
+    "The current is decreasing when the resistance gets higher and higher.",
+    "When the voltage goes up and the resistance stays the same, the current goes up.",
+  ])("does not call %j backwards", (text) => {
+    expect(idea(physics, text, "inverse").plain_feedback).not.toMatch(/^Check/);
+  });
+
+  it("asks a question instead of naming the missing word", () => {
+    expect(idea(physics, "Resistance and current are linked in a circuit.", "inverse").plain_feedback).toBe(
+      "You mentioned resistance and current. Part of this idea is still missing. Ask yourself: " +
+        "If the voltage stays the same and the resistance goes up, what happens to the current?",
+    );
+  });
+
+  it("does not claim matches when nothing matched, and quotes the fullest sentence", () => {
+    expect(audit(physics, "I like pizza and football and long walks by the sea.").rigid_baseline.verdict_summary).toBe(
+      "No key terms from the answer key were found in this recall.",
+    );
+    const text = "Current is a thing. Voltage equals current multiplied by resistance in a circuit.";
+    expect(idea(physics, text, "ohms-law").evidence_quote).toMatch(/^Voltage equals/);
+  });
+
+  it("does not count a backwards repair answer", () => {
+    const { outcomes } = applyRepairs(sealedFor(physics, "Voltage is the push that drives things."), [
+      { concept_id: "inverse", answer_text: "more resistance means the current goes up, more current" },
+    ]);
+    expect(outcomes[0].status_after).toBe("blind_spot");
+    expect(outcomes[0].feedback).toMatch(/^Check the direction/);
   });
 });

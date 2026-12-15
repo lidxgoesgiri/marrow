@@ -24,7 +24,15 @@ export class ApiProblem extends Error {
   }
 }
 
-export class ApiUnreachable extends Error {}
+export class ApiUnreachable extends Error {
+  /** `offline` is true when the network itself failed, false for a slow or failing server. */
+  constructor(
+    message: string,
+    readonly offline = false,
+  ) {
+    super(message);
+  }
+}
 
 interface Problem {
   detail?: string;
@@ -38,8 +46,10 @@ async function send(path: string, init: RequestInit, timeoutMs: number): Promise
       ...init,
       signal: AbortSignal.timeout(timeoutMs),
     });
-  } catch {
-    throw new ApiUnreachable("The server did not answer.");
+  } catch (err) {
+    // A timeout is a slow server (cold start), not a lost connection.
+    const slow = err instanceof DOMException && err.name === "TimeoutError";
+    throw new ApiUnreachable("The server did not answer.", !slow);
   }
   if (res.ok) return res;
   const isProblem = res.headers.get("content-type")?.includes("application/problem+json");
@@ -77,8 +87,8 @@ async function postText(path: string, body: unknown): Promise<string> {
 }
 
 export const api = {
-  async health(): Promise<Health> {
-    const res = await send("/health", { method: "GET" }, 4_000);
+  async health(timeoutMs = 4_000): Promise<Health> {
+    const res = await send("/health", { method: "GET" }, timeoutMs);
     return (await res.json()) as Health;
   },
   audit: (body: AuditRequest) => postJson<AuditResponse>("/audits", body),

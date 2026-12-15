@@ -39,3 +39,15 @@ for (const width of [320, 375]) {
     await context.close();
   });
 }
+
+test("a slow server never delays the grade or shows the offline notice", async ({ page }) => {
+  await page.route("**/api/v1/audits", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 4000));
+    await route.continue();
+  });
+  await page.goto("/studio?persona=sam");
+  await expect(page.getByRole("heading", { name: "Two grades for the same answer" })).toBeVisible({ timeout: 2000 });
+  await expect(page.getByText("64%", { exact: true })).toHaveCount(2);
+  await page.waitForResponse("**/api/v1/audits");
+  await expect(page.getByText(/Unable to reach the server/)).toHaveCount(0);
+});

@@ -8,6 +8,7 @@ export type { Locale };
 export const MESSAGES = {
   en: {
     localeTag: "en-US",
+    close: "Close",
     ttsLang: "en-US",
     skipToMain: "Skip to main content",
     pageTitles: {
@@ -522,7 +523,7 @@ export const MESSAGES = {
         "Reading handwriting online uses Google’s free Gemini service, which may use photos to improve its products. Marrow only offers online reading when configured on the server, asks before sending a photo, and defaults to on-device reading.",
         "On-device photo reading struggles with joined-up or messy handwriting. Always check the transcript before grading.",
         "Voice dictation depends on the browser: some browsers do not offer it, and some, like Chrome, send the audio to their own servers. Each recording listens for one language at a time.",
-        "Marrow checks key terms and simple links between ideas, not full reasoning. It can miss a correct idea phrased in an unusual way, and it occasionally accepts a look-alike word (for example, “every” read as “energy”).",
+        "Marrow checks key terms and simple links between ideas, not full reasoning. It can miss a correct idea phrased in an unusual way, and a look-alike word can still be read as a key term. It catches a backwards relationship only in the plainest form (“more resistance, more current” in one sentence); other misconceptions can still earn credit.",
         "Indonesian and Spanish support is a fixed list of 164 study words, chosen for the sample lessons.",
         "Automated checks find only part of all accessibility problems, and Marrow has not yet been tested with screen reader users.",
         "Every learner, recall, and photo in this demo is synthetic. Results signed by the server expire after 24 hours; after that, fixes continue on the device.",
@@ -538,6 +539,7 @@ export const MESSAGES = {
   },
   id: {
     localeTag: "id-ID",
+    close: "Tutup",
     ttsLang: "id-ID",
     skipToMain: "Lompat ke konten utama",
     pageTitles: {
@@ -1051,7 +1053,7 @@ export const MESSAGES = {
         "Pembacaan tulisan tangan online memakai layanan gratis Google Gemini yang dapat menggunakan foto untuk meningkatkan produknya. Marrow hanya menampilkan opsi online jika aktif di server, meminta izin terlebih dahulu, dan mengutamakan baca di perangkat.",
         "Pembacaan foto di perangkat masih kesulitan dengan tulisan sambung atau sangat berantakan. Selalu periksa teks sebelum dinilai.",
         "Dikte suara bergantung pada dukungan browser: beberapa browser tidak menyediakannya, dan browser seperti Chrome mengirim audio ke servernya. Tiap rekaman mendengarkan satu bahasa per sesi.",
-        "Marrow memeriksa istilah kunci dan hubungan sederhana antar-gagasan, bukan penalaran penuh. Ide benar dengan ungkapan sangat berbeda bisa terlewat, dan kata mirip sesekali ikut terbaca (misal “every” sebagai “energy”).",
+        "Marrow memeriksa istilah kunci dan hubungan sederhana antar-gagasan, bukan penalaran penuh. Ide benar dengan ungkapan sangat berbeda bisa terlewat, dan kata yang mirip masih bisa terbaca sebagai istilah kunci. Hubungan terbalik hanya tertangkap dalam bentuk paling sederhana (“hambatan naik, arus naik” dalam satu kalimat); miskonsepsi lain masih bisa mendapat nilai.",
         "Dukungan istilah bahasa Indonesia dan Spanyol berupa daftar tetap 164 istilah belajar yang dipilih untuk pelajaran contoh.",
         "Pemeriksaan otomatis hanya menemukan sebagian masalah aksesibilitas, dan Marrow belum diuji langsung bersama pengguna pembaca layar.",
         "Seluruh pelajar, teks ingatan, dan foto dalam demo ini bersifat sintetis. Hasil bertanda tangan server berlaku 24 jam; setelah itu perbaikan berlanjut lokal di perangkat.",
@@ -1061,7 +1063,7 @@ export const MESSAGES = {
         dyslexia_phonetic: "Disleksia: dieja sesuai bunyi",
         dysgraphia_ocr_noise: "Disgrafia: tulisan tangan dibaca OCR",
         esl_codeswitch: "Pelajar bilingual (Indonesia / Spanyol)",
-        partial_understanding: "Ejaan benar, gagasan kurang: tanpa nilai berlebih",
+        partial_understanding: "Ejaan benar, gagasan kurang atau terbalik: tanpa nilai berlebih",
         anti_gaming: "Jawaban yang wajib gagal",
       } as Record<string, string>,
     },

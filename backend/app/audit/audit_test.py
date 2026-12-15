@@ -1,10 +1,13 @@
 import time
+from datetime import UTC, date, datetime
 
 import pytest
 
 from app.audit.envelope import SealedAudit, seal
 from app.audit.service import audit_recall
 from app.demo.catalog import find_pack
+from app.export.html_proof import build_proof_html
+from app.repair.service import spaced_reviews
 from app.testkit.fixtures import tiny_pack
 
 
@@ -213,3 +216,73 @@ def test_rescued_word_lists_stay_small_enough_to_sign():
     assert len(report.rescued_tokens) <= 30
     assert all(len(c.rescued_tokens) <= 30 for c in report.concept_results)
     seal(SealedAudit(pack=pack, lesson_source="bundled", report=report))
+
+
+PHYSICS = "physics-ohms-law"
+BIOLOGY = "biology-respiration"
+
+
+def audit(pack_id: str, text: str):
+    return audit_recall(find_pack(pack_id), text, channel="keyboard", jol_confidence=50)
+
+
+def test_pasted_lesson_masters_nothing_and_every_idea_is_reviewed():
+    pack = find_pack(BIOLOGY)
+    report = audit(BIOLOGY, pack.source_text)
+    assert report.anti_gaming_flags == ["copied_from_lesson"] and report.meaning_score == 15
+    assert {c.status for c in report.concept_results} == {"blind_spot"}
+    assert report.rescued_tokens == [] and report.rigid_baseline.matched_exact_terms == []
+    assert "word for word" in report.concept_results[0].plain_feedback
+    sealed = SealedAudit(pack=pack, lesson_source="bundled", report=report)
+    assert len(spaced_reviews(sealed, date(2026, 12, 16))) == 2 * len(pack.concepts)
+    assert "Mastered" not in build_proof_html(sealed, None, datetime(2026, 12, 16, tzinfo=UTC))
+
+
+def test_a_word_the_lesson_uses_is_never_a_typo_of_a_key_term():
+    report = audit(BIOLOGY, "Every living cell needs a steady supply to stay alive and working.")
+    assert all(t.learner_token.lower() != "every" for t in report.rescued_tokens)
+    report = audit(PHYSICS, "Electric things are fun and my teacher explains them very nicely.")
+    assert report.rescued_tokens == []
+
+
+def test_backwards_relationship_earns_nothing_for_that_idea():
+    report = audit(PHYSICS, "When the resistance goes up, the current goes up too.")
+    inverse = concept(report, "inverse")
+    assert inverse.status == "blind_spot" and inverse.matched_terms == []
+    assert inverse.plain_feedback.startswith("Check the direction")
+    assert report.causal_links_matched == []
+    assert report.rigid_baseline.score <= report.meaning_score
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "If the resistance goes up, the current goes down.",
+        "More resistance does not mean more current.",
+        "More resistance doesn't mean more current.",
+        "More and more resistance makes the current weaker.",
+        "The current is decreasing when the resistance gets higher and higher.",
+        "When the voltage goes up and the resistance stays the same, the current goes up.",
+    ],
+)
+def test_correct_or_negated_direction_is_not_called_backwards(text):
+    assert not concept(audit(PHYSICS, text), "inverse").plain_feedback.startswith("Check")
+
+
+def test_feedback_asks_a_question_instead_of_naming_the_missing_word():
+    inverse = concept(audit(PHYSICS, "Resistance and current are linked in a circuit."), "inverse")
+    assert inverse.status == "partial" and "decreases" not in inverse.plain_feedback
+    assert inverse.plain_feedback.endswith("what happens to the current?")
+
+
+def test_verdict_does_not_claim_matches_when_nothing_matched():
+    report = audit(PHYSICS, "I like pizza and football and long walks by the sea.")
+    assert report.meaning_score == 0
+    assert report.rigid_baseline.verdict_summary.startswith("No key terms")
+
+
+def test_evidence_quotes_the_sentence_that_holds_most_of_the_idea():
+    report = audit(
+        PHYSICS, "Current is a thing. Voltage equals current multiplied by resistance in a circuit."
+    )
+    assert concept(report, "ohms-law").evidence_quote.startswith("Voltage equals")

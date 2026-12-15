@@ -1,5 +1,6 @@
 import math
 import secrets
+from typing import Literal
 
 from app.audit.calibration import calibrate
 from app.audit.model import (
@@ -10,10 +11,19 @@ from app.audit.model import (
     RigidBaselineResult,
     SemanticAuditReport,
 )
-from app.audit.semantic_engine import ConceptGrade, Hit, grade, screen
+from app.audit.semantic_engine import (
+    ConceptGrade,
+    Hit,
+    grade,
+    reversed_ideas,
+    screen,
+    without,
+)
 from app.normalize.tokenizer import sentence_spans, tokenize
 from app.platform.config import RULES_VERSION
 from app.study.model import StudyPack
+
+Note = Literal["copied", "reversed"] | None
 
 QUOTE_LIMIT = 160
 MAX_RESCUES = 30
@@ -80,13 +90,38 @@ def collect_rescues(
     return rescued
 
 
-def _feedback(graded: ConceptGrade, rescued: list[RescuedToken]) -> str:
+COPIED_FEEDBACK = (
+    "This matches the lesson word for word, so it does not count yet. Explain it in your own words."
+)
+
+
+def reversed_feedback(definition: str) -> str:
+    return f"Check the direction: your answer says the opposite of the lesson. {definition}"
+
+
+def _evidence(hits: tuple[Hit, ...]) -> Hit | None:
+    """First hit of the sentence that holds the most of this idea's key terms."""
+    terms: dict[int, set[str]] = {}
+    for hit in hits:
+        terms.setdefault(hit.sentence, set()).add(hit.key_term)
+    if not terms:
+        return None
+    best = max(terms, key=lambda sentence: (len(terms[sentence]), -sentence))
+    return next(hit for hit in hits if hit.sentence == best)
+
+
+def _feedback(graded: ConceptGrade, rescued: list[RescuedToken], note: Note) -> str:
+    if note == "copied":
+        return COPIED_FEEDBACK
+    if note == "reversed":
+        return reversed_feedback(graded.concept.plain_definition)
     if graded.missing and not graded.covered:
         return f"Not in your recall yet. {graded.concept.plain_definition}"
     if graded.missing:
+        # A question, not a list of words to add: naming the missing term invites stuffing it in.
         return (
-            f"You mentioned {join_words(list(graded.covered))}. "
-            f"Add {join_words(list(graded.missing))} to complete this idea."
+            f"You mentioned {join_words(list(graded.covered))}. Part of this idea is still missing. "
+            f"Ask yourself: {graded.concept.micro_check.prompt}"
         )
     if rescued:
         return f"You explained this. Marrow read “{rescued[0].learner_token}” as “{rescued[0].matched_term}”."
@@ -94,10 +129,14 @@ def _feedback(graded: ConceptGrade, rescued: list[RescuedToken]) -> str:
 
 
 def concept_item(
-    graded: ConceptGrade, strict: set[tuple[str, str]], text: str, spans: list[tuple[int, int]]
+    graded: ConceptGrade,
+    strict: set[tuple[str, str]],
+    text: str,
+    spans: list[tuple[int, int]],
+    note: Note = None,
 ) -> ConceptAuditItem:
     rescued = collect_rescues([(hit, graded) for hit in graded.hits], strict)
-    first = graded.hits[0] if graded.hits else None
+    first = _evidence(graded.hits)
     status = "mastered" if not graded.missing else "partial" if graded.covered else "blind_spot"
     return ConceptAuditItem(
         concept_id=graded.concept.id,
@@ -109,17 +148,22 @@ def concept_item(
         missing_terms=list(graded.missing),
         evidence_quote=_quote(text, spans[first.sentence], first) if first else None,
         rescued_tokens=rescued,
-        plain_feedback=_feedback(graded, rescued),
+        plain_feedback=_feedback(graded, rescued, note),
     )
+
+
+COPIED_VERDICT = "Not compared word by word: this recall matches the lesson text."
 
 
 def _unique(values: list[str]) -> list[str]:
     return list(dict.fromkeys(values))
 
 
-def _verdict(penalized: list[str]) -> str:
+def _verdict(penalized: list[str], matched: bool) -> str:
+    if not penalized and not matched:
+        return "No key terms from the answer key were found in this recall."
     if not penalized:
-        return "No spelling penalties: every key term matched the answer key exactly."
+        return "No spelling penalties: the key terms you wrote match the answer key exactly."
     words = ", ".join(f"“{p}”" for p in penalized[:5])
     more = f" and {len(penalized) - 5} more" if len(penalized) > 5 else ""
     noun = "word" if len(penalized) == 1 else "words"
@@ -147,18 +191,36 @@ def audit_recall(
     pack: StudyPack, recall_text: str, channel: Channel, jol_confidence: int
 ) -> SemanticAuditReport:
     tokens = tokenize(recall_text)
-    rigid = grade(pack, recall_text, tokens, "rigid")
     marrow = grade(pack, recall_text, tokens, "marrow")
+    # A backwards idea earns nothing from either grader, so the comparison stays fair.
+    backwards = reversed_ideas(marrow.concepts, tokens)
+    rigid = without(grade(pack, recall_text, tokens, "rigid"), backwards)
+    marrow = without(marrow, backwards)
     flags, cap = screen(pack, recall_text, tokens)
     rigid_score = min(half_up(rigid.score), cap)
     meaning = min(half_up(marrow.score), cap)
+    copied = "copied_from_lesson" in flags
+    if copied:
+        # Pasted text proves nothing: no idea counts as recalled, so each one is reviewed again.
+        everything = {c.id for c in pack.concepts}
+        rigid, marrow = without(rigid, everything), without(marrow, everything)
 
     strict = {(g.concept.id, term) for g in rigid.concepts for term in g.covered}
     spans = sentence_spans(recall_text)
-    items = [concept_item(g, strict, recall_text, spans) for g in marrow.concepts]
+    items = [
+        concept_item(
+            g,
+            strict,
+            recall_text,
+            spans,
+            "copied" if copied else "reversed" if g.concept.id in backwards else None,
+        )
+        for g in marrow.concepts
+    ]
 
     rescued = collect_rescues([(hit, g) for g in marrow.concepts for hit in g.hits], strict)
     penalized = _unique([r.learner_token for r in rescued if r.rigid_grader_penalized])
+    matched = _unique([t for g in rigid.concepts for t in g.covered])
 
     return SemanticAuditReport(
         audit_id=secrets.token_hex(6),
@@ -167,17 +229,17 @@ def audit_recall(
         channel=channel,
         rigid_baseline=RigidBaselineResult(
             score=rigid_score,
-            matched_exact_terms=_unique([t for g in rigid.concepts for t in g.covered]),
+            matched_exact_terms=matched,
             penalized_tokens=penalized,
-            verdict_summary=_verdict(penalized),
+            verdict_summary=COPIED_VERDICT if copied else _verdict(penalized, bool(matched)),
         ),
         meaning_score=meaning,
         fairness_recovery_delta=meaning - rigid_score,
         rescued_tokens=rescued,
         concept_results=items,
         blind_spot_ids=[item.concept_id for item in items if item.status == "blind_spot"],
-        # A copied or keyword-only answer explains nothing, so no link is claimed.
-        causal_links_matched=[] if flags else list(marrow.links),
+        # A copied, keyword-only or backwards answer explains nothing, so no link is claimed.
+        causal_links_matched=[] if flags or backwards else list(marrow.links),
         calibration=calibrate(jol_confidence, meaning),
         anti_gaming_flags=flags,
         tts_summary=_tts(items, meaning, rigid_score, flags),

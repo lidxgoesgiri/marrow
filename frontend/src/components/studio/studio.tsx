@@ -23,7 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { RepairOutcome, SpacedReviewItem } from "@/lib/api/types";
-import { checkServer } from "@/lib/connection";
+import { checkServer, isOffline } from "@/lib/connection";
 import { findPack, personas } from "@/lib/engine";
 import {
   gradeRecall,
@@ -89,6 +89,7 @@ export function Studio() {
   const textRef = useRef<HTMLTextAreaElement>(null);
   const firstRender = useRef(true);
   const started = useRef(false);
+  const latest = useRef<Graded | null>(null);
   // One saved entry per study session: re-grading or opening the same sample again replaces it.
   const sessionId = useRef<string | null>(init.sampleId ? `sample-${init.sampleId}` : null);
 
@@ -121,16 +122,23 @@ export function Studio() {
 
   async function finishGrade(l: Lesson, val: string, m: Method, j: number, label: string | null) {
     try {
-      const g = await gradeRecall({ pack: l.pack, lessonSource: l.source, recallText: val, channel: m, jol: j });
+      const { graded: g, signed } = gradeRecall({ pack: l.pack, lessonSource: l.source, recallText: val, channel: m, jol: j });
       const r = reviewSchedule(g, todayIso());
       setGraded(g);
       setOutcomes({});
       setReviews(r);
-      setOfflineFallback(g.source === "device");
+      setOfflineFallback(false);
       persist(g, r, label);
       goToStep(4);
-      // Only query /health for OCR capability when grading reached the server, so the badge never contradicts the offline notice.
-      if (g.source === "server") void checkServer();
+      latest.current = g;
+      void signed.then((server) => {
+        if (latest.current !== g) return; // the learner graded again since
+        // Keep the device result if the learner already repaired it; the numbers are the same.
+        if (server) setGraded((current) => (current === g ? server : current));
+        // The notice appears only when the network really failed, never for a slow server.
+        setOfflineFallback(!server && isOffline());
+        if (server) void checkServer();
+      });
     } catch (err) {
       setErrors({ grade: err instanceof Error ? err.message : t.studio.errGrade });
       goToStep(3);
@@ -167,7 +175,7 @@ export function Studio() {
       setOutcomes((o) => ({ ...o, ...Object.fromEntries(res.outcomes.map((x) => [x.concept_id, x])) }));
       setReviews(res.reviews);
       if (savedId) persist(res.graded, res.reviews);
-      if (res.graded.source === "device" && graded.source === "server") setOfflineFallback(true);
+      if (res.graded.source === "device" && graded.source === "server") setOfflineFallback(isOffline());
       return null;
     } catch (err) {
       return err instanceof Error ? err.message : t.studio.errRepair;

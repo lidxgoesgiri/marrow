@@ -11,9 +11,9 @@ import type {
   SealedAudit,
   SpacedReviewItem,
 } from "@/lib/api/types";
-import { collectRescues, halfUp, joinWords } from "./audit";
+import { collectRescues, halfUp, reversedFeedback } from "./audit";
 import { contentTokens, cpLen, tokenize } from "./normalize";
-import { copiedFromLesson, grade, weightedPercent } from "./semantic";
+import { copiedFromLesson, grade, reversedIdeas, weightedPercent } from "./semantic";
 
 export const REVIEW_DAYS = [3, 7] as const;
 const COPY_MIN_WORDS = 6;
@@ -33,7 +33,7 @@ function feedback(concept: ConceptNode, covered: string[], rescued: RescuedToken
     return fixed;
   }
   if (covered.length) {
-    return `Closer. Still missing: ${joinWords(missing)}. Hint: ${concept.micro_check.plain_hint}`;
+    return `Closer. Part of this idea is still missing. Hint: ${concept.micro_check.plain_hint}`;
   }
   return `Not yet. Hint: ${concept.micro_check.plain_hint}`;
 }
@@ -65,24 +65,27 @@ export function applyRepairs(
     } else if (copiedFromLesson(pack, tokens, COPY_MIN_WORDS)) {
       message = "That matches the hint word for word. Try saying it in your own words.";
     } else {
-      const found = grade(pack, answer.answer_text, tokens, "marrow").concepts.find(
-        (g) => g.concept.id === concept.id,
-      )!;
+      const graded = grade(pack, answer.answer_text, tokens, "marrow").concepts;
+      const found = graded.find((g) => g.concept.id === concept.id)!;
       const strict = grade(pack, answer.answer_text, tokens, "rigid").concepts.find(
         (g) => g.concept.id === concept.id,
       )!;
-      const had = covered.get(concept.id)!;
-      covered.set(
-        concept.id,
-        concept.key_terms
-          .map((kt) => kt.term)
-          .filter((t) => had.includes(t) || found.covered.includes(t)),
-      );
-      rescued = collectRescues(
-        found.hits.map((hit) => [hit, found]),
-        new Set(strict.covered.map((t) => `${concept.id}\0${t}`)),
-      );
-      message = feedback(concept, covered.get(concept.id)!, rescued);
+      if (reversedIdeas(graded, tokens).has(concept.id)) {
+        message = reversedFeedback(concept.plain_definition);
+      } else {
+        const had = covered.get(concept.id)!;
+        covered.set(
+          concept.id,
+          concept.key_terms
+            .map((kt) => kt.term)
+            .filter((t) => had.includes(t) || found.covered.includes(t)),
+        );
+        rescued = collectRescues(
+          found.hits.map((hit) => [hit, found]),
+          new Set(strict.covered.map((t) => `${concept.id}\0${t}`)),
+        );
+        message = feedback(concept, covered.get(concept.id)!, rescued);
+      }
     }
     const now = covered.get(concept.id)!;
     outcomes.push({
