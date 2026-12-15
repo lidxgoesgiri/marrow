@@ -1,11 +1,17 @@
 "use client";
 
+import { useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, Camera, FileCheck2, KeyRound, Scale, WifiOff } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import { FairnessWidget } from "@/components/fairness-widget";
 import { EditorialArt, LessonIllustration, StepSpot } from "@/components/illustrations";
-import { Reveal } from "@/components/motion-primitives";
-import { RescueList } from "@/components/results/rescue-list";
+import {
+  ScrollProgressBar,
+  ScrubBlock,
+  ScrubParallaxImage,
+  useScrubProgress,
+} from "@/components/motion-primitives";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { auditRecall, findPack, personas } from "@/lib/engine";
@@ -28,37 +34,61 @@ const REPORTS = Object.fromEntries(
   ]),
 );
 
-const STAGGER = 0.06;
+const STEP_RANGES: [number, number][] = [
+  [0.04, 0.34],
+  [0.24, 0.54],
+  [0.44, 0.74],
+  [0.64, 0.94],
+];
+
 const CARD =
   "group flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition-[translate,border-color,box-shadow] duration-200 ease-out hover:border-border-strong hover:shadow-md motion-safe:hover:-translate-y-1";
 const ZOOM = "transition-[scale] duration-300 ease-out motion-safe:group-hover:scale-[1.03]";
 
 export function HomeView() {
   const { t } = useT();
+  const reduced = useReducedMotion();
+
+  const heroRef = useRef<HTMLElement>(null);
+  const showcaseRef = useRef<HTMLElement>(null);
+  const personasRef = useRef<HTMLElement>(null);
+  const stepsRef = useRef<HTMLElement>(null);
+  const bentoRef = useRef<HTMLElement>(null);
+  const closingRef = useRef<HTMLElement>(null);
+
+  const heroProgress = useScrubProgress(heroRef, ["start start", "end start"]);
+  const showcaseProgress = useScrubProgress(showcaseRef, ["start 92%", "center 60%"]);
+  const personasProgress = useScrubProgress(personasRef, ["start 92%", "center 62%"]);
+  const stepsProgress = useScrubProgress(stepsRef, ["start 92%", "center 52%"]);
+  const bentoProgress = useScrubProgress(bentoRef, ["start 92%", "center 58%"]);
+  const closingProgress = useScrubProgress(closingRef, ["start 96%", "end end"]);
+
   const trust = [
     { value: `${benchmark.summary.passed}/${benchmark.summary.cases}`, label: t.home.trust.benchmark },
     t.home.trust.login,
     t.home.trust.offline,
   ];
   const bento = [
-    { kind: "multimodal", caption: t.home.artCaption, span: "lg:col-span-3" },
-    { kind: "offline", caption: t.home.bento.offline, span: "lg:col-span-2" },
-    { kind: "review", caption: t.home.bento.review, span: "lg:col-span-2" },
-    { kind: "calibration", caption: t.home.bento.calibration, span: "lg:col-span-3" },
+    { kind: "multimodal", caption: t.home.artCaption },
+    { kind: "offline", caption: t.home.bento.offline },
+    { kind: "review", caption: t.home.bento.review },
+    { kind: "calibration", caption: t.home.bento.calibration },
   ] as const;
+
+  const showcaseTokens = REPORTS.maya.rescued_tokens.slice(0, 4);
 
   return (
     <>
-      <section className="paper-dots">
+      <ScrollProgressBar />
+
+      <section ref={heroRef} className="paper-dots overflow-x-clip">
         <div className="mx-auto grid max-w-6xl items-start gap-10 px-4 pt-10 pb-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:pt-14">
-          <div className="max-w-xl lg:pt-6">
-            <Reveal y={14} scale={false}>
-              <h1 className="text-[clamp(1.75rem,8vw,2.25rem)] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-                {t.home.h1}
-              </h1>
-              <p className="mt-5 text-lg text-muted-foreground sm:text-xl">{t.home.lead}</p>
-            </Reveal>
-            <Reveal y={14} scale={false} delay={STAGGER} className="mt-8 flex flex-wrap gap-3">
+          <ScrubBlock progress={heroProgress} fromY={0} toY={-10} className="max-w-xl lg:pt-6">
+            <h1 className="text-[clamp(1.75rem,8vw,2.25rem)] font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+              {t.home.h1}
+            </h1>
+            <p className="mt-5 text-lg text-muted-foreground sm:text-xl">{t.home.lead}</p>
+            <div className="mt-8 flex flex-wrap gap-3">
               <Button asChild size="lg" className="group">
                 <Link href="/studio">
                   {t.home.startCta}
@@ -71,82 +101,115 @@ export function HomeView() {
               <Button asChild size="lg" variant="outline">
                 <Link href="/studio?persona=maya">{t.home.mayaCta}</Link>
               </Button>
-            </Reveal>
-            <Reveal y={14} scale={false} delay={STAGGER * 2}>
-              <ul className="mt-10 grid gap-3 sm:grid-cols-3">
-                {trust.map((item) => (
-                  <li
-                    key={item.label}
-                    className="flex items-baseline gap-3 rounded-xl border bg-card px-4 py-3 sm:block"
-                  >
-                    <span className="tabular-nums text-2xl font-extrabold text-primary">{item.value}</span>
-                    <span className="block text-sm leading-snug text-muted-foreground sm:mt-0.5">
-                      {item.label}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Reveal>
-          </div>
-          <Reveal y={14} scale={false} delay={STAGGER}>
+            </div>
+            <ul className="mt-10 grid gap-3 sm:grid-cols-3">
+              {trust.map((item) => (
+                <li
+                  key={item.label}
+                  className="flex items-baseline gap-3 rounded-xl border bg-card px-4 py-3 sm:block"
+                >
+                  <span className="tabular-nums text-2xl font-extrabold text-primary">{item.value}</span>
+                  <span className="block text-sm leading-snug text-muted-foreground sm:mt-0.5">
+                    {item.label}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </ScrubBlock>
+          <ScrubBlock progress={heroProgress} fromY={0} toY={-22}>
             <FairnessWidget />
-          </Reveal>
+          </ScrubBlock>
         </div>
       </section>
 
-      <section aria-labelledby="showcase" className="border-t bg-secondary/45">
-        <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <Reveal>
-            <figure className="rounded-2xl border bg-card p-3 shadow-sm transition-[rotate,box-shadow] duration-300 ease-out hover:shadow-md motion-safe:-rotate-1 motion-safe:hover:rotate-0">
+      <section ref={showcaseRef} aria-labelledby="showcase" className="overflow-x-clip border-t bg-secondary/45">
+        <div className="mx-auto grid max-w-6xl items-start gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)]">
+          <ScrubBlock
+            progress={showcaseProgress}
+            range={[0, 0.92]}
+            fromY={28}
+            toY={0}
+            fromScale={0.96}
+            toScale={1}
+            fromRotate={-2.2}
+            toRotate={0}
+          >
+            <figure className="rounded-2xl border bg-card p-3.5 shadow-sm transition-[box-shadow] duration-200 hover:shadow-md">
               {/* eslint-disable-next-line @next/next/no-img-element -- static export uses unoptimized local WebP cached by SW */}
               <img
                 src="/art/maya-sample-note.webp"
                 alt={t.home.showcase.photoAlt}
                 width={1200}
                 height={900}
-                loading="lazy"
                 decoding="async"
-                className="aspect-[4/3] w-full rounded-lg object-cover outline-1 -outline-offset-1 outline-black/10 dark:outline-white/15"
+                className="aspect-[4/3] w-full rounded-xl object-cover outline-1 -outline-offset-1 outline-black/10 dark:outline-white/15"
               />
-              <figcaption className="mt-3 flex flex-wrap items-center gap-2 px-1 text-sm text-muted-foreground">
-                <span className="mr-auto">{t.home.showcase.photoCaption}</span>
-                {t.home.showcase.badges.map((badge) => (
-                  <Badge key={badge} variant="outline" className="border-border-strong">
-                    {badge}
-                  </Badge>
-                ))}
+              <figcaption className="mt-3.5 grid gap-2.5 border-t px-0.5 pt-3 text-sm text-muted-foreground">
+                <span>{t.home.showcase.photoCaption}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {t.home.showcase.badges.map((badge) => (
+                    <Badge key={badge} variant="outline" className="border-border-strong">
+                      {badge}
+                    </Badge>
+                  ))}
+                </div>
               </figcaption>
             </figure>
-          </Reveal>
-          <Reveal delay={STAGGER}>
-            <h2 id="showcase" className="text-2xl font-extrabold sm:text-3xl">
-              {t.home.showcase.title}
-            </h2>
-            <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">{t.home.showcase.lead}</p>
-            <h3 className="mt-6 font-bold">{t.home.showcase.readTitle}</h3>
-            <div className="mt-3">
-              <RescueList tokens={REPORTS.maya.rescued_tokens.slice(0, 4)} />
-            </div>
-            <div className="mt-6 flex gap-4 rounded-xl border bg-card p-4">
-              <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
-                <FileCheck2 aria-hidden className="size-5" />
-              </span>
-              <div>
-                <h3 className="font-bold">{t.home.showcase.proofTitle}</h3>
-                <p className="mt-0.5 text-muted-foreground">{t.home.showcase.proofBody}</p>
+          </ScrubBlock>
+
+          <div className="grid gap-6">
+            <ScrubBlock progress={showcaseProgress} range={[0.04, 0.84]} fromY={20} toY={0}>
+              <h2 id="showcase" className="text-2xl font-extrabold sm:text-3xl">
+                {t.home.showcase.title}
+              </h2>
+              <p className="mt-3 max-w-[60ch] text-lg text-muted-foreground">{t.home.showcase.lead}</p>
+            </ScrubBlock>
+
+            <ScrubBlock progress={showcaseProgress} range={[0.1, 0.9]} fromY={22} toY={0}>
+              <h3 className="font-bold">{t.home.showcase.readTitle}</h3>
+              <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
+                {showcaseTokens.map((tok) => (
+                  <li
+                    key={`${tok.learner_token}-${tok.key_term}`}
+                    className="rounded-xl border bg-card px-3.5 py-2.5"
+                  >
+                    <p className="flex flex-wrap items-center gap-1.5 font-bold">
+                      <span>{tok.learner_token}</span>
+                      <ArrowRight aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+                      <span className="sr-only">{t.rescue.readAsSr} </span>
+                      <span className="text-rescued">{tok.matched_term}</span>
+                    </p>
+                    <p className="mt-0.5 text-sm text-muted-foreground">{t.labels.reason[tok.rescue_reason]}</p>
+                  </li>
+                ))}
+              </ul>
+            </ScrubBlock>
+
+            <ScrubBlock progress={showcaseProgress} range={[0.18, 0.96]} fromY={22} toY={0} className="grid gap-5">
+              <div className="flex gap-4 rounded-xl border bg-card p-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-secondary text-primary">
+                  <FileCheck2 aria-hidden className="size-5" />
+                </span>
+                <div>
+                  <h3 className="font-bold">{t.home.showcase.proofTitle}</h3>
+                  <p className="mt-0.5 text-muted-foreground">{t.home.showcase.proofBody}</p>
+                </div>
               </div>
-            </div>
-            <Button asChild className="mt-6">
-              <Link href="/studio?persona=maya">
-                {t.home.showcase.cta}
-                <ArrowRight aria-hidden />
-              </Link>
-            </Button>
-          </Reveal>
+              <Button asChild className="group w-fit">
+                <Link href="/studio?persona=maya">
+                  {t.home.showcase.cta}
+                  <ArrowRight
+                    aria-hidden
+                    className="transition-[translate] duration-150 ease-out motion-safe:group-hover:translate-x-1"
+                  />
+                </Link>
+              </Button>
+            </ScrubBlock>
+          </div>
         </div>
       </section>
 
-      <section aria-labelledby="personas" className="border-t">
+      <section ref={personasRef} aria-labelledby="personas" className="overflow-x-clip border-t">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
           <h2 id="personas" className="text-2xl font-extrabold sm:text-3xl">
             {t.home.personasTitle}
@@ -160,10 +223,25 @@ export function HomeView() {
               const rigid = REPORTS[p.id].rigid_baseline.score;
               const meaning = REPORTS[p.id].meaning_score;
               return (
-                <Reveal as="li" key={p.id} delay={i * STAGGER}>
+                <ScrubBlock
+                  as="li"
+                  key={p.id}
+                  progress={personasProgress}
+                  range={[i * 0.08, Math.min(1, 0.78 + i * 0.1)]}
+                  fromY={i === 1 ? 36 : 22}
+                  toY={0}
+                  fromScale={0.975}
+                  toScale={1}
+                >
                   <div className={CARD}>
-                    <div className="overflow-hidden border-b bg-background p-3">
-                      <LessonIllustration packId={p.study_pack_id} decorative className={ZOOM} />
+                    <div className="border-b bg-background p-3">
+                      <ScrubParallaxImage distance={7} className="rounded-lg">
+                        <LessonIllustration
+                          packId={p.study_pack_id}
+                          decorative
+                          className={`scale-[1.06] ${ZOOM}`}
+                        />
+                      </ScrubParallaxImage>
                     </div>
                     <div className="flex flex-1 flex-col p-5">
                       <div className="flex flex-wrap items-start justify-between gap-2">
@@ -199,44 +277,58 @@ export function HomeView() {
                       </Button>
                     </div>
                   </div>
-                </Reveal>
+                </ScrubBlock>
               );
             })}
           </ul>
         </div>
       </section>
 
-      <section aria-labelledby="steps" className="border-t bg-secondary/45">
+      <section ref={stepsRef} aria-labelledby="steps" className="overflow-x-clip border-t bg-secondary/45">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
           <h2 id="steps" className="text-2xl font-extrabold sm:text-3xl">
             {t.home.stepsTitle}
           </h2>
-          <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {t.home.steps.map((s, i) => (
-              <Reveal
-                as="li"
-                key={s.step}
-                delay={i * STAGGER}
-                // Dashed connector to the next step, only where the four cards sit in one row.
-                className="relative lg:not-last:after:absolute lg:not-last:after:top-14 lg:not-last:after:left-full lg:not-last:after:w-5 lg:not-last:after:border-t-2 lg:not-last:after:border-dashed lg:not-last:after:border-border-strong"
-              >
-                <div className="grid h-full content-start gap-3 rounded-2xl border bg-card p-5">
-                  <div className="flex items-center justify-between gap-3">
-                    <span aria-hidden className="tabular-nums text-4xl font-extrabold text-primary">
-                      {s.step}
-                    </span>
-                    <StepSpot step={s.step} />
+          <div className="relative mt-8">
+            <div
+              aria-hidden
+              className="pointer-events-none absolute inset-x-10 top-14 hidden h-0.5 overflow-hidden rounded-full bg-border lg:block"
+            >
+              <motion.div
+                style={reduced ? undefined : { scaleX: stepsProgress }}
+                className="h-full origin-left bg-primary"
+              />
+            </div>
+            <ol className="relative z-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {t.home.steps.map((s, i) => (
+                <ScrubBlock
+                  as="li"
+                  key={s.step}
+                  progress={stepsProgress}
+                  range={[i * 0.08, Math.min(1, 0.72 + i * 0.09)]}
+                  fromY={20}
+                  toY={0}
+                  fromScale={0.98}
+                  toScale={1}
+                >
+                  <div className="grid h-full content-start gap-3 rounded-2xl border bg-card p-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <span aria-hidden className="tabular-nums text-4xl font-extrabold text-primary">
+                        {s.step}
+                      </span>
+                      <StepSpot step={s.step} progress={stepsProgress} range={STEP_RANGES[i]} />
+                    </div>
+                    <h3 className="text-lg font-bold">{s.title}</h3>
+                    <p className="text-muted-foreground">{s.body}</p>
                   </div>
-                  <h3 className="text-lg font-bold">{s.title}</h3>
-                  <p className="text-muted-foreground">{s.body}</p>
-                </div>
-              </Reveal>
-            ))}
-          </ol>
+                </ScrubBlock>
+              ))}
+            </ol>
+          </div>
         </div>
       </section>
 
-      <section aria-labelledby="constraints" className="border-t">
+      <section ref={bentoRef} aria-labelledby="constraints" className="overflow-x-clip border-t">
         <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
           <h2 id="constraints" className="text-2xl font-extrabold sm:text-3xl">
             {t.home.constraintsTitle}
@@ -257,54 +349,82 @@ export function HomeView() {
               );
             })}
           </ul>
-          <ul className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+          <ul className="mt-10 grid gap-5 sm:grid-cols-2">
             {bento.map((tile, i) => (
-              <Reveal as="li" key={tile.kind} delay={(i % 2) * STAGGER} className={tile.span}>
-                <figure className="group h-full overflow-hidden rounded-2xl border bg-card">
-                  <div className="overflow-hidden border-b">
+              <ScrubBlock
+                as="li"
+                key={tile.kind}
+                progress={bentoProgress}
+                range={[(i % 2) * 0.08, Math.min(1, 0.84 + (i % 2) * 0.1)]}
+                fromY={20}
+                toY={0}
+              >
+                <figure className="group flex h-full flex-col overflow-hidden rounded-2xl border bg-card transition-[border-color,box-shadow] duration-200 hover:border-border-strong hover:shadow-md">
+                  <ScrubParallaxImage distance={6} className="border-b bg-background p-3 sm:p-4">
                     <EditorialArt
                       kind={tile.kind}
-                      className={`aspect-auto h-44 rounded-none outline-0 sm:h-52 ${ZOOM}`}
+                      className={`h-44 w-full rounded-none bg-transparent object-contain outline-0 sm:h-52 ${ZOOM}`}
                     />
-                  </div>
-                  <figcaption className="p-4 text-muted-foreground">{tile.caption}</figcaption>
+                  </ScrubParallaxImage>
+                  <figcaption className="flex-1 p-5 text-muted-foreground">{tile.caption}</figcaption>
                 </figure>
-              </Reveal>
+              </ScrubBlock>
             ))}
           </ul>
-          <p className="mt-8">
-            <Link href="/limits" className="inline-flex min-h-11 items-center gap-1.5 font-bold text-link underline underline-offset-4">
-              {t.home.limitsLink}
-              <ArrowRight aria-hidden className="size-4" />
-            </Link>
-          </p>
         </div>
       </section>
 
-      <section aria-labelledby="closing" className="border-t px-4 py-14 sm:px-6">
-        <Reveal className="mx-auto grid max-w-6xl items-center gap-8 overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground [--ring:var(--primary-foreground)] sm:p-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
-          <div>
-            <h2 id="closing" className="text-3xl font-extrabold sm:text-4xl">
-              {t.home.closing.title}
-            </h2>
-            <p className="mt-3 max-w-[55ch] text-lg">{t.home.closing.body}</p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button asChild size="lg" variant="outline" className="border-transparent text-foreground">
-                <Link href="/studio">
-                  {t.home.closing.cta}
-                  <ArrowRight aria-hidden />
+      <section ref={closingRef} aria-labelledby="closing" className="overflow-x-clip border-t pt-14 pb-2">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <ScrubBlock
+            progress={closingProgress}
+            range={[0, 0.95]}
+            fromY={24}
+            toY={0}
+            fromScale={0.965}
+            toScale={1}
+            className="grid items-center gap-8 overflow-hidden rounded-3xl bg-primary p-6 text-primary-foreground [--ring:var(--primary-foreground)] sm:p-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]"
+          >
+            <div>
+              <h2 id="closing" className="text-3xl font-extrabold sm:text-4xl">
+                {t.home.closing.title}
+              </h2>
+              <p className="mt-3 max-w-[55ch] text-lg">{t.home.closing.body}</p>
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <Button asChild size="lg" variant="outline" className="group border-transparent text-foreground">
+                  <Link href="/studio">
+                    {t.home.closing.cta}
+                    <ArrowRight
+                      aria-hidden
+                      className="transition-[translate] duration-150 ease-out motion-safe:group-hover:translate-x-1"
+                    />
+                  </Link>
+                </Button>
+                <Link
+                  href="/studio?persona=maya"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-primary-foreground/45 px-4 font-bold transition-colors duration-150 hover:bg-primary-foreground/10"
+                >
+                  {t.home.closing.secondary}
                 </Link>
-              </Button>
-              <Link
-                href="/limits"
-                className="inline-flex min-h-11 items-center rounded-md px-2 font-bold underline underline-offset-4"
-              >
-                {t.home.closing.secondary}
-              </Link>
+              </div>
             </div>
-          </div>
-          <EditorialArt kind="lens" className="outline-0" />
-        </Reveal>
+            <ScrubBlock
+              progress={closingProgress}
+              range={[0.1, 1]}
+              fromX={16}
+              toX={0}
+              fromRotate={2}
+              toRotate={0}
+            >
+              <div className="rounded-2xl bg-background/95 p-3 shadow-sm dark:bg-card">
+                <EditorialArt
+                  kind="lens"
+                  className="aspect-[16/10] w-full rounded-xl bg-transparent object-contain outline-0"
+                />
+              </div>
+            </ScrubBlock>
+          </ScrubBlock>
+        </div>
       </section>
     </>
   );

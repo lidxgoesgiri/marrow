@@ -14,10 +14,9 @@ test("switches cleanly between English and Bahasa Indonesia across all routes an
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Grade understanding, not spelling or neatness.");
 
-  // Switch to Bahasa Indonesia via the navbar toggle.
-  const idButton = page.getByRole("button", { name: "ID — Bahasa Indonesia" });
-  await idButton.click();
-  await expect(idButton).toHaveAttribute("aria-pressed", "true");
+  // Switch to Bahasa Indonesia via the compact navbar flip toggle.
+  await page.getByRole("button", { name: /^EN — Switch language/ }).click();
+  await expect(page.getByRole("button", { name: /^ID — Ganti bahasa/ })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "id");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nilai pemahaman, bukan ejaan atau kerapian.");
   await expect(page.getByRole("link", { name: "Mulai sesi belajar" })).toBeVisible();

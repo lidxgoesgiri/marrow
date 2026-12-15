@@ -37,16 +37,16 @@ export function SiteHeader() {
 
   return (
     <header className="border-b bg-background">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
         <Link
           href="/"
-          className="flex min-h-11 items-center gap-2.5 rounded-md pr-1 text-xl font-extrabold tracking-tight"
+          className="flex min-h-11 items-center gap-2.5 rounded-md pr-1 text-xl font-extrabold tracking-tight lg:justify-self-start"
         >
           <BrandMark className="size-8 text-primary" />
           <span>Marrow</span>
         </Link>
 
-        <nav aria-label={t.nav.ariaLabel} className="min-w-0">
+        <nav aria-label={t.nav.ariaLabel} className="min-w-0 lg:justify-self-center">
           <ul className="-mx-2 flex flex-wrap items-center sm:mx-0">
             {nav.map(({ href, label }) => {
               const active = pathname === href || pathname === `${href}/`;
@@ -56,7 +56,7 @@ export function SiteHeader() {
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "inline-flex min-h-11 items-center gap-2 rounded-md px-2 font-bold sm:px-3 underline-offset-[10px] hover:text-foreground",
+                      "inline-flex min-h-11 items-center gap-2 rounded-md px-2 font-bold whitespace-nowrap sm:px-3 underline-offset-[10px] hover:text-foreground",
                       active
                         ? "text-foreground underline decoration-primary decoration-[3px]"
                         : "text-muted-foreground",
@@ -81,7 +81,7 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        <div className="ml-auto flex flex-wrap items-center gap-2 lg:ml-0 lg:justify-self-end">
           <LanguageToggle />
           <ReadingComfort />
         </div>

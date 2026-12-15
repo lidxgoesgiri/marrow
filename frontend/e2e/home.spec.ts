@@ -16,14 +16,17 @@ test("the hero widget grades all three sample learners and the language pill swi
   await widget.getByRole("button", { name: "Sam" }).click();
   await expect(widget.getByText("64%", { exact: true })).toHaveCount(2);
 
-  const id = page.getByRole("button", { name: "ID — Bahasa Indonesia" });
-  const en = page.getByRole("button", { name: "EN — English" });
-  await id.click();
-  await expect(id).toHaveAttribute("aria-pressed", "true");
-  await expect(en).toHaveAttribute("aria-pressed", "false");
+  const langButton = page.getByRole("button", { name: /^EN — Switch language/ });
+  await langButton.click();
+  await expect(page.getByRole("button", { name: /^ID — Ganti bahasa/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Ingatan Sam tentang kewarganegaraan" })).toBeVisible();
-  await en.click();
-  await expect(en).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /^ID — Ganti bahasa/ }).click();
+  await expect(page.getByRole("button", { name: /^EN — Switch language/ })).toBeVisible();
+});
+
+test("home keeps /limits links limited to navbar and footer", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator('a[href="/limits"]')).toHaveCount(2);
 });
 
 test("every home illustration loads", async ({ page }) => {

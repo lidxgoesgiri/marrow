@@ -1,12 +1,23 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
-import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+  type MotionValue,
+  type UseScrollOptions,
+} from "motion/react";
 
 import { cn } from "@/lib/utils";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const TAGS = { div: motion.div, li: motion.li } as const;
+export const SCRUB_SPRING = { stiffness: 180, damping: 30, mass: 0.25 } as const;
+
+type ScrollOffset = NonNullable<UseScrollOptions["offset"]>;
 
 /**
  * Settles its children into place once they scroll into view. Transform only:
@@ -40,6 +51,123 @@ export function Reveal({
     >
       {children}
     </Tag>
+  );
+}
+
+/** Smooth spring-smoothed scroll progress for a section or element. */
+export function useScrubProgress(
+  target: RefObject<HTMLElement | null>,
+  offset: ScrollOffset = ["start end", "center 65%"],
+): MotionValue<number> {
+  const { scrollYProgress } = useScroll({ target, offset });
+  return useSpring(scrollYProgress, SCRUB_SPRING);
+}
+
+/** Thin 3px top reading-progress bar driven directly by page scroll (GPU scaleX only). */
+export function ScrollProgressBar() {
+  const reduced = useReducedMotion();
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, SCRUB_SPRING);
+  if (reduced) return null;
+  return (
+    <motion.div
+      aria-hidden
+      style={{ scaleX }}
+      className="pointer-events-none fixed inset-x-0 top-0 z-40 h-[3px] origin-left bg-primary"
+    />
+  );
+}
+
+/**
+ * Scroll-scrubbed GPU transform container. Advances forward on scroll down and
+ * rewinds smoothly on scroll up, without ever fading text opacity below 1.
+ */
+export function ScrubBlock({
+  as = "div",
+  progress,
+  offset = ["start 95%", "center 65%"],
+  range = [0, 1],
+  fromY = 24,
+  toY = 0,
+  fromX = 0,
+  toX = 0,
+  fromScale = 1,
+  toScale = 1,
+  fromRotate = 0,
+  toRotate = 0,
+  className,
+  children,
+}: {
+  as?: keyof typeof TAGS;
+  /** Optional shared section scroll progress; falls back to tracking this element itself. */
+  progress?: MotionValue<number>;
+  offset?: ScrollOffset;
+  range?: [number, number];
+  fromY?: number;
+  toY?: number;
+  fromX?: number;
+  toX?: number;
+  fromScale?: number;
+  toScale?: number;
+  fromRotate?: number;
+  toRotate?: number;
+  className?: string;
+  children: ReactNode;
+}) {
+  const reduced = useReducedMotion();
+  const localRef = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: localRef, offset });
+  const localSmooth = useSpring(scrollYProgress, SCRUB_SPRING);
+  const active = progress ?? localSmooth;
+
+  const y = useTransform(active, range, [fromY, toY]);
+  const x = useTransform(active, range, [fromX, toX]);
+  const scale = useTransform(active, range, [fromScale, toScale]);
+  const rotate = useTransform(active, range, [fromRotate, toRotate]);
+
+  const Tag = TAGS[as];
+  const style = reduced
+    ? undefined
+    : {
+        ...(fromY !== toY ? { y } : {}),
+        ...(fromX !== toX ? { x } : {}),
+        ...(fromScale !== toScale ? { scale } : {}),
+        ...(fromRotate !== toRotate ? { rotate } : {}),
+      };
+
+  return (
+    <Tag
+      ref={progress ? undefined : (localRef as RefObject<never>)}
+      style={style}
+      className={className}
+    >
+      {children}
+    </Tag>
+  );
+}
+
+/** Subtle internal image parallax scrubbed across the element's viewport pass. */
+export function ScrubParallaxImage({
+  distance = 8,
+  className,
+  children,
+}: {
+  distance?: number;
+  className?: string;
+  children: ReactNode;
+}) {
+  const reduced = useReducedMotion();
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
+  const smooth = useSpring(scrollYProgress, SCRUB_SPRING);
+  const y = useTransform(smooth, [0, 1], [-distance, distance]);
+
+  return (
+    <div ref={ref} className={cn("overflow-hidden", className)}>
+      <motion.div style={reduced ? undefined : { y }} className="h-full w-full">
+        {children}
+      </motion.div>
+    </div>
   );
 }
 
