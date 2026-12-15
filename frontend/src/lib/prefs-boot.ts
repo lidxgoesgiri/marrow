@@ -1,5 +1,5 @@
 // Plain module (no "use client") so the server layout can inline the script as a string.
 export const PREFS_KEY = "marrow.prefs";
 
-/** Runs in <head> before first paint, so a saved theme never flashes. Mirrors apply() in prefs.ts. */
-export const PREFS_BOOT_SCRIPT = `try{var p=JSON.parse(localStorage.getItem("${PREFS_KEY}")||"{}"),d=document.documentElement;if(p.theme==="contrast")d.classList.add("dark");if(p.text)d.dataset.text=p.text;if(p.font)d.dataset.font=p.font}catch(e){}`;
+/** Runs in <head> before first paint, so saved theme, text size, font, and language never flash. */
+export const PREFS_BOOT_SCRIPT = `try{var p=JSON.parse(localStorage.getItem("${PREFS_KEY}")||"{}"),d=document.documentElement;if(p.theme==="contrast")d.classList.add("dark");if(p.text)d.dataset.text=p.text;if(p.font)d.dataset.font=p.font;if(p.lang==="id"||p.lang==="en")d.lang=p.lang}catch(e){}`;

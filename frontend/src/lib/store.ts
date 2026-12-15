@@ -12,6 +12,7 @@ export interface SavedReview extends SpacedReviewItem {
 export interface SavedSession {
   id: string;
   savedAt: string;
+  packId?: string;
   packTitle: string;
   rigidScore: number;
   meaningScore: number;

@@ -1,9 +1,10 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
+  Award,
   CalendarPlus,
   CheckCircle2,
   CircleDashed,
@@ -12,11 +13,24 @@ import {
   LoaderCircle,
   PencilLine,
   ShieldAlert,
+  Trash2,
 } from "lucide-react";
+import { motion } from "motion/react";
 import { AnnotatedText } from "@/components/results/annotated-text";
 import { RescueList } from "@/components/results/rescue-list";
 import { ScoreDuel } from "@/components/results/score-duel";
 import { SpeakButton } from "@/components/speak-button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -28,7 +42,7 @@ import type {
   SpacedReviewItem,
 } from "@/lib/api/types";
 import { proofHtml, reviewIcs, saveFile, type Graded } from "@/lib/grading";
-import { BAND, FLAG_ADVICE, STATUS, formatDay, plural } from "@/lib/labels";
+import { useT } from "@/lib/i18n";
 import { todayIso } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -61,44 +75,73 @@ export function StepResults({
   onEditRecall: () => void;
   onRemoveSaved: () => void;
 }) {
+  const { t } = useT();
   const { report, pack, repair } = graded.sealed;
   const cal = report.calibration;
   const flags = report.anti_gaming_flags;
+  const copied = flags.includes("copied_from_lesson");
   const concepts = new Map(pack.concepts.map((c) => [c.id, c]));
+  const matchedExactCount = report.rigid_baseline.matched_exact_terms.length;
+  const hasOpenGaps = report.concept_results.some(
+    (item) => item.status !== "mastered" && !outcomes[item.concept_id]?.repaired,
+  );
+  const reachedFullMastery = repair.updated_score === 100 && repair.score_gain > 0;
 
   return (
     <div className="grid gap-10">
       {notice && (
-        <p className="flex max-w-[65ch] items-start gap-3 rounded-lg border border-blindspot/30 bg-blindspot-surface p-4">
+        <p className="flex max-w-[65ch] items-start gap-3 rounded-xl border border-blindspot/30 bg-blindspot-surface p-4">
           <ShieldAlert aria-hidden className="mt-1 size-5 shrink-0 text-blindspot" />
           {notice}
         </p>
       )}
 
+      {reachedFullMastery && (
+        <motion.div
+          role="status"
+          initial={{ scale: 0.98 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
+          className="flex items-start gap-3 rounded-xl border border-rescued/40 bg-rescued-surface p-4 text-rescued"
+        >
+          <Award aria-hidden className="mt-0.5 size-6 shrink-0" />
+          <div>
+            <p className="font-bold">{t.studio.results.masteryTitle}</p>
+            <p className="mt-0.5 text-foreground">{t.studio.results.masteryBody(report.meaning_score)}</p>
+          </div>
+        </motion.div>
+      )}
+
       <section aria-labelledby="res-scores" className="grid gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h3 id="res-scores" className="text-2xl font-bold">
-            Two grades for the same answer
+            {t.studio.results.twoGrades}
           </h3>
-          <SpeakButton id="feedback" text={report.tts_summary} label="Read feedback aloud" />
+          <SpeakButton id="feedback" text={report.tts_summary} label={t.studio.results.readFeedback} lang="en-US" />
         </div>
         <ScoreDuel
           rigid={report.rigid_baseline.score}
           meaning={report.meaning_score}
           penalized={report.rigid_baseline.penalized_tokens.length}
           repaired={repair.updated_score}
-          headingLevel="h3"
+          headingLevel="h4"
         />
         <p role="status" className="sr-only">
-          {repair.updated_score != null ? `Mastery is now ${repair.updated_score}%.` : ""}
+          {repair.updated_score != null ? t.studio.results.masteryAnnounced(repair.updated_score) : ""}
         </p>
         <div className="flex items-start gap-3 rounded-xl border bg-card p-4">
           <Gauge aria-hidden className="mt-1 size-5 shrink-0 text-primary" />
           <div>
             <p className="font-bold">
-              You felt {cal.jol_confidence}% sure. Marrow scored {cal.meaning_score}%. {BAND[cal.band]}.
+              {t.studio.results.calibrationLine(
+                cal.jol_confidence,
+                cal.meaning_score,
+                t.labels.band[cal.band],
+              )}
             </p>
-            <p className="mt-1 text-muted-foreground">{cal.plain_advice}</p>
+            <p className="mt-1 text-muted-foreground">
+              {t.labels.calibrationAdvice[cal.band] ?? cal.plain_advice}
+            </p>
           </div>
         </div>
         {flags.length > 0 && (
@@ -106,7 +149,7 @@ export function StepResults({
             <AlertTriangle aria-hidden className="mt-1 size-5 shrink-0 text-blindspot" />
             <div className="grid gap-1">
               {flags.map((f) => (
-                <p key={f}>{FLAG_ADVICE[f]}</p>
+                <p key={f}>{t.labels.flagAdvice[f]}</p>
               ))}
             </div>
           </div>
@@ -115,28 +158,26 @@ export function StepResults({
 
       <section aria-labelledby="res-read" className="grid gap-4">
         <h3 id="res-read" className="text-2xl font-bold">
-          What Marrow read
+          {t.studio.results.whatRead}
         </h3>
         <AnnotatedText
           text={recallText}
-          rescued={report.rescued_tokens.map((t) => t.learner_token)}
-          className="ruled max-w-[65ch] rounded-lg border bg-card px-4 py-3 text-lg"
+          rescued={report.rescued_tokens.map((tok) => tok.learner_token)}
+          className="max-w-[65ch] rounded-xl border bg-card px-4 py-3 text-lg leading-[1.85]"
         />
-        <p className="text-muted-foreground">
-          {report.rescued_tokens.length === 0
-            ? "Every key term matched the answer key exactly."
-            : `Underlined: ${plural(report.rescued_tokens.length, "word")} a strict grader would mark wrong but Marrow read for meaning.`}
-        </p>
-        <RescueList tokens={report.rescued_tokens} />
-        <Button variant="outline" className="w-fit" onClick={onEditRecall}>
+        {report.rescued_tokens.length > 0 && (
+          <p className="text-muted-foreground">{t.studio.results.underlinedLine(report.rescued_tokens.length)}</p>
+        )}
+        <RescueList tokens={report.rescued_tokens} matchedExactCount={matchedExactCount} />
+        <Button type="button" variant="outline" className="w-fit" onClick={onEditRecall}>
           <PencilLine aria-hidden />
-          Edit recall and check again
+          {t.studio.results.editRecall}
         </Button>
       </section>
 
       <section aria-labelledby="res-ideas" className="grid gap-4">
         <h3 id="res-ideas" className="text-2xl font-bold">
-          Idea by idea
+          {t.studio.results.ideaByIdea}
         </h3>
         <ul className="grid gap-4">
           {report.concept_results.map((item) => (
@@ -145,13 +186,22 @@ export function StepResults({
               item={item}
               concept={concepts.get(item.concept_id)}
               outcome={outcomes[item.concept_id]}
+              copied={copied}
               onRepair={(answer) => onRepair(item.concept_id, answer)}
             />
           ))}
         </ul>
       </section>
 
-      <Exports graded={graded} reviews={reviews} profile={profile} saved={saved} onRemoveSaved={onRemoveSaved} />
+      <Exports
+        graded={graded}
+        reviews={reviews}
+        profile={profile}
+        saved={saved}
+        copied={copied}
+        hasOpenGaps={hasOpenGaps}
+        onRemoveSaved={onRemoveSaved}
+      />
     </div>
   );
 }
@@ -160,52 +210,62 @@ function ConceptCard({
   item,
   concept,
   outcome,
+  copied,
   onRepair,
 }: {
   item: ConceptAuditItem;
   concept: ConceptNode | undefined;
   outcome: RepairOutcome | undefined;
+  copied: boolean;
   onRepair: (answer: string) => Promise<string | null>;
 }) {
   const id = useId();
-  const status = outcome?.status_after ?? item.status;
+  const { t } = useT();
+  const status = copied ? "partial" : (outcome?.status_after ?? item.status);
   const style = STATUS_STYLE[status];
   const Icon = style.icon;
   const [answer, setAnswer] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const needsRepair = item.status !== "mastered" && !outcome?.repaired;
+  const answerRef = useRef<HTMLTextAreaElement>(null);
+  const needsRepair = !copied && item.status !== "mastered" && !outcome?.repaired;
 
   async function submit() {
     if ((answer.match(/[\p{L}\p{N}]{2,}/gu)?.length ?? 0) < 2) {
-      setError("Answer in a short sentence of your own.");
+      setError(t.studio.results.repairShortErr);
+      answerRef.current?.focus();
       return;
     }
     setBusy(true);
-    setError(await onRepair(answer));
+    const err = await onRepair(answer);
+    setError(err);
     setBusy(false);
+    if (err) answerRef.current?.focus();
   }
 
   return (
     <li data-status className={cn("grid gap-3 rounded-xl border p-5", style.box)}>
       <p className={cn("flex items-center gap-2 font-bold", style.text)}>
         <Icon aria-hidden className="size-5 shrink-0" />
-        {STATUS[status]}
-        {outcome?.repaired && <span className="font-normal text-muted-foreground">· fixed just now</span>}
+        {copied ? t.studio.results.needsOwnWords : t.labels.status[status]}
+        {outcome?.repaired && (
+          <span className="font-normal text-muted-foreground">{t.studio.results.fixedJustNow}</span>
+        )}
       </p>
       <h4 className="text-xl font-bold">{item.label}</h4>
-      {item.evidence_quote && (
+      {item.evidence_quote && !copied && (
         <figure className="grid gap-1">
-          <figcaption className="text-sm font-bold text-muted-foreground">In your words</figcaption>
+          <figcaption className="text-sm font-bold text-muted-foreground">{t.studio.results.inYourWords}</figcaption>
           <blockquote className="border-l-4 border-primary pl-3">{item.evidence_quote}</blockquote>
         </figure>
       )}
-      {!outcome?.repaired && <p>{item.plain_feedback}</p>}
+      {copied ? (
+        <p>{t.studio.results.copiedCardNote}</p>
+      ) : (
+        !outcome?.repaired && <p>{item.plain_feedback}</p>
+      )}
 
       {outcome && <p className="font-bold">{outcome.feedback}</p>}
-      {outcome && !outcome.repaired && concept && (
-        <p className="text-muted-foreground">Hint: {concept.micro_check.plain_hint}</p>
-      )}
 
       {needsRepair && concept && (
         <form
@@ -220,24 +280,29 @@ function ConceptCard({
             {concept.micro_check.prompt}
           </label>
           <Textarea
+            ref={answerRef}
             id={`${id}-answer`}
             rows={3}
             maxLength={1000}
             spellCheck={false}
+            placeholder={t.studio.results.repairPlaceholder}
             value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
+            onChange={(e) => {
+              setAnswer(e.target.value);
+              if (error) setError(null);
+            }}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${id}-error` : undefined}
             className="ruled text-lg"
           />
           {error && (
-            <p id={`${id}-error`} className="font-bold text-penalty">
+            <p id={`${id}-error`} role="alert" className="font-bold text-penalty">
               {error}
             </p>
           )}
           <Button type="submit" className="w-fit" disabled={busy}>
             {busy && <LoaderCircle aria-hidden className="motion-safe:animate-spin" />}
-            {busy ? "Checking" : "Check my answer"}
+            {busy ? t.studio.results.checkingAnswer : t.studio.results.checkAnswer}
           </Button>
         </form>
       )}
@@ -250,15 +315,20 @@ function Exports({
   reviews,
   profile,
   saved,
+  copied,
+  hasOpenGaps,
   onRemoveSaved,
 }: {
   graded: Graded;
   reviews: SpacedReviewItem[];
   profile: string;
   saved: boolean;
+  copied: boolean;
+  hasOpenGaps: boolean;
   onRemoveSaved: () => void;
 }) {
   const id = useId();
+  const { t, formatDay, displayProfile } = useT();
   const [alias, setAlias] = useState("");
   const [busy, setBusy] = useState<"proof" | "ics" | null>(null);
   const [status, setStatus] = useState("");
@@ -271,14 +341,14 @@ function Exports({
       if (kind === "proof") {
         const name = `marrow-proof-${today}.html`;
         saveFile(name, await proofHtml(graded, alias.trim() || null), "text/html");
-        setStatus(`Downloaded ${name}.`);
+        setStatus(t.studio.results.downloadedProof(name));
       } else {
         const name = `marrow-reviews-${today}.ics`;
         saveFile(name, await reviewIcs(graded, today), "text/calendar");
-        setStatus(`Downloaded ${name}. Open it to add the reminders to your calendar.`);
+        setStatus(t.studio.results.downloadedIcs(name));
       }
     } catch {
-      setStatus("The download did not work. Try again.");
+      setStatus(t.studio.results.downloadFailed);
     } finally {
       setBusy(null);
     }
@@ -287,67 +357,103 @@ function Exports({
   return (
     <section aria-labelledby="res-keep" className="grid gap-4">
       <h3 id="res-keep" className="text-2xl font-bold">
-        Keep your progress
+        {t.studio.results.keepProgress}
       </h3>
       <div className="grid gap-4 md:grid-cols-2">
         <div className="grid content-start gap-3 rounded-xl border bg-card p-5">
           <div className="grid gap-2">
             <label htmlFor={`${id}-alias`} className="font-bold">
-              Name on the proof (optional)
+              {t.studio.results.proofNameLabel}
             </label>
             <Input
               id={`${id}-alias`}
               value={alias}
               maxLength={40}
               autoComplete="off"
+              placeholder={t.studio.results.proofNamePlaceholder}
               onChange={(e) => setAlias(e.target.value)}
             />
           </div>
-          <Button onClick={() => download("proof")} disabled={busy !== null} className="w-fit">
+          <Button
+            type="button"
+            variant={hasOpenGaps ? "outline" : "default"}
+            onClick={() => void download("proof")}
+            disabled={busy !== null}
+            className="w-fit"
+          >
             {busy === "proof" ? <LoaderCircle aria-hidden className="motion-safe:animate-spin" /> : <FileDown aria-hidden />}
-            Download offline proof
+            {t.studio.results.downloadProof}
           </Button>
-          <p className="text-sm text-muted-foreground">
-            One small web page with both grades and every rescued word. It opens without internet.
-          </p>
+          <p className="text-sm text-muted-foreground">{t.studio.results.proofHint}</p>
         </div>
         <div className="grid content-start gap-3 rounded-xl border bg-card p-5">
-          {reviews.length > 0 ? (
+          {copied ? (
+            <p className="font-bold">{t.studio.results.copiedScheduleNote}</p>
+          ) : reviews.length > 0 ? (
             <>
               <p className="font-bold">
-                Practice {plural(new Set(reviews.map((r) => r.concept_id)).size, "idea")} again on{" "}
-                {due.map(formatDay).join(" and ")}.
+                {t.studio.results.practiceAgain(
+                  new Set(reviews.map((r) => r.concept_id)).size,
+                  due.map(formatDay).join(t.studio.results.andJoin),
+                )}
               </p>
-              <Button variant="outline" onClick={() => download("ics")} disabled={busy !== null} className="w-fit">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => void download("ics")}
+                disabled={busy !== null}
+                className="w-fit"
+              >
                 {busy === "ics" ? <LoaderCircle aria-hidden className="motion-safe:animate-spin" /> : <CalendarPlus aria-hidden />}
-                Add review reminders to my calendar
+                {t.studio.results.addCalendar}
               </Button>
-              <p className="text-sm text-muted-foreground">
-                Spacing practice 3 and 7 days apart helps memories last.
-              </p>
+              <p className="text-sm text-muted-foreground">{t.studio.results.calendarHint}</p>
             </>
           ) : (
-            <p className="font-bold">Nothing to schedule: every idea is mastered.</p>
+            <p className="font-bold">{t.studio.results.nothingToSchedule}</p>
           )}
         </div>
       </div>
-      <p className="text-muted-foreground">
+
+      <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
         {saved ? (
           <>
-            Saved on this device for <strong className="text-foreground">{profile}</strong>.{" "}
-            <Link href="/review" className="font-bold text-link underline underline-offset-4">
-              Open your review queue
-            </Link>{" "}
-            or{" "}
-            <button type="button" onClick={onRemoveSaved} className="font-bold text-link underline underline-offset-4">
-              remove this session from the device
-            </button>
-            .
+            <span>
+              {t.studio.results.savedFor}
+              <strong className="text-foreground">{displayProfile(profile)}</strong>.
+            </span>
+            <Button asChild variant="outline" size="sm" className="min-h-11">
+              <Link href="/review">{t.studio.results.openQueue}</Link>
+            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button type="button" variant="ghost" size="sm" className="min-h-11 text-destructive hover:text-destructive">
+                  <Trash2 aria-hidden />
+                  {t.studio.results.removeSession}
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle className="text-lg font-bold">
+                    {t.studio.results.removeDialogTitle}
+                  </AlertDialogTitle>
+                  <AlertDialogDescription className="text-base text-muted-foreground">
+                    {t.studio.results.removeDialogBody}
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t.studio.results.removeCancel}</AlertDialogCancel>
+                  <AlertDialogAction variant="destructive" onClick={onRemoveSaved}>
+                    {t.studio.results.removeConfirm}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </>
         ) : (
-          "This session is not saved on this device."
+          <span>{t.studio.results.notSaved}</span>
         )}
-      </p>
+      </div>
       <p role="status" className="font-bold">
         {status}
       </p>

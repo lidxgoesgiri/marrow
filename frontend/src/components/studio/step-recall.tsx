@@ -10,6 +10,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { personas } from "@/lib/engine";
+import { useT } from "@/lib/i18n";
 
 export const MAX_RECALL = 3000;
 
@@ -38,53 +39,56 @@ export function StepRecall({
   error: string | null;
   textRef: RefObject<HTMLTextAreaElement | null>;
 }) {
+  const { t, formatNumber } = useT();
   const sample = personas().find((p) => p.study_pack_id === lesson.pack.id);
   const append = (phrase: string) =>
     onText((text.trim() ? `${text.trim()} ` : "") + phrase.slice(0, MAX_RECALL));
+  const hasText = text.trim().length > 0;
 
   return (
     <div className="grid gap-6">
-      <p className="flex max-w-[65ch] items-start gap-3 rounded-lg bg-secondary p-4">
+      <p className="flex max-w-[65ch] items-start gap-3 rounded-xl bg-secondary p-4">
         <EyeOff aria-hidden className="mt-1 size-5 shrink-0 text-primary" />
         <span>
-          Notes are hidden. Share what you remember about <strong>{lesson.pack.title}</strong>.
-          Spelling mistakes and messy handwriting will not lower your score.
+          {t.studio.recall.hiddenPrefix}
+          <strong>{lesson.pack.title}</strong>
+          {t.studio.recall.hiddenSuffix}
         </span>
       </p>
 
       <Tabs value={method} onValueChange={(v) => onMethod(v as Method)}>
-        <TabsList aria-label="How you will recall" className="w-full sm:w-fit">
-          <TabsTrigger value="keyboard">Keyboard</TabsTrigger>
-          <TabsTrigger value="paper_photo">Paper photo</TabsTrigger>
-          <TabsTrigger value="voice">Voice</TabsTrigger>
+        <TabsList aria-label={t.studio.recall.tabsAria} className="w-full sm:w-fit">
+          <TabsTrigger value="keyboard">{t.studio.recall.tabKeyboard}</TabsTrigger>
+          <TabsTrigger value="paper_photo">{t.studio.recall.tabPhoto}</TabsTrigger>
+          <TabsTrigger value="voice">{t.studio.recall.tabVoice}</TabsTrigger>
         </TabsList>
-        <TabsContent value="keyboard" className="pt-4">
+        <TabsContent value="keyboard" forceMount className="pt-4 data-[state=inactive]:hidden">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <label className="flex min-h-11 cursor-pointer items-center gap-3 font-bold">
               <Switch checked={hideSpelling} onCheckedChange={onHideSpelling} />
-              Hide red spellcheck lines
+              {t.studio.recall.hideSpelling}
             </label>
             {sample && (
-              <Button variant="outline" onClick={() => onText(sample.recall_text)}>
-                Load a sample recall ({sample.name}, synthetic)
+              <Button type="button" variant="outline" onClick={() => onText(sample.recall_text)}>
+                {t.studio.recall.loadSample(sample.name)}
               </Button>
             )}
           </div>
         </TabsContent>
-        <TabsContent value="paper_photo" className="pt-4">
-          <PhotoRecall onTranscript={(t) => onText(t.slice(0, MAX_RECALL))} />
+        <TabsContent value="paper_photo" forceMount className="pt-4 data-[state=inactive]:hidden">
+          <PhotoRecall onTranscript={(tr) => onText(tr.slice(0, MAX_RECALL))} hasText={hasText} />
         </TabsContent>
-        <TabsContent value="voice" className="pt-4">
+        <TabsContent value="voice" forceMount className="pt-4 data-[state=inactive]:hidden">
           <VoiceRecall onPhrase={append} onUseKeyboard={() => onMethod("keyboard")} />
         </TabsContent>
       </Tabs>
 
       <div className="grid gap-2">
         <label htmlFor="recall-text" className="text-lg font-bold">
-          Your recall
+          {t.studio.recall.textareaLabel}
         </label>
         <p id="recall-hint" className="text-muted-foreground">
-          Explain the ideas in your own words. Any language mix is fine.
+          {t.studio.recall.textareaHint}
         </p>
         <Textarea
           id="recall-text"
@@ -93,16 +97,17 @@ export function StepRecall({
           rows={8}
           maxLength={MAX_RECALL}
           spellCheck={!hideSpelling}
+          placeholder={t.studio.recall.textareaPlaceholder}
           onChange={(e) => onText(e.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={`recall-hint recall-count${error ? " recall-error" : ""}`}
           className="ruled min-h-48 text-lg"
         />
         <p id="recall-count" className="tabular-nums text-sm text-muted-foreground">
-          {wordCount(text)} words · {text.length.toLocaleString("en-US")} of 3,000 characters
+          {t.studio.recall.counter(wordCount(text), formatNumber(text.length), formatNumber(MAX_RECALL))}
         </p>
         {error && (
-          <p id="recall-error" className="font-bold text-penalty">
+          <p id="recall-error" role="alert" className="font-bold text-penalty">
             {error}
           </p>
         )}

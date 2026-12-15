@@ -139,6 +139,7 @@ html[data-text="130"] {
   html {
     @apply font-sans;
     -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 1.5rem;
   }
   body {
     @apply bg-background text-foreground;
@@ -183,6 +184,13 @@ html[data-text="130"] {
 }
 [tabindex="-1"]:focus-visible {
   outline: none;
+}
+
+/* Temporarily suppresses transitions for one frame during theme switching so colors do not smear. */
+.no-transitions *,
+.no-transitions *::before,
+.no-transitions *::after {
+  transition: none !important;
 }
 
 @media (prefers-reduced-motion: reduce) {

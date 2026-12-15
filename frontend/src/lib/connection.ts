@@ -5,14 +5,26 @@ import { api } from "@/lib/api/client";
 
 export type ServerState = "unknown" | "reachable" | "unreachable";
 export type Connection = "checking" | "online" | "offline";
+export type VisionProvider = "unknown" | "gemini" | "none";
 
 let server: ServerState = "unknown";
+let visionProvider: VisionProvider = "unknown";
 const listeners = new Set<() => void>();
+
+function notify() {
+  listeners.forEach((l) => l());
+}
 
 export function setServerState(next: ServerState) {
   if (server === next) return;
   server = next;
-  listeners.forEach((l) => l());
+  notify();
+}
+
+export function setVisionProvider(next: VisionProvider) {
+  if (visionProvider === next) return;
+  visionProvider = next;
+  notify();
 }
 
 export async function checkServer(): Promise<ServerState> {
@@ -21,10 +33,13 @@ export async function checkServer(): Promise<ServerState> {
     return server;
   }
   try {
-    await api.health();
-    setServerState("reachable");
+    const health = await api.health();
+    visionProvider = health.vision_provider;
+    server = "reachable";
+    notify();
   } catch {
-    setServerState("unreachable");
+    server = "unreachable";
+    notify();
   }
   return server;
 }
@@ -49,6 +64,14 @@ function snapshot(): Connection {
   return server === "reachable" ? "online" : "checking";
 }
 
+function visionSnapshot(): VisionProvider {
+  return visionProvider;
+}
+
 export function useConnection(): Connection {
   return useSyncExternalStore(subscribe, snapshot, () => "checking");
+}
+
+export function useVisionProvider(): VisionProvider {
+  return useSyncExternalStore(subscribe, visionSnapshot, () => "unknown");
 }

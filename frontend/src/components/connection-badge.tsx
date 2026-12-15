@@ -2,16 +2,12 @@
 
 import { CloudOff, LoaderCircle, Wifi } from "lucide-react";
 import { useConnection } from "@/lib/connection";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-
-const LABEL = {
-  online: "Connected",
-  offline: "Offline mode — running locally",
-  checking: "Checking connection",
-} as const;
 
 export function ConnectionBadge({ className }: { className?: string }) {
   const state = useConnection();
+  const { t } = useT();
   const Icon = state === "online" ? Wifi : state === "offline" ? CloudOff : LoaderCircle;
   return (
     <span
@@ -24,7 +20,7 @@ export function ConnectionBadge({ className }: { className?: string }) {
       )}
     >
       <Icon aria-hidden className={cn("size-4", state === "checking" && "motion-safe:animate-spin")} />
-      {LABEL[state]}
+      {t.connection[state]}
     </span>
   );
 }
