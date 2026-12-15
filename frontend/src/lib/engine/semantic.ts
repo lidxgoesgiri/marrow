@@ -412,7 +412,11 @@ function keywordList(text: string, tokens: Token[], words: Token[]): boolean {
   if (!tokens.length) return false;
   // Joining words and relation marks in everything written: "Notes:" does not explain a list.
   const marks = text.match(RELATION_MARKS)?.length ?? 0;
-  const glue = tokens.filter((t) => t.stop && !ARTICLES.has(t.norm)).length + marks;
+  // Direction words state a relationship too: "resistance goes up, current goes down".
+  const glue =
+    marks +
+    tokens.filter((t) => (t.stop && !ARTICLES.has(t.norm)) || UP.has(t.norm) || DOWN.has(t.norm))
+      .length;
   const listing = words.length >= 5 && glue / (tokens.length + marks) < 0.15;
   const repeating =
     tokens.length > 12 && new Set(tokens.map((t) => t.norm)).size / tokens.length < 0.35;

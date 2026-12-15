@@ -286,3 +286,9 @@ def test_evidence_quotes_the_sentence_that_holds_most_of_the_idea():
         PHYSICS, "Current is a thing. Voltage equals current multiplied by resistance in a circuit."
     )
     assert concept(report, "ohms-law").evidence_quote.startswith("Voltage equals")
+
+
+def test_a_short_sentence_that_states_a_direction_is_not_a_keyword_list():
+    text = "If the resistance goes up, the current goes down."
+    report = audit_recall(find_pack("physics-ohms-law"), text, "keyboard", 50)
+    assert "keyword_list_without_explanation" not in report.anti_gaming_flags

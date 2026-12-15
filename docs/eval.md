@@ -33,7 +33,7 @@ Both graders use the same answer key and weights. The strict grader accepts only
 | `partial-civics` | civics-checks-balances | 36 | 36 | legislative, executive, judicial, checks | none | pass |
 | `partial-civics-confident` | civics-checks-balances | 64 | 64 | judicial, purpose | none | pass |
 | `partial-physics-antonym` | physics-ohms-law | 64 | 64 | inverse | none | pass |
-| `reversed-physics-same-direction` | physics-ohms-law | 26 | 26 | voltage, inverse | keyword_list_without_explanation | pass |
+| `reversed-physics-same-direction` | physics-ohms-law | 26 | 26 | voltage, inverse | none | pass |
 | `reversed-physics-indonesian` | physics-ohms-law | 0 | 26 | voltage, inverse | none | pass |
 | `direction-physics-third-quantity` | physics-ohms-law | 58 | 58 | none | none | pass |
 | `ag-blank` | biology-respiration | 0 | 0 | inputs, mitochondria, atp-energy, waste-products, glycolysis | too_short_to_verify | pass |

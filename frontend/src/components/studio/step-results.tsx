@@ -119,6 +119,9 @@ export function StepResults({
           </h3>
           <SpeakButton id="feedback" text={report.tts_summary} label={t.studio.results.readFeedback} lang="en-US" />
         </div>
+        {t.studio.results.feedbackLanguageNote && (
+          <p className="text-sm text-muted-foreground">{t.studio.results.feedbackLanguageNote}</p>
+        )}
         <ScoreDuel
           rigid={report.rigid_baseline.score}
           meaning={report.meaning_score}
@@ -262,10 +265,14 @@ function ConceptCard({
       {copied ? (
         <p>{t.studio.results.copiedCardNote}</p>
       ) : (
-        !outcome && <p>{item.plain_feedback}</p>
+        !outcome && <p lang="en">{item.plain_feedback}</p>
       )}
 
-      {outcome && <p className="font-bold">{outcome.feedback}</p>}
+      {outcome && (
+        <p lang="en" className="font-bold">
+          {outcome.feedback}
+        </p>
+      )}
 
       {needsRepair && concept && (
         <form

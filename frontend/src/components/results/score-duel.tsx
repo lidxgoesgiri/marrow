@@ -2,6 +2,7 @@
 
 import { CheckCircle2, XCircle } from "lucide-react";
 import { motion } from "motion/react";
+import { AnimatedNumber } from "@/components/motion-primitives";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -35,7 +36,9 @@ export function ScoreDuel({
           <XCircle aria-hidden className="mt-0.5 size-5 shrink-0" />
           <span>{t.scoreDuel.rigidTitle}</span>
         </H>
-        <p className="tabular-nums mt-1 text-5xl font-extrabold">{rigid}%</p>
+        <p className="tabular-nums mt-1 text-5xl font-extrabold">
+          <AnimatedNumber value={rigid} />%
+        </p>
         <div
           aria-hidden="true"
           className="mt-3 h-2 w-full overflow-hidden rounded-full bg-penalty/15"
@@ -59,7 +62,9 @@ export function ScoreDuel({
           <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0" />
           <span>{t.scoreDuel.marrowTitle}</span>
         </H>
-        <p className="tabular-nums mt-1 text-5xl font-extrabold">{shownMeaning}%</p>
+        <p className="tabular-nums mt-1 text-5xl font-extrabold">
+          <AnimatedNumber value={shownMeaning} />%
+        </p>
         <div
           aria-hidden="true"
           className="mt-3 h-2 w-full overflow-hidden rounded-full bg-rescued/15"

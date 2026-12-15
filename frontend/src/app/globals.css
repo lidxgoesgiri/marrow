@@ -209,3 +209,12 @@ html[data-text="130"] {
     border: 1px solid CanvasText;
   }
 }
+
+/* Faint dot grid behind the hero, like squared study paper. Off in high contrast. */
+.paper-dots {
+  background-image: radial-gradient(color-mix(in srgb, var(--foreground) 9%, transparent) 1px, transparent 1.5px);
+  background-size: 22px 22px;
+}
+.dark .paper-dots {
+  background-image: none;
+}

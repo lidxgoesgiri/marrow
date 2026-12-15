@@ -855,9 +855,7 @@
         "inverse"
       ],
       "rescued_tokens": [],
-      "anti_gaming_flags": [
-        "keyword_list_without_explanation"
-      ],
+      "anti_gaming_flags": [],
       "expect": {
         "blind_spots": [
           "voltage",

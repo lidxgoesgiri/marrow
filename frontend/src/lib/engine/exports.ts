@@ -52,6 +52,8 @@ const e = (text: string) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#x27;");
+// Saved results are read back from this device, so even a number is escaped on its way out.
+const num = (value: number | null) => e(String(value));
 const pad = (n: number) => String(n).padStart(2, "0");
 
 /** Self-contained HTML study proof: no scripts, no external links, prints cleanly. */
@@ -64,19 +66,19 @@ export function buildProofHtml(
   const alias = learnerAlias ? pyStrip(learnerAlias) : "";
   const who = alias ? ` · Learner: ${e(cpHead(alias, 40))}` : "";
   const rows = [
-    `<tr><th scope="row">Strict spelling grader</th><td class="score">${report.rigid_baseline.score}%</td></tr>`,
-    `<tr><th scope="row">Marrow meaning score</th><td class="score">${report.meaning_score}%</td></tr>`,
-    `<tr><th scope="row">Points restored by fair reading</th><td>+${report.fairness_recovery_delta}</td></tr>`,
+    `<tr><th scope="row">Strict spelling grader</th><td class="score">${num(report.rigid_baseline.score)}%</td></tr>`,
+    `<tr><th scope="row">Marrow meaning score</th><td class="score">${num(report.meaning_score)}%</td></tr>`,
+    `<tr><th scope="row">Points restored by fair reading</th><td>+${num(report.fairness_recovery_delta)}</td></tr>`,
   ];
   if (repair.updated_score !== null) {
     rows.push(
       `<tr><th scope="row">After micro-repair</th>` +
-        `<td>${report.meaning_score}% to ${repair.updated_score}%</td></tr>`,
+        `<td>${num(report.meaning_score)}% to ${num(repair.updated_score)}%</td></tr>`,
     );
   }
   const calibration = report.calibration;
   rows.push(
-    `<tr><th scope="row">Confidence check</th><td>Set ${calibration.jol_confidence}% before seeing ` +
+    `<tr><th scope="row">Confidence check</th><td>Set ${num(calibration.jol_confidence)}% before seeing ` +
       `results: ${e(BAND[calibration.band])}.</td></tr>`,
   );
 
@@ -89,7 +91,7 @@ export function buildProofHtml(
   const rescued = report.rescued_tokens
     .map(
       (t) =>
-        `<tr><td>${e(t.learner_token)}</td><td>${e(t.matched_term)}</td><td>${REASON[t.rescue_reason]}</td></tr>`,
+        `<tr><td>${e(t.learner_token)}</td><td>${e(t.matched_term)}</td><td>${e(String(REASON[t.rescue_reason]))}</td></tr>`,
     )
     .join("");
   const links = (pack.causal_links ?? [])

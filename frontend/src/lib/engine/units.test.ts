@@ -219,6 +219,9 @@ describe("audit", () => {
     expect(run("glucose + oxygen -> mitochondria + co2 + water").anti_gaming_flags).not.toContain(
       "keyword_list_without_explanation",
     );
+    expect(run("If the glucose goes up, the oxygen goes down.").anti_gaming_flags).not.toContain(
+      "keyword_list_without_explanation",
+    );
     const copy = run(tiny.source_text);
     expect(copy.meaning_score).toBe(15);
     expect(copy.anti_gaming_flags).toContain("copied_from_lesson");
