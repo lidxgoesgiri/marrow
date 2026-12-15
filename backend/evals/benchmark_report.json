@@ -1,8 +1,8 @@
 {
-  "rules_version": "marrow-v1.1",
+  "rules_version": "marrow-v1.2",
   "summary": {
-    "cases": 29,
-    "passed": 29,
+    "cases": 30,
+    "passed": 30,
     "anti_gaming_false_passes": 0
   },
   "suites": [
@@ -36,11 +36,11 @@
     {
       "suite": "partial_understanding",
       "label": "Correct spelling, missing or backwards ideas: no over-credit",
-      "cases": 8,
-      "passed": 8,
-      "mean_rigid": 43.6,
-      "mean_meaning": 46.9,
-      "mean_delta": 3.2
+      "cases": 9,
+      "passed": 9,
+      "mean_rigid": 44.9,
+      "mean_meaning": 47.8,
+      "mean_delta": 2.9
     },
     {
       "suite": "anti_gaming",
@@ -867,6 +867,36 @@
       "problems": []
     },
     {
+      "id": "reversed-physics-with-reason",
+      "suite": "partial_understanding",
+      "study_pack_id": "physics-ohms-law",
+      "channel": "keyboard",
+      "recall_text": "Adding more resistance makes more current flow through the circuit because voltage pushes harder.",
+      "rigid_score": 55,
+      "meaning_score": 55,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "current": "partial",
+        "voltage": "mastered",
+        "resistance": "partial",
+        "ohms-law": "partial",
+        "inverse": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "inverse"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [],
+      "expect": {
+        "blind_spots": [
+          "inverse"
+        ],
+        "max_meaning": 55
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
       "id": "reversed-physics-indonesian",
       "suite": "partial_understanding",
       "study_pack_id": "physics-ohms-law",
@@ -995,9 +1025,7 @@
         "glycolysis"
       ],
       "rescued_tokens": [],
-      "anti_gaming_flags": [
-        "keyword_list_without_explanation"
-      ],
+      "anti_gaming_flags": [],
       "expect": {
         "max_meaning": 15
       },

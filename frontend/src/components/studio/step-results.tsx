@@ -265,13 +265,11 @@ function ConceptCard({
       {copied ? (
         <p>{t.studio.results.copiedCardNote}</p>
       ) : (
-        !outcome && <p lang="en">{item.plain_feedback}</p>
+        !outcome && <Feedback text={item.plain_feedback} />
       )}
 
       {outcome && (
-        <p lang="en" className="font-bold">
-          {outcome.feedback}
-        </p>
+        <Feedback text={outcome.feedback} className="font-bold" />
       )}
 
       {needsRepair && concept && (
@@ -465,5 +463,18 @@ function Exports({
         {status}
       </p>
     </section>
+  );
+}
+
+/** An engine sentence in the interface language; the part quoted from the lesson stays English. */
+function Feedback({ text, className }: { text: string; className?: string }) {
+  const { t } = useT();
+  const [lead, lesson] = t.studio.results.feedback(text);
+  return (
+    <p className={className}>
+      {lead}
+      {lead && lesson ? " " : ""}
+      {lesson && <span lang="en">{lesson}</span>}
+    </p>
   );
 }

@@ -12,7 +12,7 @@ Built for [AccessED Hacks](https://accessed-hacks.devpost.com/).
 
 A learner who writes "mitocondrea" or "oksigen" knows the idea. A strict auto-grader marks both as missing. For learners with dyslexia or dysgraphia, and for learners studying in a second language, self-testing tools measure spelling instead of understanding, so the most effective study method, recalling from memory, stops being usable.
 
-**Before and after, same answer, same answer key** (synthetic learner "Maya", handwritten note read by OCR):
+**Before and after, same answer, same answer key** (synthetic learner "Maya"; the text is a synthetic transcript of a handwritten note, with the mistakes a scanner makes):
 
 | | Score |
 |---|---:|
@@ -30,6 +30,7 @@ Every word Marrow accepts is listed with the rule that accepted it. Nothing is h
 4. Turn off the network (airplane mode or DevTools → Offline), reload `/studio`, and grade again. The result is the same.
 5. Switch the language to Indonesian, turn on high contrast, or do all of the above with the keyboard only.
 6. Try to cheat: paste the lesson text as your answer, or write "When the resistance goes up, the current goes up" in the Ohm's law lesson.
+7. Read a photo: in the recall step choose **Paper photo**, then **Try Maya's sample photo**. The photo spells "Oxygen" correctly, so the strict grade there is 31% instead of 19%; Marrow still gives 85%.
 
 ## How it works
 
@@ -69,7 +70,7 @@ No real learner data is used anywhere in this repository or the demo.
 
 | Claim | Evidence | Check it yourself |
 |---|---|---|
-| 29 of 29 benchmark cases meet their expectations; 0 anti-gaming false passes | [`docs/eval.md`](docs/eval.md) | `cd backend && uv run python cmd/eval.py` |
+| 30 of 30 benchmark cases meet their expectations; 0 anti-gaming false passes | [`docs/eval.md`](docs/eval.md) | `cd backend && uv run python cmd/eval.py` |
 | The browser engine gives the same numbers as the server | Parity tests over every benchmark case | `cd frontend && pnpm test` |
 | A pasted lesson scores 15% and masters nothing | `ag-copied-lesson` in the benchmark | Step 6 above |
 | A plainly backwards relationship earns no credit for that idea | `reversed-physics-*` in the benchmark | Step 6 above |
@@ -113,11 +114,11 @@ More detail: [`backend/README.md`](backend/README.md), [`frontend/README.md`](fr
 ## Event work, credits, and disclosure
 
 - **Event work:** everything in this repository was designed and written during AccessED Hacks, starting 14 December 2026. There is no pre-existing code.
-- **AI assistance:** AI coding assistants were used during development to draft code, tests, and copy. All of it was reviewed, tested, and edited by the author. Grading uses no AI model: every score comes from the deterministic rules described above.
+- **AI assistance:** AI coding assistants were used during development to draft code, tests, and copy. All of it was reviewed, tested, and edited by the author. The illustrations and the sample handwriting photo were generated with AI image tools. Grading uses no AI model: every score comes from the deterministic rules described above.
 - **AI service in the product:** reading a handwriting photo online is optional and uses Google Gemini, only after the learner agrees. The default reads the photo on the device.
 - **Open-source software:** Next.js, React, Tailwind CSS, Radix UI and shadcn/ui, Lucide icons, Motion (all MIT); Tesseract.js and its English language data (Apache-2.0); FastAPI, Pydantic (MIT); pypdf (BSD-3-Clause); Pillow (MIT-CMU); Vitest, Playwright, axe-core, Hypothesis, Ruff, Bandit (dev tools).
 - **Font:** Atkinson Hyperlegible by the Braille Institute (SIL Open Font License 1.1).
-- **Lessons, sample answers, illustrations, and the handwriting photo** were made for this project during the event.
+- **Lessons and sample answers** were written for this project during the event. The illustrations and the handwriting photo were generated for it during the event.
 
 ## License
 

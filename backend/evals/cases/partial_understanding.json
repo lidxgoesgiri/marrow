@@ -76,6 +76,17 @@
       }
     },
     {
+      "id": "reversed-physics-with-reason",
+      "study_pack_id": "physics-ohms-law",
+      "recall_text": "Adding more resistance makes more current flow through the circuit because voltage pushes harder.",
+      "expect": {
+        "blind_spots": [
+          "inverse"
+        ],
+        "max_meaning": 55
+      }
+    },
+    {
       "id": "reversed-physics-indonesian",
       "study_pack_id": "physics-ohms-law",
       "recall_text": "Kalau hambatan naik, arus juga naik.",

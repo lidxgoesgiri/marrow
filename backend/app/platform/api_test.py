@@ -30,7 +30,7 @@ def test_health_reports_rules_and_offline_support(client):
     response = client.get("/api/v1/health")
     body = response.json()
     assert response.status_code == 200
-    assert body["status"] == "ok" and body["rules_version"] == "marrow-v1.1"
+    assert body["status"] == "ok" and body["rules_version"] == "marrow-v1.2"
     assert body["vision_provider"] == "none" and body["offline_mirror_supported"] is True
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["x-request-id"]

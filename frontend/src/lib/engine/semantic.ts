@@ -307,10 +307,12 @@ export function reversedIdeas(graded: ConceptGrade[], tokens: Token[]): Set<stri
     bySentence.set(token.sentence, list);
     list.push(token);
   }
-  const mentioned = new Map<number, Set<string>>();
+  const mentioned = new Map<number, Hit[]>();
   for (const g of graded) {
     for (const hit of g.hits) {
-      mentioned.set(hit.sentence, (mentioned.get(hit.sentence) ?? new Set<string>()).add(hit.keyTerm));
+      const list = mentioned.get(hit.sentence) ?? [];
+      mentioned.set(hit.sentence, list);
+      list.push(hit);
     }
   }
   const found = new Set<string>();
@@ -336,12 +338,12 @@ export function reversedIdeas(graded: ConceptGrade[], tokens: Token[]): Set<stri
           g.hits.some(
             (h) => h.sentence === sentence && marks[0] < h.start && h.start < marks[marks.length - 1],
           );
-        if (
-          others.every((term) => terms.has(term)) &&
-          [...mentioned.get(sentence)!].every((term) => own.has(term)) &&
-          !cleared &&
-          twoSides
-        ) {
+        // A term of another idea only counts before the last direction word, where it
+        // can be one of the two sides. "…because voltage pushes" after the claim does not.
+        const outside =
+          twoSides &&
+          mentioned.get(sentence)!.some((h) => !own.has(h.keyTerm) && h.start < marks[marks.length - 1]);
+        if (others.every((term) => terms.has(term)) && !outside && !cleared && twoSides) {
           found.add(g.concept.id);
         }
       }
@@ -428,6 +430,7 @@ export function screen(
   pack: StudyPack,
   text: string,
   tokens: Token[],
+  matched: boolean,
 ): { flags: AntiGamingFlag[]; cap: number } {
   const words = contentTokens(tokens);
   const flags: AntiGamingFlag[] = [];
@@ -440,7 +443,8 @@ export function screen(
     flags.push("copied_from_lesson");
     cap = Math.min(cap, COPIED_CAP);
   }
-  if (keywordList(text, tokens, words)) {
+  // Text with no key term in it is not a list of key words; it already scores 0.
+  if (matched && keywordList(text, tokens, words)) {
     flags.push("keyword_list_without_explanation");
     cap = Math.min(cap, KEYWORD_LIST_CAP);
   }

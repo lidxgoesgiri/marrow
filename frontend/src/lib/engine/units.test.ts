@@ -407,6 +407,19 @@ describe("honest feedback", () => {
     expect(idea(physics, text, "ohms-law").evidence_quote).toMatch(/^Voltage equals/);
   });
 
+  it("is not excused by a reason given after the backwards claim", () => {
+    const report = audit(physics, "Adding more resistance makes more current flow because voltage pushes harder.");
+    const byId = (id: string) => report.concept_results.find((c) => c.concept_id === id)!;
+    expect(byId("inverse").plain_feedback.startsWith("Check the direction")).toBe(true);
+    expect(byId("voltage").status).toBe("mastered");
+  });
+
+  it("does not call text without any key term a keyword list", () => {
+    const report = audit(physics, "asdf qwer zxcv hjkl uiop bnm");
+    expect(report.meaning_score).toBe(0);
+    expect(report.anti_gaming_flags).toEqual([]);
+  });
+
   it("does not count a backwards repair answer", () => {
     const { outcomes } = applyRepairs(sealedFor(physics, "Voltage is the push that drives things."), [
       { concept_id: "inverse", answer_text: "more resistance means the current goes up, more current" },

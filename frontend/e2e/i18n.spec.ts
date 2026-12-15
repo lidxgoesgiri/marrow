@@ -32,6 +32,8 @@ test("switches cleanly between English and Bahasa Indonesia across all routes an
   await expect(page.getByRole("heading", { name: "Dua nilai untuk jawaban yang sama" })).toBeVisible();
   await expect(page.getByText("Penilai ejaan ketat")).toBeVisible();
   await expect(page.getByText("Marrow, menilai makna")).toBeVisible();
+  await expect(page.getByText("Belum ada di jawabanmu.")).toBeVisible();
+  await expect(page.getByText(/^Kamu menjelaskan ini\./).first()).toBeVisible();
   await audit(page, "studio results in ID");
 
   // Review queue renders in Bahasa Indonesia.

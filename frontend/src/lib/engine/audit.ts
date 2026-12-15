@@ -12,7 +12,7 @@ import type {
 import { cpLen, pyStrip, sentenceSpans, tokenize } from "./normalize";
 import { type ConceptGrade, type Hit, grade, reversedIdeas, screen, without } from "./semantic";
 
-export const RULES_VERSION = "marrow-v1.1";
+export const RULES_VERSION = "marrow-v1.2";
 
 const QUOTE_LIMIT = 160;
 const MAX_RESCUES = 30;
@@ -220,10 +220,11 @@ export function auditRecall(
   const tokens = tokenize(recallText);
   let marrow = grade(pack, recallText, tokens, "marrow");
   // A backwards idea earns nothing from either grader, so the comparison stays fair.
+  // Before backwards ideas are blanked, so their key terms still count as written.
+  const { flags, cap } = screen(pack, recallText, tokens, marrow.concepts.some((g) => g.covered.length > 0));
   const backwards = reversedIdeas(marrow.concepts, tokens);
   let rigid = without(grade(pack, recallText, tokens, "rigid"), backwards);
   marrow = without(marrow, backwards);
-  const { flags, cap } = screen(pack, recallText, tokens);
   const rigidScore = Math.min(halfUp(rigid.score), cap);
   const meaning = Math.min(halfUp(marrow.score), cap);
   const copied = flags.includes("copied_from_lesson");
