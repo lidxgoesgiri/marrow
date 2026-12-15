@@ -2,10 +2,23 @@
 
 import { useId, useState } from "react";
 import Link from "next/link";
-import { CalendarClock, CheckCircle2, Trash2, UserRound } from "lucide-react";
+import { ArrowRight, CalendarClock, CheckCircle2, Trash2, UserRound } from "lucide-react";
+import { EditorialArt } from "@/components/illustrations";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { WipeDeviceButton } from "@/components/wipe-device";
+import { useT } from "@/lib/i18n";
 import {
   activeSessions,
   removeSession,
@@ -16,10 +29,10 @@ import {
   type SavedReview,
   type SavedSession,
 } from "@/lib/store";
-import { formatDay, plural } from "@/lib/labels";
 
 export function ReviewQueue() {
   const device = useDevice();
+  const { t } = useT();
   const today = todayIso();
   const sessions = activeSessions(device);
   const items = sessions
@@ -32,30 +45,30 @@ export function ReviewQueue() {
   return (
     <div className="mx-auto grid max-w-4xl gap-12 px-4 py-8 sm:px-6 sm:py-10">
       <div>
-        <h1 className="text-3xl font-extrabold">Review queue</h1>
-        <p className="mt-2 max-w-[65ch] text-lg text-muted-foreground">
-          Ideas you missed come back 3 and 7 days after a session. Practicing them from memory at
-          spaced times helps them stick.
-        </p>
+        <h1 className="text-3xl font-extrabold sm:text-4xl">{t.review.h1}</h1>
+        <p className="mt-2 max-w-[65ch] text-lg text-muted-foreground">{t.review.lead}</p>
       </div>
 
       <ProfileSwitcher profile={device.profile} profiles={Object.keys(device.profiles)} />
 
       {items.length === 0 ? (
-        <div className="grid justify-items-start gap-4 rounded-xl border bg-card p-6">
-          <p className="text-lg">
-            No review reminders yet. Finish a study session in Studio to schedule day 3 and day 7
-            practice.
-          </p>
-          <Button asChild>
-            <Link href="/studio">Open Studio</Link>
-          </Button>
+        <div className="grid items-center gap-6 rounded-2xl border bg-card p-6 sm:grid-cols-[minmax(0,1fr)_16rem]">
+          <div className="grid justify-items-start gap-4">
+            <p className="text-lg">{t.review.emptyBody}</p>
+            <Button asChild>
+              <Link href="/studio">
+                {t.review.openStudio}
+                <ArrowRight aria-hidden />
+              </Link>
+            </Button>
+          </div>
+          <EditorialArt kind="review" decorative />
         </div>
       ) : (
         <>
-          <ReviewList title={`Due today (${due.length})`} empty="Nothing is due today." items={due} today={today} />
-          <ReviewList title={`Coming up (${later.length})`} empty="Nothing else is scheduled." items={later} today={today} />
-          {done.length > 0 && <ReviewList title={`Practiced (${done.length})`} empty="" items={done} today={today} />}
+          <ReviewList title={t.review.dueToday(due.length)} empty={t.review.dueEmpty} items={due} today={today} />
+          <ReviewList title={t.review.comingUp(later.length)} empty={t.review.comingEmpty} items={later} today={today} />
+          {done.length > 0 && <ReviewList title={t.review.practiced(done.length)} empty="" items={done} today={today} />}
         </>
       )}
 
@@ -63,12 +76,9 @@ export function ReviewQueue() {
 
       <section aria-labelledby="device-heading" className="grid gap-3 border-t pt-8">
         <h2 id="device-heading" className="text-2xl font-bold">
-          Shared device
+          {t.review.sharedTitle}
         </h2>
-        <p className="max-w-[65ch] text-muted-foreground">
-          Everything on this page lives only in this browser. Nothing is sent anywhere. Erase it
-          before you hand the device to someone else.
-        </p>
+        <p className="max-w-[65ch] text-muted-foreground">{t.review.sharedBody}</p>
         <div className="max-w-sm">
           <WipeDeviceButton />
         </div>
@@ -79,23 +89,21 @@ export function ReviewQueue() {
 
 function ProfileSwitcher({ profile, profiles }: { profile: string; profiles: string[] }) {
   const id = useId();
+  const { t, displayProfile } = useT();
   const [name, setName] = useState("");
   const others = profiles.filter((p) => p !== profile);
   return (
     <section aria-labelledby={`${id}-h`} className="grid gap-4 rounded-xl border bg-card p-5">
       <h2 id={`${id}-h`} className="flex items-center gap-2 text-xl font-bold">
         <UserRound aria-hidden className="size-5 text-primary" />
-        Learner on this device: {profile}
+        {t.review.profileHeading(displayProfile(profile))}
       </h2>
-      <p className="text-muted-foreground">
-        Sharing a device? Each learner can keep a separate queue under a nickname. No password, so
-        do not use it for anything private.
-      </p>
+      <p className="text-muted-foreground">{t.review.profileDesc}</p>
       {others.length > 0 && (
         <div className="flex flex-wrap gap-2">
           {others.map((p) => (
-            <Button key={p} variant="outline" onClick={() => switchProfile(p)}>
-              Switch to {p}
+            <Button key={p} type="button" variant="outline" onClick={() => switchProfile(p)}>
+              {t.review.switchTo(displayProfile(p))}
             </Button>
           ))}
         </div>
@@ -110,20 +118,20 @@ function ProfileSwitcher({ profile, profiles }: { profile: string; profiles: str
       >
         <div className="grid w-full gap-2 sm:w-auto">
           <label htmlFor={`${id}-name`} className="font-bold">
-            Switch learner profile
+            {t.review.switchLabel}
           </label>
           <Input
             id={`${id}-name`}
             value={name}
             maxLength={40}
             autoComplete="off"
-            placeholder="Nickname"
+            placeholder={t.review.nicknamePlaceholder}
             onChange={(e) => setName(e.target.value)}
             className="w-full sm:w-64"
           />
         </div>
         <Button type="submit" variant="outline">
-          Use this profile
+          {t.review.useProfile}
         </Button>
       </form>
     </section>
@@ -142,6 +150,7 @@ function ReviewList({
   today: string;
 }) {
   const id = useId();
+  const { t, formatDay } = useT();
   return (
     <section aria-labelledby={id} className="grid gap-4">
       <h2 id={id} className="text-2xl font-bold">
@@ -158,20 +167,31 @@ function ReviewList({
             >
               <p className="flex items-center gap-2 text-sm font-bold text-muted-foreground">
                 <CalendarClock aria-hidden className="size-4" />
-                Day {review.interval_days} review ·{" "}
-                {review.due_date === today ? "due today" : formatDay(review.due_date)}
+                {t.review.dayReview(review.interval_days)} ·{" "}
+                {review.due_date === today ? t.review.dueTodayBadge : formatDay(review.due_date)}
               </p>
               <h3 className="text-lg font-bold">{review.label}</h3>
               <p>{review.prompt}</p>
-              <p className="text-sm text-muted-foreground">From {session.packTitle}</p>
-              <Button
-                variant={review.done ? "ghost" : "outline"}
-                className="w-fit"
-                onClick={() => setReviewDone(session.id, review, !review.done)}
-              >
-                {!review.done && <CheckCircle2 aria-hidden />}
-                {review.done ? "Mark as not practiced" : "I practiced this from memory"}
-              </Button>
+              <p className="text-sm text-muted-foreground">{t.review.fromSession(session.packTitle)}</p>
+              <div className="mt-1 flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant={review.done ? "ghost" : "outline"}
+                  className="w-fit"
+                  onClick={() => setReviewDone(session.id, review, !review.done)}
+                >
+                  {!review.done && <CheckCircle2 aria-hidden />}
+                  {review.done ? t.review.markUnpracticed : t.review.markPracticed}
+                </Button>
+                {session.packId && (
+                  <Button asChild variant="ghost" className="w-fit">
+                    <Link href={`/studio?pack=${session.packId}`}>
+                      {t.review.practiceInStudio}
+                      <ArrowRight aria-hidden />
+                    </Link>
+                  </Button>
+                )}
+              </div>
             </li>
           ))}
         </ul>
@@ -181,10 +201,12 @@ function ReviewList({
 }
 
 function SessionList({ sessions }: { sessions: SavedSession[] }) {
+  const { t, formatShortDate } = useT();
+
   return (
     <section aria-labelledby="sessions-heading" className="grid gap-4">
       <h2 id="sessions-heading" className="text-2xl font-bold">
-        Saved sessions ({sessions.length})
+        {t.review.savedSessions(sessions.length)}
       </h2>
       <ul className="grid gap-3">
         {sessions.map((s) => (
@@ -192,17 +214,40 @@ function SessionList({ sessions }: { sessions: SavedSession[] }) {
             <div>
               <h3 className="font-bold">{s.packTitle}</h3>
               <p className="tabular-nums text-muted-foreground">
-                {new Date(s.savedAt).toLocaleDateString("en-US", { month: "long", day: "numeric" })} · strict{" "}
-                {s.rigidScore}% · Marrow {s.meaningScore}%
-                {s.updatedScore != null && s.updatedScore !== s.meaningScore && ` · after fixes ${s.updatedScore}%`}
-                {" · "}
-                {plural(s.reviews.length, "reminder")}
+                {t.review.sessionSummary(
+                  formatShortDate(s.savedAt),
+                  s.rigidScore,
+                  s.meaningScore,
+                  s.updatedScore,
+                  s.reviews.length,
+                )}
               </p>
             </div>
-            <Button variant="ghost" onClick={() => removeSession(s.id)}>
-              <Trash2 aria-hidden />
-              Remove<span className="sr-only"> {s.packTitle}</span>
-            </Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button type="button" variant="ghost" className="text-destructive hover:text-destructive">
+                  <Trash2 aria-hidden />
+                  {t.review.remove}
+                  <span className="sr-only"> {s.packTitle}</span>
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle className="text-lg font-bold">
+                    {t.review.removeTitle(s.packTitle)}
+                  </AlertDialogTitle>
+                  <AlertDialogDescription className="text-base text-muted-foreground">
+                    {t.review.removeBody(s.reviews.length)}
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>{t.review.removeCancel}</AlertDialogCancel>
+                  <AlertDialogAction variant="destructive" onClick={() => removeSession(s.id)}>
+                    {t.review.removeConfirm}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           </li>
         ))}
       </ul>

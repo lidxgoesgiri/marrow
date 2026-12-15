@@ -9,13 +9,14 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { auditRecall, findPack, personas } from "@/lib/engine";
-import { CHANNEL, plural } from "@/lib/labels";
+import { useT } from "@/lib/i18n";
 
 const maya = personas().find((p) => p.id === "maya")!;
 const pack = findPack(maya.study_pack_id)!;
 
 /** Maya's synthetic recall, graded twice on this device as you edit it. */
 export function FairnessWidget() {
+  const { t } = useT();
   const [text, setText] = useState(maya.recall_text);
   const [editing, setEditing] = useState(false);
   const [announced, setAnnounced] = useState("");
@@ -27,16 +28,18 @@ export function FairnessWidget() {
   const id = useId();
   const rigid = report.rigid_baseline.score;
   const meaning = report.meaning_score;
+  const localizedSubject = (t.subjects[pack.subject] ?? pack.subject).toLowerCase();
+  const mayaMeta = t.personas.maya;
 
   // Announce the new scores once typing pauses, not on every keystroke.
   useEffect(() => {
     if (!editing) return;
-    const t = setTimeout(
-      () => setAnnounced(`Strict grader ${rigid}%. Marrow ${meaning}%.`),
+    const timer = setTimeout(
+      () => setAnnounced(t.fairness.announced(rigid, meaning)),
       900,
     );
-    return () => clearTimeout(t);
-  }, [editing, rigid, meaning]);
+    return () => clearTimeout(timer);
+  }, [editing, rigid, meaning, t.fairness]);
 
   return (
     <section
@@ -46,14 +49,14 @@ export function FairnessWidget() {
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div>
           <h2 id={`${id}-title`} className="text-xl font-bold">
-            Maya&rsquo;s recall of {pack.subject.toLowerCase()}
+            {t.fairness.title(localizedSubject)}
           </h2>
           <p className="text-muted-foreground">
-            {maya.profile} · {CHANNEL[maya.channel]}
+            {mayaMeta?.profile ?? maya.profile} · {t.labels.channel[maya.channel]}
           </p>
         </div>
         <Badge variant="outline" className="border-border-strong">
-          Synthetic sample
+          {t.home.syntheticBadge}
         </Badge>
       </div>
 
@@ -61,7 +64,7 @@ export function FairnessWidget() {
         {editing ? (
           <div className="grid gap-2">
             <label htmlFor={`${id}-text`} className="font-bold">
-              Edit Maya&rsquo;s words. Both grades update as you type.
+              {t.fairness.editLabel}
             </label>
             <Textarea
               id={`${id}-text`}
@@ -76,18 +79,18 @@ export function FairnessWidget() {
         ) : (
           <AnnotatedText
             text={deferred}
-            rescued={report.rescued_tokens.map((t) => t.learner_token)}
-            className="ruled rounded-lg bg-background px-3 py-2 text-lg"
+            rescued={report.rescued_tokens.map((tok) => tok.learner_token)}
+            className="rounded-lg border bg-background px-4 py-3 text-lg leading-[1.85]"
           />
         )}
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <Button variant="outline" onClick={() => setEditing((v) => !v)}>
+          <Button type="button" variant="outline" onClick={() => setEditing((v) => !v)}>
             {editing ? <Check aria-hidden /> : <PencilLine aria-hidden />}
-            {editing ? "Done editing" : "Edit this text to test live"}
+            {editing ? t.fairness.doneEditing : t.fairness.editBtn}
           </Button>
           {text !== maya.recall_text && (
-            <Button variant="ghost" onClick={() => setText(maya.recall_text)}>
-              Restore Maya&rsquo;s text
+            <Button type="button" variant="ghost" onClick={() => setText(maya.recall_text)}>
+              {t.fairness.restore}
             </Button>
           )}
         </div>
@@ -106,10 +109,13 @@ export function FairnessWidget() {
       {report.rescued_tokens.length > 0 && (
         <details className="group mt-4">
           <summary className="flex min-h-11 cursor-pointer items-center rounded-md font-bold text-link underline underline-offset-4">
-            See the {plural(report.rescued_tokens.length, "word")} Marrow read for meaning
+            {t.fairness.seeRescued(report.rescued_tokens.length)}
           </summary>
           <div className="mt-3">
-            <RescueList tokens={report.rescued_tokens} />
+            <RescueList
+              tokens={report.rescued_tokens}
+              matchedExactCount={report.rigid_baseline.matched_exact_terms.length}
+            />
           </div>
         </details>
       )}

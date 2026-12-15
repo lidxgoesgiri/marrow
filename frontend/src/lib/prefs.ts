@@ -6,13 +6,16 @@ import { PREFS_KEY } from "@/lib/prefs-boot";
 export type Theme = "paper" | "contrast";
 export type TextSize = "100" | "115" | "130";
 export type FontChoice = "atkinson" | "system";
+export type Locale = "en" | "id";
+
 export interface Prefs {
   theme: Theme;
   text: TextSize;
   font: FontChoice;
+  lang: Locale;
 }
 
-export const DEFAULT_PREFS: Prefs = { theme: "paper", text: "100", font: "atkinson" };
+export const DEFAULT_PREFS: Prefs = { theme: "paper", text: "100", font: "atkinson", lang: "en" };
 
 let current: Prefs = DEFAULT_PREFS;
 let loaded = false;
@@ -25,6 +28,7 @@ function read(): Prefs {
       theme: saved.theme === "contrast" ? "contrast" : "paper",
       text: saved.text === "115" || saved.text === "130" ? saved.text : "100",
       font: saved.font === "system" ? "system" : "atkinson",
+      lang: saved.lang === "id" ? "id" : "en",
     };
   } catch {
     return DEFAULT_PREFS;
@@ -33,9 +37,19 @@ function read(): Prefs {
 
 function apply(p: Prefs) {
   const root = document.documentElement;
-  root.classList.toggle("dark", p.theme === "contrast");
+  const nextDark = p.theme === "contrast";
+  const themeChanged = root.classList.contains("dark") !== nextDark;
+  if (themeChanged) {
+    root.classList.add("no-transitions");
+  }
+  root.classList.toggle("dark", nextDark);
   root.dataset.text = p.text;
   root.dataset.font = p.font;
+  root.lang = p.lang;
+  if (themeChanged) {
+    void root.offsetHeight;
+    requestAnimationFrame(() => root.classList.remove("no-transitions"));
+  }
 }
 
 function subscribe(listener: () => void) {

@@ -1,7 +1,18 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
-import { Camera, LoaderCircle, MonitorSmartphone, Send } from "lucide-react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import {
+  Camera,
+  FileImage,
+  LoaderCircle,
+  MonitorSmartphone,
+  RefreshCw,
+  Send,
+  Sparkles,
+  Trash2,
+  Upload,
+} from "lucide-react";
+import { motion } from "motion/react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -13,33 +24,199 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { ApiProblem } from "@/lib/api/client";
-import { useConnection } from "@/lib/connection";
+import { useConnection, useVisionProvider } from "@/lib/connection";
+import { useT } from "@/lib/i18n";
 import { confidenceLabel, prepareImage, readOnDevice, readOnServer } from "@/lib/ocr";
+import { cn } from "@/lib/utils";
 
 type Phase = "idle" | "ready" | "reading" | "done" | "error";
 
-/** Photo of a handwritten recall → editable text. Nothing leaves the device without consent. */
-export function PhotoRecall({ onTranscript }: { onTranscript: (text: string) => void }) {
+const ACCEPTED = new Set(["image/png", "image/jpeg", "image/webp"]);
+
+/** Photo of a handwritten recall -> editable text. Supports live camera capture, file upload, and a 1-click sample note. */
+export function PhotoRecall({
+  onTranscript,
+  hasText = false,
+}: {
+  onTranscript: (text: string) => void;
+  hasText?: boolean;
+}) {
   const id = useId();
+  const { t, formatNumber } = useT();
   const online = useConnection() !== "offline";
+  const visionProvider = useVisionProvider();
+  const serverOcrReady = online && visionProvider === "gemini";
+
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
   const [progress, setProgress] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [dragging, setDragging] = useState(false);
+  const [loadingSample, setLoadingSample] = useState(false);
 
-  useEffect(() => () => {
-    if (preview) URL.revokeObjectURL(preview);
+  // Live camera modal state
+  const [cameraOpen, setCameraOpen] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [cameraReady, setCameraReady] = useState(false);
+  const [facingMode, setFacingMode] = useState<"environment" | "user">("environment");
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const photoTextRef = useRef(t.studio.photo);
+  useEffect(() => {
+    photoTextRef.current = t.studio.photo;
+  }, [t.studio.photo]);
+
+  useEffect(() => {
+    return () => {
+      if (preview) URL.revokeObjectURL(preview);
+    };
   }, [preview]);
+
+  const stopTracks = useCallback(() => {
+    streamRef.current?.getTracks().forEach((tr) => tr.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+  }, []);
+
+  function openCamera() {
+    setCameraError(null);
+    setCameraReady(false);
+    setCameraOpen(true);
+  }
+
+  function handleCameraOpenChange(open: boolean) {
+    if (!open) {
+      stopTracks();
+      setCameraReady(false);
+      setCameraError(null);
+    }
+    setCameraOpen(open);
+  }
+
+  function toggleFacingMode() {
+    stopTracks();
+    setCameraReady(false);
+    setCameraError(null);
+    setFacingMode((m) => (m === "environment" ? "user" : "environment"));
+  }
+
+  useEffect(() => {
+    if (!cameraOpen) return;
+    let cancelled = false;
+    async function start() {
+      const pText = photoTextRef.current;
+      if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+        setCameraError(pText.cameraUnsupported);
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: facingMode }, width: { ideal: 1600 }, height: { ideal: 1200 } },
+          audio: false,
+        });
+        if (cancelled) {
+          stream.getTracks().forEach((tr) => tr.stop());
+          return;
+        }
+        streamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          await videoRef.current.play().catch(() => {});
+        }
+        setCameraReady(true);
+      } catch (err) {
+        if (cancelled) return;
+        const name = err instanceof DOMException ? err.name : "";
+        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+          setCameraError(pText.cameraBlocked);
+        } else if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+          setCameraError(pText.cameraNotFound);
+        } else {
+          setCameraError(pText.cameraOtherErr);
+        }
+      }
+    }
+    void start();
+    return () => {
+      cancelled = true;
+      stopTracks();
+    };
+  }, [cameraOpen, facingMode, stopTracks]);
+
+  const acceptFile = useCallback((chosen: File | null) => {
+    if (!chosen) return;
+    if (chosen.type && !ACCEPTED.has(chosen.type)) {
+      setPhase("error");
+      setMessage(photoTextRef.current.errBadType);
+      return;
+    }
+    setFile(chosen);
+    setPreview(URL.createObjectURL(chosen));
+    setPhase("ready");
+    setMessage("");
+  }, []);
+
+  function clearPhoto() {
+    setFile(null);
+    setPreview(null);
+    setPhase("idle");
+    setProgress(null);
+    setMessage("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  async function captureFrame() {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    canvas.getContext("2d")?.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
+    if (!blob) {
+      setCameraError(t.studio.photo.cameraCaptureErr);
+      return;
+    }
+    const captured = new File([blob], "captured-note.jpg", { type: "image/jpeg" });
+    handleCameraOpenChange(false);
+    acceptFile(captured);
+  }
+
+  async function loadSamplePhoto() {
+    setLoadingSample(true);
+    setMessage("");
+    try {
+      const res = await fetch("/art/maya-sample-note.webp");
+      if (!res.ok) throw new Error("fetch");
+      const blob = await res.blob();
+      acceptFile(new File([blob], "maya-sample-note.webp", { type: blob.type || "image/webp" }));
+    } catch {
+      setPhase("error");
+      setMessage(t.studio.photo.errSample);
+    } finally {
+      setLoadingSample(false);
+    }
+  }
 
   async function read(where: "server" | "device") {
     if (!file) return;
     setPhase("reading");
     setProgress(where === "device" ? 0 : null);
-    setMessage(where === "device" ? "Reading your photo on this device." : "Reading your photo online.");
+    setMessage(where === "device" ? t.studio.photo.readingDeviceMsg : t.studio.photo.readingOnlineMsg);
     try {
       const image = await prepareImage(file);
       let result = null;
@@ -55,96 +232,159 @@ export function PhotoRecall({ onTranscript }: { onTranscript: (text: string) => 
         }
         if (!result) {
           setProgress(0);
-          setMessage("The online reader was not available, so Marrow is reading the photo on this device.");
+          setMessage(t.studio.photo.fallbackMsg);
         }
       }
       result ??= await readOnDevice(image, setProgress);
       if (!result.text) throw new Error("empty");
       onTranscript(result.text);
-      const level = confidenceLabel(result.confidence);
+      const rawLevel = confidenceLabel(result.confidence);
+      const level = t.studio.photo.confidenceLevels[rawLevel];
       setPhase("done");
-      setMessage(
-        `Reading confidence: ${level} (${Math.round(result.confidence * 100)}%). ` +
-          "The words are in the recall box below. Fix any word that was read wrong before you continue.",
-      );
+      setMessage(t.studio.photo.doneMsg(level, Math.round(result.confidence * 100)));
     } catch {
       setPhase("error");
-      setMessage(
-        "Marrow could not read words in this photo. Try a brighter, flatter photo, or type your recall instead.",
-      );
+      setMessage(t.studio.photo.errUnreadable);
     }
   }
 
   return (
-    <div className="grid gap-4">
-      <p className="max-w-[65ch] text-muted-foreground">
-        Write what you remember on paper, then take or choose a photo of it. Marrow re-saves the
-        photo inside this browser first, which removes location and camera details.
-      </p>
+    <div
+      className="grid gap-4"
+      onPaste={(e) => {
+        const pasted = Array.from(e.clipboardData.files).find((f) => f.type.startsWith("image/"));
+        if (pasted) {
+          e.preventDefault();
+          acceptFile(pasted);
+        }
+      }}
+    >
+      <p className="max-w-[65ch] text-muted-foreground">{t.studio.photo.intro}</p>
 
-      <label
-        htmlFor={`${id}-photo`}
-        className="inline-flex min-h-12 w-fit cursor-pointer items-center gap-2 rounded-lg border border-input bg-card px-5 font-bold hover:bg-muted has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring"
+      <div
+        onDragOver={(e) => {
+          e.preventDefault();
+          setDragging(true);
+        }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => {
+          e.preventDefault();
+          setDragging(false);
+          acceptFile(e.dataTransfer.files?.[0] ?? null);
+        }}
+        className={cn(
+          "grid gap-4 rounded-xl border-2 border-dashed bg-card p-5 transition-colors",
+          dragging ? "border-primary bg-muted" : "border-border-strong/50",
+        )}
       >
-        <Camera aria-hidden className="size-5" />
-        {file ? "Choose a different photo" : "Take or choose a photo"}
-        <input
-          id={`${id}-photo`}
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          className="sr-only"
-          onChange={(e) => {
-            const chosen = e.target.files?.[0] ?? null;
-            setFile(chosen);
-            setPreview(chosen ? URL.createObjectURL(chosen) : null);
-            setPhase(chosen ? "ready" : "idle");
-            setMessage("");
-          }}
-        />
-      </label>
+        <div className="flex flex-wrap items-center gap-3">
+          <label
+            htmlFor={`${id}-photo`}
+            className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-2 rounded-lg border border-input bg-background px-4 font-bold transition-colors hover:bg-muted has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring dark:border-border-strong"
+          >
+            <Upload aria-hidden className="size-5" />
+            {file ? t.studio.photo.uploadAnother : t.studio.photo.upload}
+            <input
+              ref={fileInputRef}
+              id={`${id}-photo`}
+              type="file"
+              accept="image/png,image/jpeg,image/webp"
+              className="sr-only"
+              onChange={(e) => acceptFile(e.target.files?.[0] ?? null)}
+            />
+          </label>
 
-      {preview && (
-        // eslint-disable-next-line @next/next/no-img-element -- local object URL, never optimized
-        <img
-          src={preview}
-          alt="The photo you chose"
-          className="max-h-64 w-fit max-w-full rounded-lg border object-contain"
-        />
-      )}
+          <Button type="button" variant="outline" onClick={openCamera}>
+            <Camera aria-hidden />
+            {t.studio.photo.take}
+          </Button>
+
+          {!file && (
+            <Button type="button" variant="ghost" onClick={() => void loadSamplePhoto()} disabled={loadingSample}>
+              {loadingSample ? (
+                <LoaderCircle aria-hidden className="motion-safe:animate-spin" />
+              ) : (
+                <Sparkles aria-hidden />
+              )}
+              {loadingSample ? t.studio.photo.loadingSample : t.studio.photo.trySample}
+            </Button>
+          )}
+        </div>
+
+        {!file && <p className="text-sm text-muted-foreground">{t.studio.photo.dropHint}</p>}
+
+        {preview && file && (
+          <motion.div
+            initial={{ scale: 0.98 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 0.18, ease: [0.2, 0, 0, 1] }}
+            className="grid gap-3 border-t pt-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-start"
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element -- local object URL, never optimized */}
+            <img
+              src={preview}
+              alt={t.studio.photo.previewAlt}
+              className="max-h-56 w-fit max-w-full rounded-lg bg-background object-contain outline-1 -outline-offset-1 outline-black/10 dark:outline-white/15"
+            />
+            <div className="grid content-start gap-2">
+              <p className="flex items-center gap-2 font-bold break-all">
+                <FileImage aria-hidden className="size-5 shrink-0 text-primary" />
+                <span>{file.name}</span>
+              </p>
+              <p className="tabular-nums text-sm text-muted-foreground">
+                {`${formatNumber(Math.max(1, Math.round(file.size / 1024)))} KB`}
+              </p>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="w-fit text-destructive hover:text-destructive"
+                onClick={clearPhoto}
+                disabled={phase === "reading"}
+              >
+                <Trash2 aria-hidden />
+                {t.studio.photo.removePhoto}
+              </Button>
+            </div>
+          </motion.div>
+        )}
+      </div>
 
       {file && phase !== "reading" && (
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="grid content-start gap-2 rounded-lg border bg-card p-4">
-            <Button onClick={() => setConfirmOpen(true)} disabled={!online}>
-              <Send aria-hidden />
-              Read it online
-            </Button>
-            <p className="text-sm text-muted-foreground">
-              {online
-                ? "Best with handwriting. Asks before sending the photo."
-                : "Needs a connection. Use the option on this device instead."}
-            </p>
-          </div>
-          <div className="grid content-start gap-2 rounded-lg border bg-card p-4">
-            <Button variant="outline" onClick={() => read("device")}>
+        <div className={cn("grid gap-3", serverOcrReady && "sm:grid-cols-2")}>
+          {serverOcrReady && (
+            <div className="grid content-start gap-2 rounded-xl border bg-card p-4">
+              <Button type="button" variant={hasText ? "outline" : "default"} onClick={() => setConfirmOpen(true)}>
+                <Send aria-hidden />
+                {t.studio.photo.readOnline}
+              </Button>
+              <p className="text-sm text-muted-foreground">{t.studio.photo.readOnlineHint}</p>
+            </div>
+          )}
+          <div className="grid content-start gap-2 rounded-xl border bg-card p-4">
+            <Button
+              type="button"
+              variant={serverOcrReady || hasText ? "outline" : "default"}
+              onClick={() => void read("device")}
+            >
               <MonitorSmartphone aria-hidden />
-              Read it on this device
+              {t.studio.photo.readDevice}
             </Button>
             <p className="text-sm text-muted-foreground">
-              Private and works offline. Less accurate with messy handwriting.
+              {serverOcrReady ? t.studio.photo.readDeviceHintBoth : t.studio.photo.readDeviceHintOnly}
             </p>
           </div>
         </div>
       )}
 
       {phase === "reading" && (
-        <div className="grid gap-2">
+        <div className="grid gap-2 rounded-xl border bg-card p-4">
           <p className="flex items-center gap-2 font-bold">
             <LoaderCircle aria-hidden className="size-5 motion-safe:animate-spin" />
-            Reading your photo
+            {t.studio.photo.reading}
           </p>
           {progress !== null && (
-            <Progress value={Math.round(progress * 100)} aria-label="Photo reading progress" />
+            <Progress value={Math.round(progress * 100)} aria-label={t.studio.photo.progressAria} />
           )}
         </div>
       )}
@@ -156,26 +396,78 @@ export function PhotoRecall({ onTranscript }: { onTranscript: (text: string) => 
         {message}
       </p>
 
+      {/* Live camera viewfinder dialog */}
+      <Dialog open={cameraOpen} onOpenChange={handleCameraOpenChange}>
+        <DialogContent className="sm:max-w-xl">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-bold">{t.studio.photo.cameraTitle}</DialogTitle>
+            <DialogDescription className="text-base">{t.studio.photo.cameraDesc}</DialogDescription>
+          </DialogHeader>
+
+          {cameraError ? (
+            <p role="alert" className="rounded-lg border border-penalty/30 bg-penalty-surface p-4 font-bold text-penalty">
+              {cameraError}
+            </p>
+          ) : (
+            <div className="relative overflow-hidden rounded-xl border bg-black">
+              <video
+                ref={videoRef}
+                playsInline
+                muted
+                aria-label={t.studio.photo.cameraPreviewAria}
+                className="aspect-[4/3] w-full object-cover"
+              />
+              {!cameraReady && (
+                <div className="absolute inset-0 grid place-items-center bg-black/70 text-white">
+                  <p className="flex items-center gap-2 font-bold">
+                    <LoaderCircle aria-hidden className="size-5 motion-safe:animate-spin" />
+                    {t.studio.photo.cameraStarting}
+                  </p>
+                </div>
+              )}
+            </div>
+          )}
+
+          <DialogFooter className="gap-2">
+            {!cameraError && (
+              <Button
+                type="button"
+                variant="outline"
+                onClick={toggleFacingMode}
+                disabled={!cameraReady}
+              >
+                <RefreshCw aria-hidden />
+                {t.studio.photo.cameraSwitch}
+              </Button>
+            )}
+            <Button type="button" variant="outline" onClick={() => handleCameraOpenChange(false)}>
+              {t.studio.photo.cameraCancel}
+            </Button>
+            {!cameraError && (
+              <Button type="button" onClick={() => void captureFrame()} disabled={!cameraReady}>
+                <Camera aria-hidden />
+                {t.studio.photo.cameraCapture}
+              </Button>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Explicit consent dialog for optional online OCR — Cancel only closes without running OCR */}
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent className="max-w-lg sm:max-w-lg">
           <AlertDialogHeader>
-            <AlertDialogTitle className="text-lg font-bold">Send this photo to be read online?</AlertDialogTitle>
+            <AlertDialogTitle className="text-lg font-bold">{t.studio.photo.consentTitle}</AlertDialogTitle>
             <AlertDialogDescription asChild>
               <div className="grid gap-2 text-left text-base text-muted-foreground">
-                <p>
-                  The photo goes to the Marrow server and on to Google&rsquo;s Gemini service, which
-                  turns handwriting into text. Marrow does not keep the photo.
-                </p>
-                <p>
-                  Google&rsquo;s free service may use what it receives to improve its products. Use a
-                  photo that does not show your name, face, or school.
-                </p>
+                <p>{t.studio.photo.consentP1}</p>
+                <p>{t.studio.photo.consentP2}</p>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel onClick={() => void read("device")}>Read on this device instead</AlertDialogCancel>
-            <AlertDialogAction onClick={() => void read("server")}>Send photo</AlertDialogAction>
+            <AlertDialogCancel>{t.studio.photo.consentCancel}</AlertDialogCancel>
+            <AlertDialogAction onClick={() => void read("server")}>{t.studio.photo.consentSend}</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

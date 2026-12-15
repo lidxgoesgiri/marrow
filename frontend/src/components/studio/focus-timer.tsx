@@ -2,18 +2,20 @@
 
 import { useEffect, useState } from "react";
 import { Switch } from "@/components/ui/switch";
+import { useT } from "@/lib/i18n";
 
 const SECONDS = 120;
 
 /** Optional, off by default: a quiet two-minute reading timer that never moves you on. */
 export function FocusTimer() {
+  const { t } = useT();
   const [on, setOn] = useState(false);
   const [left, setLeft] = useState(SECONDS);
 
   useEffect(() => {
     if (!on) return;
-    const t = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
-    return () => clearInterval(t);
+    const timer = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
+    return () => clearInterval(timer);
   }, [on]);
 
   const mm = Math.floor(left / 60);
@@ -29,15 +31,15 @@ export function FocusTimer() {
             setLeft(SECONDS);
           }}
         />
-        Use 2-minute focus timer
+        {t.studio.read.timerLabel}
       </label>
       {on && (
         <p className="tabular-nums text-muted-foreground">
           <span role="timer">{`${mm}:${ss}`}</span>
           <span role="status" className="sr-only">
-            {left === 0 ? "Two minutes are up." : ""}
+            {left === 0 ? t.studio.read.timerUpSr : ""}
           </span>
-          {left === 0 && <span> Two minutes are up. Hide the notes when you are ready.</span>}
+          {left === 0 && <span>{t.studio.read.timerUpVisible}</span>}
         </p>
       )}
     </div>

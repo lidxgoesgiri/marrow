@@ -14,17 +14,16 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { useT } from "@/lib/i18n";
 import { countSessions, useDevice, wipeDevice } from "@/lib/store";
 
 /** Erases every Marrow key in this browser after an explicit, counted confirmation. */
 export function WipeDeviceButton({ onDone }: { onDone?: () => void }) {
   const device = useDevice();
+  const { t } = useT();
   const [done, setDone] = useState(false);
   const sessions = countSessions(device);
-  const what =
-    sessions === 0
-      ? "Erase reading settings and profiles from this browser?"
-      : `Erase ${sessions} saved ${sessions === 1 ? "session" : "sessions"} from this browser?`;
+  const what = sessions === 0 ? t.wipe.titleEmpty : t.wipe.titleSessions(sessions);
 
   return (
     <div className="grid gap-2">
@@ -32,19 +31,18 @@ export function WipeDeviceButton({ onDone }: { onDone?: () => void }) {
         <AlertDialogTrigger asChild>
           <Button variant="destructive" className="w-full justify-start">
             <Trash2 aria-hidden />
-            Clear shared device
+            {t.wipe.trigger}
           </Button>
         </AlertDialogTrigger>
         <AlertDialogContent className="max-w-md sm:max-w-md">
           <AlertDialogHeader>
             <AlertDialogTitle className="text-lg font-bold">{what}</AlertDialogTitle>
             <AlertDialogDescription className="text-base text-muted-foreground">
-              This removes review reminders, learner profiles, and reading settings saved by
-              Marrow. It cannot be undone.
+              {t.wipe.body}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t.wipe.cancel}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
@@ -53,13 +51,13 @@ export function WipeDeviceButton({ onDone }: { onDone?: () => void }) {
                 onDone?.();
               }}
             >
-              Erase device data
+              {t.wipe.confirm}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
       <p role="status" className="text-sm text-muted-foreground">
-        {done ? "Marrow data was erased from this browser." : ""}
+        {done ? t.wipe.done : ""}
       </p>
     </div>
   );

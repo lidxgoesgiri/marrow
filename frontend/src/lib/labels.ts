@@ -40,8 +40,10 @@ export function plural(n: number, one: string, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`;
 }
 
-/** YYYY-MM-DD as a local, readable day, e.g. "Thursday, December 17". */
+/** YYYY-MM-DD as a local, readable day using the viewer's locale. */
 export function formatDay(iso: string) {
   const [y, m, d] = iso.split("-").map(Number);
-  return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
+  return new Intl.DateTimeFormat(undefined, { weekday: "long", month: "long", day: "numeric" }).format(
+    new Date(y, m - 1, d),
+  );
 }

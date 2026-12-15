@@ -14,11 +14,13 @@ import {
 } from "@/components/ui/sheet";
 import { WipeDeviceButton } from "@/components/wipe-device";
 import { checkServer } from "@/lib/connection";
+import { useT } from "@/lib/i18n";
 import { setPrefs, usePrefs } from "@/lib/prefs";
 import { speak, stopSpeaking, useSpeech } from "@/lib/speech";
 
 export function ReadingComfort() {
   const prefs = usePrefs();
+  const { t, ttsLang } = useT();
   const { supported, speaking } = useSpeech("page");
 
   return (
@@ -26,29 +28,38 @@ export function ReadingComfort() {
       <SheetTrigger asChild>
         <Button variant="outline">
           <BookOpenText aria-hidden />
-          Reading comfort
+          {t.comfort.trigger}
         </Button>
       </SheetTrigger>
-      <SheetContent className="overflow-y-auto text-base data-[side=right]:w-full data-[side=right]:sm:max-w-md">
+      <SheetContent className="overflow-y-auto overscroll-contain text-base data-[side=right]:w-full data-[side=right]:sm:max-w-md">
         <SheetHeader className="px-5 pt-5">
-          <SheetTitle className="text-xl font-bold">Reading comfort</SheetTitle>
+          <SheetTitle className="text-xl font-bold">{t.comfort.title}</SheetTitle>
           <SheetDescription className="text-base text-muted-foreground">
-            Changes apply right away and stay on this device.
+            {t.comfort.description}
           </SheetDescription>
         </SheetHeader>
 
         <div className="grid gap-7 px-5 pb-8">
           <ChoiceGroup
-            label="Colors"
-            value={prefs.theme}
-            onChange={(theme) => setPrefs({ theme })}
+            label={t.comfort.language}
+            value={prefs.lang}
+            onChange={(lang) => setPrefs({ lang })}
             options={[
-              { value: "paper", label: "Warm paper", hint: "Soft off-white, less glare" },
-              { value: "contrast", label: "High contrast", hint: "White and yellow on black" },
+              { value: "en", label: t.comfort.langEn, hint: t.comfort.langEnHint },
+              { value: "id", label: t.comfort.langId, hint: t.comfort.langIdHint },
             ]}
           />
           <ChoiceGroup
-            label="Text size"
+            label={t.comfort.colors}
+            value={prefs.theme}
+            onChange={(theme) => setPrefs({ theme })}
+            options={[
+              { value: "paper", label: t.comfort.paper, hint: t.comfort.paperHint },
+              { value: "contrast", label: t.comfort.contrast, hint: t.comfort.contrastHint },
+            ]}
+          />
+          <ChoiceGroup
+            label={t.comfort.textSize}
             value={prefs.text}
             onChange={(text) => setPrefs({ text })}
             className="grid-cols-3"
@@ -59,18 +70,18 @@ export function ReadingComfort() {
             ]}
           />
           <ChoiceGroup
-            label="Font"
+            label={t.comfort.font}
             value={prefs.font}
             onChange={(font) => setPrefs({ font })}
             options={[
-              { value: "atkinson", label: "Atkinson Hyperlegible", hint: "Letters shaped to be hard to confuse" },
-              { value: "system", label: "This device's usual font" },
+              { value: "atkinson", label: t.comfort.atkinson, hint: t.comfort.atkinsonHint },
+              { value: "system", label: t.comfort.systemFont },
             ]}
           />
 
           <section className="grid gap-2" aria-labelledby="comfort-listen">
             <h3 id="comfort-listen" className="font-bold">
-              Listen
+              {t.comfort.listen}
             </h3>
             {supported ? (
               <Button
@@ -79,34 +90,30 @@ export function ReadingComfort() {
                 onClick={() => {
                   if (speaking) return stopSpeaking();
                   const text = document.getElementById("main")?.innerText ?? "";
-                  speak("page", text);
+                  speak("page", text, ttsLang);
                 }}
               >
                 {speaking ? <Square aria-hidden /> : <Volume2 aria-hidden />}
-                {speaking ? "Stop reading" : "Read this page aloud"}
+                {speaking ? t.comfort.stopReading : t.comfort.readPage}
               </Button>
             ) : (
-              <p className="text-muted-foreground">Read aloud is not available in this browser.</p>
+              <p className="text-muted-foreground">{t.comfort.noTts}</p>
             )}
           </section>
 
           <section className="grid gap-2" aria-labelledby="comfort-connection">
             <h3 id="comfort-connection" className="font-bold">
-              Connection
+              {t.comfort.connection}
             </h3>
             <ConnectionBadge className="w-fit" />
-            <p className="text-muted-foreground">
-              Grading, fixing gaps, and downloads keep working without internet.
-            </p>
+            <p className="text-muted-foreground">{t.comfort.connectionHint}</p>
           </section>
 
           <section className="grid gap-2" aria-labelledby="comfort-device">
             <h3 id="comfort-device" className="font-bold">
-              Shared device
+              {t.comfort.sharedDevice}
             </h3>
-            <p className="text-muted-foreground">
-              Using a school or family computer? Erase what Marrow saved before you leave.
-            </p>
+            <p className="text-muted-foreground">{t.comfort.sharedDeviceHint}</p>
             <WipeDeviceButton />
           </section>
         </div>

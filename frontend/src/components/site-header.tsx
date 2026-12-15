@@ -1,46 +1,54 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { BrandMark } from "@/components/brand-mark";
+import { LanguageToggle } from "@/components/language-toggle";
 import { ReadingComfort } from "@/components/reading-comfort";
+import { useT } from "@/lib/i18n";
 import { dueReviews, todayIso, useDevice } from "@/lib/store";
 import { cn } from "@/lib/utils";
-
-const NAV = [
-  { href: "/studio", label: "Studio" },
-  { href: "/review", label: "Review" },
-  { href: "/limits", label: "Accessibility" },
-] as const;
 
 export function SiteHeader() {
   const pathname = usePathname();
   const device = useDevice();
   const due = dueReviews(device, todayIso()).length;
+  const { t } = useT();
+
+  const nav = [
+    { href: "/studio", label: t.nav.studio },
+    { href: "/review", label: t.nav.review },
+    { href: "/limits", label: t.nav.limits },
+  ] as const;
+
+  useEffect(() => {
+    const clean = pathname.replace(/\/$/, "") || "/";
+    const title = t.pageTitles[clean as keyof typeof t.pageTitles];
+    if (!title) return;
+    const sync = () => {
+      if (document.title !== title) document.title = title;
+    };
+    sync();
+    const mo = new MutationObserver(sync);
+    mo.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => mo.disconnect();
+  }, [pathname, t]);
 
   return (
     <header className="border-b bg-background">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6">
         <Link
           href="/"
-          className="flex min-h-11 items-center gap-2 rounded-md text-xl font-extrabold"
+          className="flex min-h-11 items-center gap-2.5 rounded-md pr-1 text-xl font-extrabold tracking-tight"
         >
-          <svg aria-hidden viewBox="0 0 32 32" className="size-7 text-primary">
-            <rect width="32" height="32" rx="8" fill="currentColor" />
-            <path
-              d="M8 22V10l8 8 8-8v12"
-              fill="none"
-              stroke="var(--primary-foreground)"
-              strokeWidth="3"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-          Marrow
+          <BrandMark className="size-8 text-primary" />
+          <span>Marrow</span>
         </Link>
 
-        <nav aria-label="Main" className="order-3 w-full sm:order-none sm:w-auto">
-          <ul className="-mx-2 flex flex-wrap sm:mx-0">
-            {NAV.map(({ href, label }) => {
+        <nav aria-label={t.nav.ariaLabel} className="min-w-0">
+          <ul className="-mx-2 flex flex-wrap items-center sm:mx-0">
+            {nav.map(({ href, label }) => {
               const active = pathname === href || pathname === `${href}/`;
               return (
                 <li key={href}>
@@ -63,7 +71,7 @@ export function SiteHeader() {
                         >
                           {due}
                         </span>
-                        <span className="sr-only">, {due} due today</span>
+                        <span className="sr-only">{t.nav.dueTodaySr(due)}</span>
                       </>
                     )}
                   </Link>
@@ -73,7 +81,8 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="ml-auto">
+        <div className="ml-auto flex flex-wrap items-center gap-2">
+          <LanguageToggle />
           <ReadingComfort />
         </div>
       </div>

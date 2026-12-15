@@ -53,3 +53,11 @@ test("no violations with Reading comfort open, in high contrast", async ({ page 
   await expect(page.getByRole("dialog", { name: "Reading comfort" })).toBeVisible();
   await audit(page, "reading comfort sheet");
 });
+
+test("no WCAG 2.2 AA violations at 375px mobile on /limits and /studio", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/limits");
+  await audit(page, "limits at 375px");
+  await page.goto("/studio");
+  await audit(page, "studio at 375px");
+});

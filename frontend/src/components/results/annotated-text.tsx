@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "motion/react";
 import { RoughNotation } from "react-rough-notation";
 import { usePrefs } from "@/lib/prefs";
+import { cn } from "@/lib/utils";
 
 const WORD = /([\p{L}\p{N}\p{M}|]+)/u;
 
@@ -22,7 +23,7 @@ export function AnnotatedText({
   className?: string;
 }) {
   const reduced = useReducedMotion();
-  const { theme } = usePrefs();
+  const { theme, text: textSize, font } = usePrefs();
   const ref = useRef<HTMLParagraphElement>(null);
   // Underlines are positioned when drawn; redraw them whenever the text reflows.
   const [layout, setLayout] = useState(0);
@@ -48,12 +49,14 @@ export function AnnotatedText({
       ? undefined
       : getComputedStyle(document.documentElement).getPropertyValue("--primary").trim();
 
+  // `relative` anchors RoughNotation's absolutely-positioned SVGs to this paragraph
+  // so underlines stay locked to their words whenever layout above changes height.
   return (
-    <p ref={ref} className={className}>
+    <p ref={ref} className={cn("relative", className)}>
       {text.split(WORD).map((part, i) =>
         i % 2 === 1 && marks.has(fold(part)) ? (
           <RoughNotation
-            key={`${theme}-${layout}-${i}`}
+            key={`${theme}-${textSize}-${font}-${layout}-${i}`}
             type="underline"
             show
             color={color}
