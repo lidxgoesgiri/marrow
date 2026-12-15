@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useReducedMotion, useTransform, type MotionValue } from "motion/react";
+import { motion, useTransform, type MotionValue } from "motion/react";
+import { useReducedMotionHydrated } from "@/components/motion-primitives";
 import { cn } from "@/lib/utils";
 
 const LESSON_ART: Record<string, { src: string; alt: string }> = {
@@ -243,7 +244,7 @@ export function StepSpot({
   range?: [number, number];
   className?: string;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionHydrated();
 
   if (progress) {
     if (reduced) return <StaticStepSpot step={step} className={className} />;

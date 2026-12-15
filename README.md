@@ -70,7 +70,7 @@ No real learner data is used anywhere in this repository or the demo.
 
 | Claim | Evidence | Check it yourself |
 |---|---|---|
-| 30 of 30 benchmark cases meet their expectations; 0 anti-gaming false passes | [`docs/eval.md`](docs/eval.md) | `cd backend && uv run python cmd/eval.py` |
+| 32 of 32 benchmark cases meet their expectations; 0 anti-gaming false passes | [`docs/eval.md`](docs/eval.md) | `cd backend && uv run python cmd/eval.py` |
 | The browser engine gives the same numbers as the server | Parity tests over every benchmark case | `cd frontend && pnpm test` |
 | A pasted lesson scores 15% and masters nothing | `ag-copied-lesson` in the benchmark | Step 6 above |
 | A plainly backwards relationship earns no credit for that idea | `reversed-physics-*` in the benchmark | Step 6 above |
@@ -81,7 +81,7 @@ No real learner data is used anywhere in this repository or the demo.
 ## Honest limits
 
 - Marrow matches key terms and simple links between ideas. It does not follow reasoning. A correct idea in unusual words can be missed.
-- It catches a backwards relationship only in its plainest form ("more resistance, more current" in one sentence). Other misconceptions can still earn credit.
+- It catches a backwards relationship only in its plainest forms ("more resistance, more current" or "less resistance, less current" in one sentence), and a key term right after "not" earns nothing. A false statement that uses the right terms can still earn credit: "Mastered" means the key terms are there, not that the reasoning was checked.
 - The strict grader used for comparison is our own baseline, not a third-party product.
 - The Indonesian and Spanish support is a fixed list of study words chosen for the sample lessons.
 - On-device photo reading is weak on joined-up or messy handwriting. The transcript is always shown for correction before grading.

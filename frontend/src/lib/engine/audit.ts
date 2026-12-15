@@ -12,7 +12,7 @@ import type {
 import { cpLen, pyStrip, sentenceSpans, tokenize } from "./normalize";
 import { type ConceptGrade, type Hit, grade, reversedIdeas, screen, without } from "./semantic";
 
-export const RULES_VERSION = "marrow-v1.2";
+export const RULES_VERSION = "marrow-v1.3";
 
 const QUOTE_LIMIT = 160;
 const MAX_RESCUES = 30;
@@ -121,9 +121,9 @@ function feedback(graded: ConceptGrade, rescued: RescuedToken[], note: Note): st
     );
   }
   if (rescued.length) {
-    return `You explained this. Marrow read “${rescued[0].learner_token}” as “${rescued[0].matched_term}”.`;
+    return `You used the key terms of this idea. Marrow read “${rescued[0].learner_token}” as “${rescued[0].matched_term}”.`;
   }
-  return "You explained this clearly.";
+  return "You used the key terms of this idea.";
 }
 
 function conceptItem(

@@ -304,3 +304,41 @@ def test_a_reason_after_the_claim_does_not_excuse_a_backwards_answer():
 def test_text_without_any_key_term_is_not_called_a_keyword_list():
     report = audit(PHYSICS, "asdf qwer zxcv hjkl uiop bnm")
     assert report.meaning_score == 0 and report.anti_gaming_flags == []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Less resistance means less current.",
+        "If you lower the resistance the current gets smaller.",
+    ],
+)
+def test_both_sides_going_down_is_backwards_too(text):
+    inverse = concept(audit(PHYSICS, text), "inverse")
+    assert inverse.status == "blind_spot"
+    assert inverse.plain_feedback.startswith("Check the direction")
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Less resistance means more current.",
+        "With less resistance the current is not smaller, it is bigger.",
+        "The current gets smaller. Less light comes from the lamp.",
+    ],
+)
+def test_one_side_going_down_is_not_backwards(text):
+    assert not concept(audit(PHYSICS, text), "inverse").plain_feedback.startswith("Check")
+
+
+def test_a_key_term_right_after_not_earns_nothing():
+    denied = audit(PHYSICS, "Voltage is not the push. Resistance does not slow the current.")
+    stated = audit(PHYSICS, "Voltage is the push. Resistance does slow the current.")
+    assert denied.meaning_score < stated.meaning_score
+    assert denied.rigid_baseline.score <= denied.meaning_score
+    assert "push" not in concept(denied, "voltage").matched_terms
+
+
+def test_a_correction_after_not_still_counts():
+    text = "When resistance increases the current does not increase, it decreases."
+    assert concept(audit(PHYSICS, text), "inverse").status == "mastered"

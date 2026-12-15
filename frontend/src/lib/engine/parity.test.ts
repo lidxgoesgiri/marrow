@@ -68,7 +68,7 @@ describe("personas", () => {
         "Next, practice this idea: Glycolysis splits glucose in the cytoplasm.",
     );
     expect(report.concept_results[0].plain_feedback).toBe(
-      "You explained this. Marrow read “gluksa” as “glucose”.",
+      "You used the key terms of this idea. Marrow read “gluksa” as “glucose”.",
     );
     expect(report.causal_links_matched).toEqual(["fuel-makes-atp"]);
     expect(report.calibration.band).toBe("underconfident");

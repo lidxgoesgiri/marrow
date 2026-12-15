@@ -69,21 +69,30 @@ export function tidyReading(text: string): string {
     .join("\n");
 }
 
-export async function readOnDevice(
-  image: Blob,
-  onProgress: (fraction: number) => void,
-): Promise<PhotoReading> {
+async function startReader(onRecognizing: (fraction: number) => void = () => {}) {
   const { createWorker } = await import("tesseract.js");
   const base = `${window.location.origin}/ocr`;
-  let pass = 0;
-  const worker = await createWorker("eng", 1, {
+  return createWorker("eng", 1, {
     workerPath: `${base}/worker.min.js`,
     corePath: base,
     langPath: base,
     logger: (m: { status: string; progress: number }) => {
-      if (m.status === "recognizing text") onProgress((pass + m.progress) / 2);
+      if (m.status === "recognizing text") onRecognizing(m.progress);
     },
   });
+}
+
+/** Downloads the reader's files (about 7 MB) while online, so reading works offline later. */
+export async function warmReader(): Promise<void> {
+  await (await startReader()).terminate();
+}
+
+export async function readOnDevice(
+  image: Blob,
+  onProgress: (fraction: number) => void,
+): Promise<PhotoReading> {
+  let pass = 0;
+  const worker = await startReader((fraction) => onProgress((pass + fraction) / 2));
   try {
     // Pencil and dim photos lose their writing when reduced to ink, so both versions are
     // read and the one the recognizer is surer about wins.

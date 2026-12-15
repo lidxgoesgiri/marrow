@@ -124,8 +124,8 @@ def _feedback(graded: ConceptGrade, rescued: list[RescuedToken], note: Note) -> 
             f"Ask yourself: {graded.concept.micro_check.prompt}"
         )
     if rescued:
-        return f"You explained this. Marrow read “{rescued[0].learner_token}” as “{rescued[0].matched_term}”."
-    return "You explained this clearly."
+        return f"You used the key terms of this idea. Marrow read “{rescued[0].learner_token}” as “{rescued[0].matched_term}”."
+    return "You used the key terms of this idea."
 
 
 def concept_item(

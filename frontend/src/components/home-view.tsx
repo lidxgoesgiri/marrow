@@ -75,7 +75,8 @@ export function HomeView() {
     { kind: "calibration", caption: t.home.bento.calibration },
   ] as const;
 
-  const showcaseTokens = REPORTS.maya.rescued_tokens.slice(0, 4);
+  // The sample photo spells "Oxygen"; the scan fix belongs to the typed transcript only.
+  const showcaseTokens = REPORTS.maya.rescued_tokens.filter((tok) => tok.rescue_reason !== "ocr_noise_fix").slice(0, 4);
 
   return (
     <>

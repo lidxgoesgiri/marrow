@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from "react";
 import {
   motion,
   useReducedMotion,
@@ -63,9 +63,21 @@ export function useScrubProgress(
   return useSpring(scrollYProgress, SCRUB_SPRING);
 }
 
+const never = () => () => {};
+
+/**
+ * The reduced-motion preference, but false while the page hydrates. The server cannot know
+ * the preference, so anything that changes which elements render must wait for this.
+ */
+export function useReducedMotionHydrated(): boolean {
+  const reduced = useReducedMotion();
+  const hydrated = useSyncExternalStore(never, () => true, () => false);
+  return hydrated && Boolean(reduced);
+}
+
 /** Thin 3px top reading-progress bar driven directly by page scroll (GPU scaleX only). */
 export function ScrollProgressBar() {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionHydrated();
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, SCRUB_SPRING);
   if (reduced) return null;

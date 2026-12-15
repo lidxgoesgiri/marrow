@@ -1,8 +1,8 @@
 {
-  "rules_version": "marrow-v1.2",
+  "rules_version": "marrow-v1.3",
   "summary": {
-    "cases": 30,
-    "passed": 30,
+    "cases": 32,
+    "passed": 32,
     "anti_gaming_false_passes": 0
   },
   "suites": [
@@ -36,11 +36,11 @@
     {
       "suite": "partial_understanding",
       "label": "Correct spelling, missing or backwards ideas: no over-credit",
-      "cases": 9,
-      "passed": 9,
-      "mean_rigid": 44.9,
-      "mean_meaning": 47.8,
-      "mean_delta": 2.9
+      "cases": 11,
+      "passed": 11,
+      "mean_rigid": 44.8,
+      "mean_meaning": 47.2,
+      "mean_delta": 2.4
     },
     {
       "suite": "anti_gaming",
@@ -961,6 +961,64 @@
       "expect": {
         "blind_spots": [],
         "max_meaning": 70
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "reversed-physics-both-down",
+      "suite": "partial_understanding",
+      "study_pack_id": "physics-ohms-law",
+      "channel": "keyboard",
+      "recall_text": "Less resistance means less current.",
+      "rigid_score": 26,
+      "meaning_score": 26,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "current": "partial",
+        "voltage": "blind_spot",
+        "resistance": "partial",
+        "ohms-law": "partial",
+        "inverse": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "voltage",
+        "inverse"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [],
+      "expect": {
+        "blind_spots": [
+          "voltage",
+          "inverse"
+        ],
+        "max_meaning": 26
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "denied-physics-key-terms",
+      "suite": "partial_understanding",
+      "study_pack_id": "physics-ohms-law",
+      "channel": "keyboard",
+      "recall_text": "Voltage is not the push and current is not a flow of electrons. Resistance does not slow the current.",
+      "rigid_score": 63,
+      "meaning_score": 63,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "current": "partial",
+        "voltage": "partial",
+        "resistance": "partial",
+        "ohms-law": "partial",
+        "inverse": "partial"
+      },
+      "blind_spot_ids": [],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [],
+      "expect": {
+        "blind_spots": [],
+        "max_meaning": 63
       },
       "passed": true,
       "problems": []
