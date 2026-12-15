@@ -163,7 +163,7 @@ export const MESSAGES = {
         title: "Try it on your own notes.",
         body: "No account, no install. Pick a lesson or paste your own, then see both grades side by side.",
         cta: "Open the studio",
-        secondary: "See the tests behind the claims",
+        secondary: "Try a sample session",
       },
     },
     fairness: {
@@ -726,7 +726,7 @@ export const MESSAGES = {
         title: "Coba dengan catatanmu sendiri.",
         body: "Tanpa akun, tanpa instalasi. Pilih pelajaran atau tempel catatanmu, lalu lihat kedua nilai berdampingan.",
         cta: "Buka studio",
-        secondary: "Lihat pengujian di balik klaim",
+        secondary: "Coba sesi sampel",
       },
     },
     fairness: {

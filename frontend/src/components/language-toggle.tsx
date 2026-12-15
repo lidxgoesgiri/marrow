@@ -2,48 +2,67 @@
 
 import { useState } from "react";
 import { Globe } from "lucide-react";
-import { motion } from "motion/react";
-import { PillSwitch } from "@/components/motion-primitives";
-import { useT } from "@/lib/i18n";
-import { setPrefs, type Locale } from "@/lib/prefs";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { setPrefs, usePrefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 
-const OPTIONS: { value: Locale; label: string; ariaLabel: string }[] = [
-  { value: "en", label: "EN", ariaLabel: "EN — English" },
-  { value: "id", label: "ID", ariaLabel: "ID — Bahasa Indonesia" },
-];
-
-/** Compact accessible EN / ID pill switch. The globe gives a half turn on each change. */
+/**
+ * Compact 1-button EN / ID flip toggle aligned to the exact 44px height of
+ * ReadingComfort. Snaps immediately on load/hydration (zero flash), then flips
+ * vertically with a subtle globe spin on each user click.
+ */
 export function LanguageToggle({ className }: { className?: string }) {
-  const { lang, t } = useT();
+  const { lang } = usePrefs();
+  const reduced = useReducedMotion();
   const [turns, setTurns] = useState(0);
 
+  const isEn = lang === "en";
+  const short = isEn ? "EN" : "ID";
+  const next = isEn ? "id" : "en";
+  const label = isEn
+    ? "EN — Switch language to Bahasa Indonesia"
+    : "ID — Ganti bahasa ke English";
+  const hint = isEn ? "Switch to Bahasa Indonesia" : "Switch to English";
+  const animate = turns > 0 && !reduced;
+
   return (
-    <div
-      role="group"
-      aria-label={t.nav.languageLabel}
+    <motion.button
+      type="button"
+      aria-label={label}
+      title={hint}
+      whileTap={reduced ? undefined : { scale: 0.96 }}
+      onClick={() => {
+        setTurns((n) => n + 1);
+        setPrefs({ lang: next });
+      }}
       className={cn(
-        "inline-flex min-h-11 items-center rounded-full border border-input bg-secondary/80 p-0.5 dark:border-border-strong",
+        "inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-lg border border-input bg-card px-3 text-sm font-bold text-foreground shadow-2xs transition-[background-color,border-color] duration-150 ease-out hover:border-border-strong hover:bg-accent dark:border-border-strong",
         className,
       )}
     >
       <motion.span
         aria-hidden
         initial={false}
-        animate={{ rotate: turns * 180 }}
-        transition={{ type: "spring", duration: 0.4, bounce: 0 }}
-        className="mx-2 grid shrink-0 place-items-center text-muted-foreground"
+        animate={{ rotate: animate ? turns * 180 : 0 }}
+        transition={animate ? { type: "spring", duration: 0.4, bounce: 0 } : { duration: 0 }}
+        className="grid shrink-0 place-items-center text-primary"
       >
         <Globe className="size-4" />
       </motion.span>
-      <PillSwitch
-        options={OPTIONS}
-        value={lang}
-        onChange={(next) => {
-          setTurns((n) => n + 1);
-          setPrefs({ lang: next });
-        }}
-      />
-    </div>
+      <span className="relative inline-flex h-5 w-6 items-center justify-center overflow-hidden">
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.span
+            key={short}
+            initial={animate ? { y: 12 } : false}
+            animate={{ y: 0 }}
+            exit={animate ? { y: -12 } : undefined}
+            transition={animate ? { type: "spring", duration: 0.32, bounce: 0 } : { duration: 0 }}
+            className="block leading-none tracking-wide"
+          >
+            {short}
+          </motion.span>
+        </AnimatePresence>
+      </span>
+    </motion.button>
   );
 }
