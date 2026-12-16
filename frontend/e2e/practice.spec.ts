@@ -14,6 +14,30 @@ test("on a phone, both scores and the way to practice are on the first screen of
   await expect(page.getByRole("textbox", { name: QUESTION })).toBeFocused();
 });
 
+for (const [width, height, prefs] of [
+  [375, 812, { lang: "en", text: "100", theme: "light" }],
+  [320, 660, { lang: "id", text: "130", theme: "contrast" }],
+] as const) {
+  test(`a sample link opens scrolled to its results without a layout shift at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript((saved) => {
+      localStorage.setItem("marrow.prefs", JSON.stringify(saved));
+      const shift = { total: 0 };
+      Object.assign(window, { shift });
+      new PerformanceObserver((list) => {
+        for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) {
+          if (!e.hadRecentInput) shift.total += e.value;
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    }, prefs);
+    await page.goto("/studio?persona=maya");
+    await expect(page.locator("#res-summary")).toBeInViewport();
+    await page.waitForTimeout(500);
+    const total = await page.evaluate(() => (window as unknown as { shift: { total: number } }).shift.total);
+    expect(total).toBeLessThan(0.05);
+  });
+}
+
 test("an open idea asks its question first, and a denied answer does not close it", async ({ page }) => {
   await page.goto("/studio?persona=maya");
   const card = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: QUESTION }) });
