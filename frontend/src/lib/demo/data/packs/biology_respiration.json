@@ -135,7 +135,26 @@
       ],
       "micro_check": {
         "prompt": "What happens to glucose in the cytoplasm, before the mitochondria?",
-        "plain_hint": "In the cytoplasm, glucose is split into pyruvate. This first step is called glycolysis."
+        "plain_hint": "In the cytoplasm, glucose is split into pyruvate. This first step is called glycolysis.",
+        "accepts": [
+          "pyruvate",
+          "split glucose",
+          "glucose split",
+          "split",
+          "splitting",
+          "break",
+          "breaking",
+          "broken",
+          "broke",
+          "divided",
+          "divide",
+          "cut in",
+          "dipecah",
+          "memecah",
+          "terpecah",
+          "pecah",
+          "dibelah"
+        ]
       },
       "misconceptions": [
         "glycolysis produce glucose",
@@ -145,7 +164,18 @@
         "glycolysis join glucose",
         "glycolysis in the mitochondria",
         "glycolysis happen in mitochondria",
-        "glycolysis need oxygen"
+        "glycolysis need oxygen",
+        "pyruvate into glucose",
+        "pyruvate to glucose",
+        "menghasilkan glukosa",
+        "membuat glukosa",
+        "split into oxygen",
+        "split into water",
+        "split into carbon",
+        "split into atp"
+      ],
+      "counts": [
+        2
       ]
     }
   ],

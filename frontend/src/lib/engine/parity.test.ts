@@ -65,7 +65,7 @@ describe("personas", () => {
     expect(report.tts_summary).toBe(
       "Marrow found the key terms of 4 of 5 ideas, for a meaning score of 85 percent. " +
         "A strict spelling grader would give 19 percent. " +
-        "Next, practice this idea: Glycolysis splits glucose in the cytoplasm.",
+        "Next, answer this question: What happens to glucose in the cytoplasm, before the mitochondria?",
     );
     expect(report.concept_results[0].plain_feedback).toBe(
       "You used the key terms of this idea. Marrow read “gluksa” as “glucose”.",
@@ -122,11 +122,12 @@ describe("personas", () => {
     );
 
     const first = applyRepairs(sealed, [{ concept_id: "judicial", answer_text: "the courts decide" }]);
-    expect(first.outcomes[0].status_after).toBe("partial");
+    // Naming the courts does not say what they do: the idea stays open and earns nothing yet.
+    expect(first.outcomes[0].status_after).toBe("blind_spot");
     expect(first.outcomes[0].feedback).toBe(
-      "Closer. Part of this idea is still missing. Hint: The courts interpret the laws and decide whether they follow the constitution.",
+      "You named a key term. Now answer the question in a sentence: What do the courts do with the laws?",
     );
-    expect(first.sealed.repair.updated_score).toBe(71);
+    expect(first.sealed.repair.updated_score).toBe(64);
 
     const second = applyRepairs(first.sealed, [
       { concept_id: "judicial", answer_text: "they interpret the constitution" },
@@ -167,8 +168,22 @@ describe("bundled data", () => {
   });
 });
 
+interface PracticeCase {
+  id: string;
+  persona?: string;
+  pack?: string;
+  recall?: string;
+  concept: string;
+  answer?: string;
+  answers?: string[];
+  score_after: number;
+  status_after: string;
+}
+
 interface ChallengeCases {
-  repairs: { id: string; persona: string; concept: string; answer: string; score_after: number; status_after: string }[];
+  repairs: PracticeCase[];
+  listed: PracticeCase[];
+  sequences: PracticeCase[];
   recalls: {
     id: string;
     pack: string;
@@ -184,12 +199,33 @@ const challenge: ChallengeCases = JSON.parse(
   readFileSync(new URL("backend/evals/challenge_cases.json", REPO), "utf8"),
 );
 
+const pythonOutcomes: Record<string, unknown> = JSON.parse(
+  readFileSync(new URL("backend/evals/challenge_outcomes.json", REPO), "utf8"),
+);
+
 describe("answers picked to break the grader get the Python verdicts", () => {
-  it.each(challenge.repairs.map((c) => [c.id, c] as const))("practice %s", (_, c) => {
-    const { sealed, outcomes } = applyRepairs(sealedFor(c.persona), [
-      { concept_id: c.concept, answer_text: c.answer },
-    ]);
+  const start = (c: PracticeCase): SealedAudit => {
+    if (c.persona) return sealedFor(c.persona);
+    const pack = findPack(c.pack!)!;
+    return {
+      pack,
+      lesson_source: "bundled",
+      report: auditRecall(pack, c.recall!, "keyboard", 75),
+      repair: { covered: {}, updated_score: null, score_gain: 0, repaired_ids: [], explained: [] },
+    };
+  };
+  const practice = [...challenge.repairs, ...challenge.listed, ...challenge.sequences];
+
+  // Score, status, terms, rescued words and the feedback sentence, all as Python wrote them.
+  it.each(practice.map((c) => [c.id, c] as const))("practice %s", (_, c) => {
+    let sealed = start(c);
+    let outcomes: ReturnType<typeof applyRepairs>["outcomes"] = [];
+    for (const text of c.answers ?? [c.answer!]) {
+      ({ sealed, outcomes } = applyRepairs(sealed, [{ concept_id: c.concept, answer_text: text }]));
+    }
     expect([sealed.repair.updated_score, outcomes[0].status_after]).toEqual([c.score_after, c.status_after]);
+    expect(outcomes[0].feedback.startsWith("Fixed")).toBe(outcomes[0].status_after === "mastered");
+    expect({ repair: sealed.repair, outcome: outcomes[0] }).toEqual(pythonOutcomes[c.id]);
   });
 
   it.each(challenge.recalls.map((c) => [c.id, c] as const))("recall %s", (_, c) => {

@@ -121,7 +121,9 @@ def test_calibration_compares_confidence_with_the_meaning_score(jol, band):
 def test_tts_summary_reads_both_scores_and_the_next_step():
     report = run("glucose and oxygen go into the mitochondria")
     assert "80 percent" in report.tts_summary
-    assert "Carbon dioxide and water are waste" in report.tts_summary
+    # The open idea is read as its question; its label would give the answer away.
+    assert "What two waste products are left over?" in report.tts_summary
+    assert "Carbon dioxide and water are waste" not in report.tts_summary
 
 
 def test_one_word_of_a_two_word_term_is_not_enough():

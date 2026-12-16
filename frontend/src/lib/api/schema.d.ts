@@ -312,6 +312,11 @@ export interface components {
              * @description Common wrong statements about this idea, a few words each. When the learner writes one in a sentence, the idea earns no credit and stays open.
              */
             misconceptions?: string[];
+            /**
+             * Counts
+             * @description Numbers that are right in front of one of this idea's key terms, such as 2 for two pyruvate. Any other number there earns no credit. Empty: not checked.
+             */
+            counts?: number[];
         };
         /** DemoBundle */
         DemoBundle: {
@@ -378,6 +383,11 @@ export interface components {
              * @description Supportive explanation shown after an attempt.
              */
             plain_hint: string;
+            /**
+             * Accepts
+             * @description What an answer to this question has to say, a word or two each: the action or the thing asked for. With a list, a practice answer closes the idea only when it says one of these; naming another key term is not enough. Without one, any key term the question did not give away counts.
+             */
+            accepts?: string[];
         };
         /** OcrResult */
         OcrResult: {

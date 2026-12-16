@@ -133,7 +133,20 @@
       ],
       "micro_check": {
         "prompt": "What do the courts do with the laws?",
-        "plain_hint": "The courts interpret the laws and decide whether they follow the constitution."
+        "plain_hint": "The courts interpret the laws and decide whether they follow the constitution.",
+        "accepts": [
+          "interprets",
+          "interpret",
+          "constitutional",
+          "unconstitutional",
+          "follow constitution",
+          "decide whether",
+          "decide if",
+          "strike down",
+          "struck down",
+          "review",
+          "menafsirkan"
+        ]
       },
       "misconceptions": [
         "courts ignore",

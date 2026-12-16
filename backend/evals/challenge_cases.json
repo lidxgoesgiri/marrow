@@ -112,6 +112,126 @@
    "answer": "So that one branch does not get too powerful.",
    "score_after": 86,
    "status_after": "mastered"
+  },
+  {
+   "id": "N1",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "I do not know what glycolysis means.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "N2",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "I have no idea what pyruvate is.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "N3",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glycolysis turns pyruvate into glucose.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "N4",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glikolisis menghasilkan glukosa di sitoplasma.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "N5",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "During glycolysis in the cytoplasm glucose splits into oxygen and water.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "N6",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose is split into six molecules of pyruvate in the cytoplasm during glycolysis.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "N7",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose stays intact throughout glycolysis.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "N8",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose breaks down into two pyruvate molecules.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "N9",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "It gets broken into two smaller molecules.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "N10",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "The cell splits sugar into pyruvate.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "S4",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "The courts can disregard the constitution.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "S5",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "The courts interpret laws and check that they follow the constitution.",
+   "score_after": 79,
+   "status_after": "mastered"
+  },
+  {
+   "id": "B3",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "Resistance slows current.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "B4",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "It slows down the flow of current.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "B5",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "Resistance increases the current when voltage is constant.",
+   "score_after": 92,
+   "status_after": "partial"
   }
  ],
  "recalls": [
@@ -337,6 +457,108 @@
    ],
    "conflicts": [],
    "reviews": 6
+  },
+  {
+   "id": "P11",
+   "pack": "biology-respiration",
+   "recall": "The cell takes in glucose and oxygen. The mitochondria release most of the energy because they are the powerhouse. The energy is stored as ATP so the cell can move. Carbon dioxide and water are left over as waste. Glycolysis turns pyruvate into glucose in the cytoplasm.",
+   "meaning": 85,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria",
+    "atp-energy",
+    "waste-products"
+   ],
+   "conflicts": [
+    "glycolysis"
+   ],
+   "reviews": 2
+  },
+  {
+   "id": "P12",
+   "pack": "biology-respiration",
+   "recall": "The cell takes in glucose and oxygen. The mitochondria release most of the energy because they are the powerhouse. The energy is stored as ATP so the cell can move. Carbon dioxide and water are left over as waste. In the cytoplasm glucose is split into six molecules of pyruvate.",
+   "meaning": 85,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria",
+    "atp-energy",
+    "waste-products"
+   ],
+   "conflicts": [
+    "glycolysis"
+   ],
+   "reviews": 2
+  },
+  {
+   "id": "P13",
+   "pack": "biology-respiration",
+   "recall": "The cell takes in glucose and oxygen. The mitochondria release most of the energy because they are the powerhouse. The energy is stored as ATP so the cell can move. Carbon dioxide and water are left over as waste. In the cytoplasm glucose is split into two molecules of pyruvate.",
+   "meaning": 100,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria",
+    "atp-energy",
+    "waste-products",
+    "glycolysis"
+   ],
+   "conflicts": [],
+   "reviews": 0
+  }
+ ],
+ "listed": [
+  {
+   "id": "L1",
+   "pack": "biology-respiration",
+   "recall": "glucose oxygen mitochondria powerhouse energy ATP carbon dioxide water glycolysis cytoplasm split",
+   "concept": "mitochondria",
+   "answer": "I like chess and books.",
+   "score_after": 50,
+   "status_after": "partial"
+  },
+  {
+   "id": "L2",
+   "pack": "biology-respiration",
+   "recall": "glucose oxygen mitochondria powerhouse energy ATP carbon dioxide water glycolysis cytoplasm split",
+   "concept": "mitochondria",
+   "answer": "I remember the mitochondria.",
+   "score_after": 50,
+   "status_after": "partial"
+  },
+  {
+   "id": "L3",
+   "pack": "biology-respiration",
+   "recall": "glucose oxygen mitochondria powerhouse energy ATP carbon dioxide water glycolysis cytoplasm split",
+   "concept": "mitochondria",
+   "answer": "The mitochondria release most of the energy.",
+   "score_after": 50,
+   "status_after": "mastered"
+  }
+ ],
+ "sequences": [
+  {
+   "id": "Q1",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answers": [
+    "I do not know what glycolysis means.",
+    "Something happens in the cytoplasm.",
+    "It is called glycolysis I think."
+   ],
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "Q2",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answers": [
+    "Glycolysis turns pyruvate into glucose.",
+    "Glucose stays intact throughout glycolysis.",
+    "Glucose breaks down into two pyruvate molecules."
+   ],
+   "score_after": 100,
+   "status_after": "mastered"
   }
  ]
 }

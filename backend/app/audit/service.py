@@ -184,7 +184,11 @@ def _verdict(penalized: list[str], matched: bool) -> str:
 
 
 def _tts(
-    items: list[ConceptAuditItem], meaning: int, rigid: int, flags: list[AntiGamingFlag]
+    pack: StudyPack,
+    items: list[ConceptAuditItem],
+    meaning: int,
+    rigid: int,
+    flags: list[AntiGamingFlag],
 ) -> str:
     mastered = sum(item.status == "mastered" for item in items)
     lines = [
@@ -192,11 +196,16 @@ def _tts(
         f"for a meaning score of {meaning} percent.",
         f"A strict spelling grader would give {rigid} percent.",
     ]
-    gaps = [item.label for item in items if item.status != "mastered"]
+    # The question, never the label: the label of an open idea is its answer.
+    gaps = [
+        concept.micro_check.prompt
+        for item in items
+        if item.status != "mastered" and (concept := pack.concept(item.concept_id))
+    ]
     if flags:
         lines.append(FLAG_ADVICE[flags[0]])
     elif gaps:
-        lines.append(f"Next, practice this idea: {gaps[0]}.")
+        lines.append(f"Next, answer this question: {gaps[0]}")
     return " ".join(lines)
 
 
@@ -263,6 +272,6 @@ def audit_recall(
         causal_links_matched=[] if flags or backwards else list(marrow.links),
         calibration=calibrate(jol_confidence, meaning),
         anti_gaming_flags=flags,
-        tts_summary=_tts(items, meaning, rigid_score, flags),
+        tts_summary=_tts(pack, items, meaning, rigid_score, flags),
         rules_version=RULES_VERSION,
     )

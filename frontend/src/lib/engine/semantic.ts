@@ -66,6 +66,48 @@ const DENIALS = new Set("not never t tidak bukan tak nggak gak nunca".split(" ")
 
 // Other words allowed between two words of a misconception: "glucose and oxygen come out".
 const MISCONCEPTION_GAP = 2;
+// "One" is left out: it is as often a pronoun as a number.
+const NUMBERS = new Map<string, number>(
+  [
+    "two dua dos",
+    "three tiga tres",
+    "four empat cuatro",
+    "five lima cinco",
+    "six enam seis",
+    "seven tujuh siete",
+    "eight delapan ocho",
+    "nine sembilan nueve",
+    "ten sepuluh diez",
+  ].flatMap((words, i) => words.split(" ").map((w) => [w, i + 2] as [string, number])),
+);
+// "Six-carbon glucose" counts atoms, not the thing the idea is about.
+const NOT_A_COUNT = new Set(["carbon", "karbon"]);
+// How far a number may stand before the key term it counts: "six molecules of pyruvate".
+const COUNT_REACH = 3;
+// A sentence that says the learner does not know states nothing, whatever terms it names.
+const UNSURE = [
+  "do not know",
+  "don t know",
+  "dont know",
+  "no idea",
+  "not sure",
+  "unsure",
+  "forgot",
+  "forget",
+  "idk",
+  "tidak tahu",
+  "nggak tahu",
+  "gak tahu",
+  "ga tahu",
+  "tak tahu",
+  "belum tahu",
+  "kurang tahu",
+  "lupa",
+  "no se",
+  "no lo se",
+];
+// A denial this close before an accepted word undoes it: "does not get broken".
+const ACCEPT_REACH = 3;
 
 const TOO_SHORT_CAP = 15;
 const COPIED_CAP = 15;
@@ -271,8 +313,9 @@ function deniedWords(tokens: Token[]): Map<number, Token> {
   return denied;
 }
 
-/** `want` inside `have`, in order, at most MISCONCEPTION_GAP other words between two of them. */
-function inOrder(want: string[], have: string[]): boolean {
+/** Where `want` begins inside `have`: in order, at most MISCONCEPTION_GAP words between. */
+function starts(want: string[], have: string[]): number[] {
+  const found: number[] = [];
   for (let first = 0; first < have.length; first++) {
     if (have[first] !== want[0]) continue;
     let at = first;
@@ -292,7 +335,55 @@ function inOrder(want: string[], have: string[]): boolean {
       }
       at = next;
     }
-    if (ok) return true;
+    if (ok) found.push(first);
+  }
+  return found;
+}
+
+function numberOf(stem: string): number | undefined {
+  return /^[0-9]{1,3}$/.test(stem) ? Number(stem) : NUMBERS.get(stem);
+}
+
+function bySentence(tokens: Token[]): Map<number, Token[]> {
+  const sentences = new Map<number, Token[]>();
+  for (const token of tokens) {
+    const list = sentences.get(token.sentence) ?? [];
+    sentences.set(token.sentence, list);
+    list.push(token);
+  }
+  return sentences;
+}
+
+/** Sentences in which the learner says they do not know. */
+export function unsureSentences(tokens: Token[]): Set<number> {
+  const unsure = new Set<number>();
+  for (const [sentence, words] of bySentence(tokens)) {
+    const line = ` ${words.map((t) => t.norm).join(" ")} `;
+    if (UNSURE.some((phrase) => line.includes(` ${phrase} `))) unsure.add(sentence);
+  }
+  return unsure;
+}
+
+/**
+ * Whether the answer says what the idea's question asks for. Null: the lesson has no list.
+ * A key term matched under one of the accepted forms counts, however it was spelled.
+ */
+export function answersQuestion(concept: ConceptNode, found: ConceptGrade, tokens: Token[]): boolean | null {
+  const accepts = concept.micro_check.accepts ?? [];
+  if (!accepts.length) return null;
+  if (found.hits.some((hit) => accepts.includes(hit.form))) return true;
+  const sentences = [...bySentence(tokens).values()];
+  for (const phrase of accepts) {
+    const want = tokenize(phrase).map((t) => t.stem);
+    for (const words of sentences) {
+      for (const start of starts(
+        want,
+        words.map((t) => t.stem),
+      )) {
+        const before = words.slice(Math.max(0, start - ACCEPT_REACH), start);
+        if (!before.some((t) => DENIALS.has(t.norm) || t.norm === "cannot")) return true;
+      }
+    }
   }
   return false;
 }
@@ -315,7 +406,21 @@ export function misstated(pack: StudyPack, tokens: Token[]): Set<string> {
   for (const concept of pack.concepts) {
     for (const phrase of concept.misconceptions ?? []) {
       const want = tokenize(phrase).map((t) => t.stem);
-      if (want.length && stated.some((have) => inOrder(want, have))) found.add(concept.id);
+      if (want.length && stated.some((have) => starts(want, have).length)) found.add(concept.id);
+    }
+    const counts = concept.counts ?? [];
+    if (!counts.length) continue;
+    // A wrong number right in front of one of the idea's words: "six molecules of pyruvate".
+    const own = new Set(
+      concept.key_terms.flatMap((kt) => forms(kt).filter((f) => f.stems.length === 1).map((f) => f.stems[0])),
+    );
+    for (const have of stated) {
+      have.forEach((stem, i) => {
+        const value = numberOf(stem);
+        const after = have.slice(i + 1, i + 1 + COUNT_REACH);
+        if (value === undefined || counts.includes(value) || !after.length) return;
+        if (!NOT_A_COUNT.has(after[0]) && after.some((w) => own.has(w))) found.add(concept.id);
+      });
     }
   }
   return found;

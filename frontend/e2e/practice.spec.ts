@@ -44,3 +44,66 @@ test("the review queue shows the question and keeps the answer behind a disclosu
   await page.getByText("Compare with the lesson").first().click();
   await expect(page.getByText(ANSWER).first()).toBeVisible();
 });
+
+test("reading aloud asks the open question and never says the lesson's answer", async ({ page }) => {
+  await page.addInitScript(() => {
+    const spoken: string[] = [];
+    Object.assign(window, { __spoken: spoken });
+    window.speechSynthesis.cancel = () => {};
+    window.speechSynthesis.speak = (u) => {
+      spoken.push(u.text);
+      setTimeout(() => u.onend?.(new Event("end") as SpeechSynthesisEvent), 0);
+    };
+  });
+  const heard = async () => {
+    await page.evaluate(() => ((window as unknown as { __spoken: string[] }).__spoken.length = 0));
+    await page.getByRole("button", { name: "Read feedback aloud" }).click();
+    await expect(page.getByRole("button", { name: "Read feedback aloud" })).toBeVisible();
+    return (await page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken)).join(" ");
+  };
+  await page.goto("/studio?persona=maya");
+  const card = page.getByRole("listitem").filter({ has: page.getByRole("textbox", { name: QUESTION }) });
+
+  const before = await heard();
+  expect(before).toContain(`Next, answer this question: ${QUESTION}`);
+  expect(before).not.toMatch(/Glycolysis splits|pyruvate/i);
+
+  // Naming the step without saying what happens keeps it open, at the same score.
+  await card.getByRole("textbox").fill("I do not know what glycolysis means.");
+  await card.getByRole("button", { name: "Check my answer" }).click();
+  await expect(card.getByText(/^That is fine\. Open the hint/)).toBeVisible();
+  await expect(page.getByText("Strict check 19% · Marrow 85%")).toBeVisible();
+  await expect(card.getByText(/glucose is split into pyruvate/)).toBeHidden();
+  const afterWrong = await heard();
+  expect(afterWrong).toContain(`Next, answer this question: ${QUESTION}`);
+  expect(afterWrong).not.toMatch(/Glycolysis splits|pyruvate/i);
+
+  await card.getByRole("textbox").fill("During glycolysis in the cytoplasm glucose splits into oxygen and water.");
+  await card.getByRole("button", { name: "Check my answer" }).click();
+  await expect(card.getByText("Check this idea: your answer goes against the lesson.")).toBeVisible();
+  await expect(page.getByText("Strict check 19% · Marrow 85%")).toBeVisible();
+
+  await card.getByRole("textbox").fill("Glucose breaks down into two pyruvate molecules.");
+  await card.getByRole("button", { name: "Check my answer" }).click();
+  await expect(page.getByText("Strict check 19% · Marrow 100%")).toBeFocused();
+  const afterRight = await heard();
+  expect(afterRight).toContain("the score is 100 percent");
+  expect(afterRight).toContain("No idea is left open.");
+  expect(afterRight).not.toContain("Next, answer this question");
+});
+
+test("with two open ideas, closing one moves on to the other question", async ({ page }) => {
+  await page.goto("/studio?persona=sam");
+  const courts = "What do the courts do with the laws?";
+  const why = "Why do democracies use checks and balances?";
+  await expect(page.getByRole("button", { name: "Practice 2 open ideas" })).toBeVisible();
+  await page.getByRole("textbox", { name: courts }).fill("The courts can disregard the constitution.");
+  await page.getByRole("button", { name: "Check my answer" }).first().click();
+  await expect(page.getByText(/^You named a key term\./)).toBeVisible();
+  await expect(page.getByText("Strict check 64% · Marrow 64%")).toBeVisible();
+  await page.getByRole("textbox", { name: courts }).fill("The courts interpret laws and check that they follow the constitution.");
+  await page.getByRole("button", { name: "Check my answer" }).first().click();
+  await expect(page.getByText("Strict check 64% · Marrow 79%")).toBeVisible();
+  await expect(page.getByRole("textbox", { name: why })).toBeFocused();
+  await expect(page.getByRole("button", { name: "Practice 1 open idea" })).toBeVisible();
+});

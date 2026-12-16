@@ -28,7 +28,7 @@ pnpm test         # engine parity with the backend on every benchmark case
 pnpm test:e2e     # needs `pnpm build`; starts the API and a static server itself
 ```
 
-The end-to-end suite covers a keyboard-only session, WCAG 2.2 AA checks with axe on every page,
+The end-to-end suite covers a keyboard-only session, WCAG 2.2 AA checks with axe on each route,
 both color themes and both languages (English and Indonesian), the language switch, the three
 sample learners on the home page, reduced motion, offline grading through the service worker, no
 sideways scrolling at 320 px with 130% text, and reading a photo on the device without sending it

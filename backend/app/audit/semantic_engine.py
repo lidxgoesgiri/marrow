@@ -115,6 +115,53 @@ NEGATIONS = frozenset(
 DENIALS = frozenset("not never t tidak bukan tak nggak gak nunca".split())
 # Other words allowed between two words of a misconception: "glucose and oxygen come out".
 MISCONCEPTION_GAP = 2
+# "One" is left out: it is as often a pronoun as a number.
+NUMBERS = {
+    word: value
+    for value, words in enumerate(
+        (
+            "two dua dos",
+            "three tiga tres",
+            "four empat cuatro",
+            "five lima cinco",
+            "six enam seis",
+            "seven tujuh siete",
+            "eight delapan ocho",
+            "nine sembilan nueve",
+            "ten sepuluh diez",
+        ),
+        start=2,
+    )
+    for word in words.split()
+}
+# "Six-carbon glucose" counts atoms, not the thing the idea is about.
+NOT_A_COUNT = frozenset(["carbon", "karbon"])
+# How far a number may stand before the key term it counts: "six molecules of pyruvate".
+COUNT_REACH = 3
+# A sentence that says the learner does not know states nothing, whatever terms it names.
+UNSURE = (
+    "do not know",
+    "don t know",
+    "dont know",
+    "no idea",
+    "not sure",
+    "unsure",
+    "forgot",
+    "forget",
+    "idk",
+    "tidak tahu",
+    "nggak tahu",
+    "gak tahu",
+    "ga tahu",
+    "tak tahu",
+    "belum tahu",
+    "kurang tahu",
+    "lupa",
+    "no se",
+    "no lo se",
+)
+# A denial this close before an accepted word undoes it: "does not get broken".
+ACCEPT_REACH = 3
 
 TOO_SHORT_CAP = 15
 COPIED_CAP = 15
@@ -347,8 +394,9 @@ def _denied(tokens: list[Token]) -> dict[int, Token]:
     return denied
 
 
-def _in_order(want: list[str], have: list[str]) -> bool:
-    """`want` inside `have`, in order, at most MISCONCEPTION_GAP other words between two of them."""
+def _starts(want: list[str], have: list[str]) -> list[int]:
+    """Where `want` begins inside `have`: in order, at most MISCONCEPTION_GAP words between."""
+    found = []
     for first in (i for i, word in enumerate(have) if word == want[0]):
         at = first
         for word in want[1:]:
@@ -357,7 +405,48 @@ def _in_order(want: list[str], have: list[str]) -> bool:
             if at < 0:
                 break
         else:
-            return True
+            found.append(first)
+    return found
+
+
+def _number(stem: str) -> int | None:
+    if stem.isascii() and stem.isdigit() and len(stem) <= 3:
+        return int(stem)
+    return NUMBERS.get(stem)
+
+
+def unsure_sentences(tokens: list[Token]) -> set[int]:
+    """Sentences in which the learner says they do not know."""
+    norms: dict[int, list[str]] = {}
+    for token in tokens:
+        norms.setdefault(token.sentence, []).append(token.norm)
+    return {
+        sentence
+        for sentence, words in norms.items()
+        if any(f" {phrase} " in f" {' '.join(words)} " for phrase in UNSURE)
+    }
+
+
+def answers_question(concept: ConceptNode, found: ConceptGrade, tokens: list[Token]) -> bool | None:
+    """Whether the answer says what the idea's question asks for. None: the lesson has no list.
+
+    A key term matched under one of the accepted forms counts, however it was spelled.
+    """
+    accepts = concept.micro_check.accepts
+    if not accepts:
+        return None
+    if any(hit.form in accepts for hit in found.hits):
+        return True
+    sentences: dict[int, list[Token]] = {}
+    for token in tokens:
+        sentences.setdefault(token.sentence, []).append(token)
+    for phrase in accepts:
+        want = [t.stem for t in tokenize(phrase)]
+        for words in sentences.values():
+            for start in _starts(want, [t.stem for t in words]):
+                before = words[max(0, start - ACCEPT_REACH) : start]
+                if not any(t.norm in DENIALS or t.norm == "cannot" for t in before):
+                    return True
     return False
 
 
@@ -378,8 +467,25 @@ def misstated(pack: StudyPack, tokens: list[Token]) -> set[str]:
     for concept in pack.concepts:
         for phrase in concept.misconceptions:
             want = [t.stem for t in tokenize(phrase)]
-            if want and any(_in_order(want, have) for have in stated):
+            if want and any(_starts(want, have) for have in stated):
                 found.add(concept.id)
+        if not concept.counts:
+            continue
+        # A wrong number right in front of one of the idea's words: "six molecules of pyruvate".
+        own = {
+            stems[0]
+            for key_term in concept.key_terms
+            for _, stems, _ in _forms(key_term)
+            if len(stems) == 1
+        }
+        for have in stated:
+            for i, stem in enumerate(have):
+                value = _number(stem)
+                after = have[i + 1 : i + 1 + COUNT_REACH]
+                if value is None or value in concept.counts or not after:
+                    continue
+                if after[0] not in NOT_A_COUNT and own & set(after):
+                    found.add(concept.id)
     return found
 
 

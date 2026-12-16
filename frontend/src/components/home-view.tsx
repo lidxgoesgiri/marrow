@@ -15,7 +15,6 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { auditRecall, findPack, personas } from "@/lib/engine";
-import benchmark from "@/lib/evidence/benchmark.json";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
@@ -63,11 +62,6 @@ export function HomeView() {
   const bentoProgress = useScrubProgress(bentoRef, ["start 92%", "center 58%"]);
   const closingProgress = useScrubProgress(closingRef, ["start 96%", "end end"]);
 
-  const trust = [
-    { value: `${benchmark.summary.passed}/${benchmark.summary.cases}`, label: t.home.trust.benchmark },
-    t.home.trust.login,
-    t.home.trust.offline,
-  ];
   const bento = [
     { kind: "multimodal", caption: t.home.artCaption },
     { kind: "offline", caption: t.home.bento.offline },
@@ -103,19 +97,6 @@ export function HomeView() {
                 <Link href="/studio?persona=maya">{t.home.mayaCta}</Link>
               </Button>
             </div>
-            <ul className="mt-10 grid gap-3 sm:grid-cols-3">
-              {trust.map((item) => (
-                <li
-                  key={item.label}
-                  className="flex items-baseline gap-3 rounded-xl border bg-card px-4 py-3 sm:block"
-                >
-                  <span className="tabular-nums text-2xl font-extrabold text-primary">{item.value}</span>
-                  <span className="block text-sm leading-snug text-muted-foreground sm:mt-0.5">
-                    {item.label}
-                  </span>
-                </li>
-              ))}
-            </ul>
           </ScrubBlock>
           <ScrubBlock progress={heroProgress} fromY={0} toY={-22}>
             <FairnessWidget />

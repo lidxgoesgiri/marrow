@@ -36,8 +36,8 @@ export function SiteHeader() {
   }, [pathname, t]);
 
   return (
-    <header className="border-b bg-background">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
+    <header className="sticky top-0 z-40 border-b bg-background">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2 sm:py-3 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
         <Link
           href="/"
           className="flex min-h-11 items-center gap-2.5 rounded-md pr-1 text-xl font-extrabold tracking-tight lg:justify-self-start"
@@ -46,8 +46,8 @@ export function SiteHeader() {
           <span>Marrow</span>
         </Link>
 
-        <nav aria-label={t.nav.ariaLabel} className="min-w-0 lg:justify-self-center">
-          <ul className="-mx-2 flex flex-wrap items-center sm:mx-0">
+        <nav aria-label={t.nav.ariaLabel} className="order-last w-full min-w-0 sm:order-none sm:w-auto lg:justify-self-center">
+          <ul className="-mx-2 flex flex-wrap items-center justify-between border-t pt-1 sm:mx-0 sm:justify-start sm:border-0 sm:pt-0">
             {nav.map(({ href, label }) => {
               const active = pathname === href || pathname === `${href}/`;
               return (
@@ -81,7 +81,7 @@ export function SiteHeader() {
           </ul>
         </nav>
 
-        <div className="ml-auto flex flex-wrap items-center gap-2 lg:ml-0 lg:justify-self-end">
+        <div className="ml-auto flex items-center gap-2 lg:ml-0 lg:justify-self-end">
           <LanguageToggle />
           <ReadingComfort />
         </div>

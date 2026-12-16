@@ -15,10 +15,12 @@ import { collectRescues, halfUp, reversedFeedback } from "./audit";
 import { contentTokens, cpLen, tokenize } from "./normalize";
 import {
   ARTICLES,
+  answersQuestion,
   copiedFromLesson,
   grade,
   misstated,
   reversedIdeas,
+  unsureSentences,
   weightedPercent,
 } from "./semantic";
 
@@ -34,16 +36,22 @@ function status(concept: ConceptNode, covered: string[], unexplained = false): C
   return covered.length ? "partial" : "blind_spot";
 }
 
-function feedback(concept: ConceptNode, covered: string[], rescued: RescuedToken[]): string {
-  const missing = concept.key_terms.map((kt) => kt.term).filter((t) => !covered.includes(t));
-  if (!missing.length) {
+// Words that say the learner met a term, not what it does: "I remember the mitochondria".
+const FILLER = new Set("i we remember recall know think like saya aku ingat tahu".split(" "));
+const UNSURE_FEEDBACK = "That is fine. Open the hint, read it once, then say the idea in your own words.";
+const namedFeedback = (prompt: string) =>
+  `You named a key term. Now answer the question in a sentence: ${prompt}`;
+
+/** Words for a decision already made: "Fixed" only when the idea is closed. */
+function feedback(concept: ConceptNode, after: ConceptStatus, found: boolean, rescued: RescuedToken[]): string {
+  if (after === "mastered") {
     const fixed = "Fixed. You now cover every part of this idea.";
     if (rescued.length) {
       return `${fixed} Marrow read “${rescued[0].learner_token}” as “${rescued[0].matched_term}”.`;
     }
     return fixed;
   }
-  if (covered.length) {
+  if (found && after === "partial") {
     return `Closer. Part of this idea is still missing. Hint: ${concept.micro_check.plain_hint}`;
   }
   return `Not yet. Hint: ${concept.micro_check.plain_hint}`;
@@ -83,9 +91,12 @@ export function applyRepairs(
     } else if (copiedFromLesson(pack, tokens, COPY_MIN_WORDS)) {
       message = "That matches the hint word for word. Try saying it in your own words.";
     } else {
-      const graded = grade(pack, answer.answer_text, tokens, "marrow").concepts;
+      // "I do not know what glycolysis means" names a term and states nothing.
+      const unsure = unsureSentences(tokens);
+      const said = tokens.filter((t) => !unsure.has(t.sentence));
+      const graded = grade(pack, answer.answer_text, said, "marrow").concepts;
       const found = graded.find((g) => g.concept.id === concept.id)!;
-      const strict = grade(pack, answer.answer_text, tokens, "rigid").concepts.find(
+      const strict = grade(pack, answer.answer_text, said, "rigid").concepts.find(
         (g) => g.concept.id === concept.id,
       )!;
       const single = new Set(
@@ -93,12 +104,34 @@ export function applyRepairs(
       );
       const conflict =
         found.denied ||
-        reversedIdeas(graded, tokens).has(concept.id) ||
-        misstated(pack, tokens).has(concept.id);
+        reversedIdeas(graded, said).has(concept.id) ||
+        misstated(pack, said).has(concept.id);
+      const answered = answersQuestion(concept, found, said);
       if (conflict) {
         message = reversedFeedback(concept.plain_definition);
-      } else if (tokens.every((t) => single.has(t.start) || ARTICLES.has(t.norm))) {
+      } else if (unsure.size && !found.hits.length && !answered) {
+        message = UNSURE_FEEDBACK;
+      } else if (
+        !answered &&
+        said.every((t) => single.has(t.start) || ARTICLES.has(t.norm) || FILLER.has(t.norm))
+      ) {
         message = LISTED_FEEDBACK;
+      } else if (answered === false) {
+        // The question asks what happens; a key term alone does not say it.
+        message = found.hits.length
+          ? namedFeedback(concept.micro_check.prompt)
+          : feedback(concept, before, false, []);
+      } else if (answered) {
+        unexplained.delete(concept.id);
+        covered.set(
+          concept.id,
+          concept.key_terms.map((kt) => kt.term),
+        );
+        rescued = collectRescues(
+          found.hits.map((hit) => [hit, found]),
+          new Set(strict.covered.map((t) => `${concept.id}\0${t}`)),
+        );
+        message = feedback(concept, "mastered", true, rescued);
       } else {
         // The question already names some terms ("...in the cytoplasm?"): an answer
         // that adds something of its own does not have to repeat them.
@@ -118,7 +151,12 @@ export function applyRepairs(
           found.hits.map((hit) => [hit, found]),
           new Set(strict.covered.map((t) => `${concept.id}\0${t}`)),
         );
-        message = feedback(concept, covered.get(concept.id)!, rescued);
+        message = feedback(
+          concept,
+          status(concept, covered.get(concept.id)!, unexplained.has(concept.id)),
+          found.covered.length > 0,
+          rescued,
+        );
       }
     }
     const now = covered.get(concept.id)!;

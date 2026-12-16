@@ -20,7 +20,7 @@ import {
   without,
 } from "./semantic";
 
-export const RULES_VERSION = "marrow-v1.4";
+export const RULES_VERSION = "marrow-v1.5";
 
 const QUOTE_LIMIT = 160;
 const MAX_RESCUES = 30;
@@ -194,6 +194,7 @@ function verdict(penalized: string[], matched: boolean): string {
 }
 
 function tts(
+  pack: StudyPack,
   items: ConceptAuditItem[],
   meaning: number,
   rigid: number,
@@ -205,9 +206,12 @@ function tts(
       `for a meaning score of ${meaning} percent.`,
     `A strict spelling grader would give ${rigid} percent.`,
   ];
-  const gaps = items.filter((item) => item.status !== "mastered").map((item) => item.label);
+  // The question, never the label: the label of an open idea is its answer.
+  const gaps = items
+    .filter((item) => item.status !== "mastered")
+    .flatMap((item) => pack.concepts.filter((c) => c.id === item.concept_id).map((c) => c.micro_check.prompt));
   if (flags.length) lines.push(FLAG_ADVICE[flags[0]]);
-  else if (gaps.length) lines.push(`Next, practice this idea: ${gaps[0]}.`);
+  else if (gaps.length) lines.push(`Next, answer this question: ${gaps[0]}`);
   return lines.join(" ");
 }
 
@@ -296,7 +300,7 @@ export function auditRecall(
     causal_links_matched: flags.length || backwards.size ? [] : [...marrow.links],
     calibration: calibrate(jolConfidence, meaning),
     anti_gaming_flags: flags,
-    tts_summary: tts(items, meaning, rigidScore, flags),
+    tts_summary: tts(pack, items, meaning, rigidScore, flags),
     rules_version: RULES_VERSION,
   };
 }
