@@ -11,13 +11,33 @@
       "plain_definition": "The cell takes in glucose, a sugar from food, and oxygen from the air.",
       "weight": 3,
       "key_terms": [
-        {"term": "glucose", "aliases": ["sugar"]},
-        {"term": "oxygen", "aliases": ["o2"]}
+        {
+          "term": "glucose",
+          "aliases": [
+            "sugar"
+          ]
+        },
+        {
+          "term": "oxygen",
+          "aliases": [
+            "o2"
+          ]
+        }
       ],
       "micro_check": {
         "prompt": "Which two things does a cell take in to start respiration?",
         "plain_hint": "Respiration starts with glucose, a sugar from food, and the oxygen you breathe in."
-      }
+      },
+      "misconceptions": [
+        "glucose come out",
+        "oxygen come out",
+        "glucose is waste",
+        "oxygen is waste",
+        "glucose left over",
+        "oxygen left over",
+        "breathe out oxygen",
+        "oxygen go out"
+      ]
     },
     {
       "id": "mitochondria",
@@ -25,7 +45,13 @@
       "plain_definition": "Most of the energy is released inside the mitochondria, the powerhouse of the cell.",
       "weight": 3,
       "key_terms": [
-        {"term": "mitochondria", "aliases": ["mitochondrion", "powerhouse"]}
+        {
+          "term": "mitochondria",
+          "aliases": [
+            "mitochondrion",
+            "powerhouse"
+          ]
+        }
       ],
       "micro_check": {
         "prompt": "Where in the cell is most of the energy released?",
@@ -38,8 +64,16 @@
       "plain_definition": "The cell stores the released energy in ATP and spends it to move, grow, and repair.",
       "weight": 3,
       "key_terms": [
-        {"term": "ATP", "aliases": ["adenosine triphosphate"]},
-        {"term": "energy", "aliases": []}
+        {
+          "term": "ATP",
+          "aliases": [
+            "adenosine triphosphate"
+          ]
+        },
+        {
+          "term": "energy",
+          "aliases": []
+        }
       ],
       "micro_check": {
         "prompt": "Which molecule stores the energy the cell can spend?",
@@ -52,13 +86,33 @@
       "plain_definition": "Carbon dioxide and water are left over. You breathe out the carbon dioxide.",
       "weight": 2,
       "key_terms": [
-        {"term": "carbon dioxide", "aliases": ["co2"]},
-        {"term": "water", "aliases": ["h2o"]}
+        {
+          "term": "carbon dioxide",
+          "aliases": [
+            "co2"
+          ]
+        },
+        {
+          "term": "water",
+          "aliases": [
+            "h2o"
+          ]
+        }
       ],
       "micro_check": {
         "prompt": "Which two waste products are left over?",
         "plain_hint": "Carbon dioxide, which you breathe out, and water."
-      }
+      },
+      "misconceptions": [
+        "carbon dioxide go in",
+        "carbon dioxide go into",
+        "carbon dioxide goes in",
+        "carbon dioxide goes into",
+        "take in carbon dioxide",
+        "breathe in carbon dioxide",
+        "water go into",
+        "water goes into"
+      ]
     },
     {
       "id": "glycolysis",
@@ -66,13 +120,33 @@
       "plain_definition": "Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis.",
       "weight": 2,
       "key_terms": [
-        {"term": "cytoplasm", "aliases": []},
-        {"term": "glycolysis", "aliases": ["pyruvate", "split glucose", "glucose split"]}
+        {
+          "term": "cytoplasm",
+          "aliases": []
+        },
+        {
+          "term": "glycolysis",
+          "aliases": [
+            "pyruvate",
+            "split glucose",
+            "glucose split"
+          ]
+        }
       ],
       "micro_check": {
         "prompt": "What happens to glucose in the cytoplasm, before the mitochondria?",
         "plain_hint": "In the cytoplasm, glucose is split into pyruvate. This first step is called glycolysis."
-      }
+      },
+      "misconceptions": [
+        "glycolysis produce glucose",
+        "glycolysis make glucose",
+        "glycolysis create glucose",
+        "glycolysis build glucose",
+        "glycolysis join glucose",
+        "glycolysis in the mitochondria",
+        "glycolysis happen in mitochondria",
+        "glycolysis need oxygen"
+      ]
     }
   ],
   "causal_links": [
@@ -80,7 +154,12 @@
       "id": "fuel-makes-atp",
       "cause_concept_id": "inputs",
       "effect_concept_id": "atp-energy",
-      "connectors": ["turn into", "turns into", "break down", "breaks down"],
+      "connectors": [
+        "turn into",
+        "turns into",
+        "break down",
+        "breaks down"
+      ],
       "description": "Breaking down glucose with oxygen releases energy that is stored as ATP."
     },
     {

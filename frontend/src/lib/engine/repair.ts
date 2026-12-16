@@ -13,13 +13,24 @@ import type {
 } from "@/lib/api/types";
 import { collectRescues, halfUp, reversedFeedback } from "./audit";
 import { contentTokens, cpLen, tokenize } from "./normalize";
-import { copiedFromLesson, grade, reversedIdeas, weightedPercent } from "./semantic";
+import {
+  ARTICLES,
+  copiedFromLesson,
+  grade,
+  misstated,
+  reversedIdeas,
+  weightedPercent,
+} from "./semantic";
 
 export const REVIEW_DAYS = [3, 7] as const;
-const COPY_MIN_WORDS = 6;
+// A shorter sentence cannot be told from the learner's own words.
+const COPY_MIN_WORDS = 8;
+const LISTED_FEEDBACK =
+  "Those are key words of this idea. Now say it as a full sentence, " +
+  "the way you would explain it to a friend.";
 
-function status(concept: ConceptNode, covered: string[]): ConceptStatus {
-  if (covered.length === concept.key_terms.length) return "mastered";
+function status(concept: ConceptNode, covered: string[], unexplained = false): ConceptStatus {
+  if (covered.length === concept.key_terms.length && !unexplained) return "mastered";
   return covered.length ? "partial" : "blind_spot";
 }
 
@@ -52,11 +63,18 @@ export function applyRepairs(
       [...terms, ...(Object.hasOwn(previous, cid) ? previous[cid] : [])],
     ]),
   );
+  // Ideas whose terms were all there at first, but only as a list or in too few words.
+  const listed = new Set(
+    report.concept_results
+      .filter((item) => item.status !== "mastered" && !item.missing_terms.length)
+      .map((item) => item.concept_id),
+  );
+  const unexplained = new Set([...listed].filter((id) => !(sealed.repair.explained ?? []).includes(id)));
   const outcomes: RepairOutcome[] = [];
   for (const answer of answers) {
     const concept = pack.concepts.find((c) => c.id === answer.concept_id);
     if (!concept) throw new Error(`This lesson has no idea called '${answer.concept_id}'.`);
-    const before = status(concept, covered.get(concept.id)!);
+    const before = status(concept, covered.get(concept.id)!, unexplained.has(concept.id));
     const tokens = tokenize(answer.answer_text);
     let rescued: RescuedToken[] = [];
     let message: string;
@@ -70,15 +88,31 @@ export function applyRepairs(
       const strict = grade(pack, answer.answer_text, tokens, "rigid").concepts.find(
         (g) => g.concept.id === concept.id,
       )!;
-      if (reversedIdeas(graded, tokens).has(concept.id)) {
+      const single = new Set(
+        graded.flatMap((g) => g.hits.filter((h) => !h.surface.trim().includes(" ")).map((h) => h.start)),
+      );
+      const conflict =
+        found.denied ||
+        reversedIdeas(graded, tokens).has(concept.id) ||
+        misstated(pack, tokens).has(concept.id);
+      if (conflict) {
         message = reversedFeedback(concept.plain_definition);
+      } else if (tokens.every((t) => single.has(t.start) || ARTICLES.has(t.norm))) {
+        message = LISTED_FEEDBACK;
       } else {
+        // The question already names some terms ("...in the cytoplasm?"): an answer
+        // that adds something of its own does not have to repeat them.
+        const prompt = concept.micro_check.prompt;
+        const asked = grade(pack, prompt, tokenize(prompt), "marrow").concepts.find(
+          (g) => g.concept.id === concept.id,
+        )!.covered;
+        const shown = new Set(found.covered);
+        if (found.covered.some((t) => !asked.includes(t))) for (const t of asked) shown.add(t);
+        if (found.covered.length) unexplained.delete(concept.id);
         const had = covered.get(concept.id)!;
         covered.set(
           concept.id,
-          concept.key_terms
-            .map((kt) => kt.term)
-            .filter((t) => had.includes(t) || found.covered.includes(t)),
+          concept.key_terms.map((kt) => kt.term).filter((t) => had.includes(t) || shown.has(t)),
         );
         rescued = collectRescues(
           found.hits.map((hit) => [hit, found]),
@@ -91,9 +125,9 @@ export function applyRepairs(
     outcomes.push({
       concept_id: concept.id,
       label: concept.label,
-      repaired: status(concept, now) === "mastered" && before !== "mastered",
+      repaired: status(concept, now, unexplained.has(concept.id)) === "mastered" && before !== "mastered",
       status_before: before,
-      status_after: status(concept, now),
+      status_after: status(concept, now, unexplained.has(concept.id)),
       matched_terms: [...now],
       missing_terms: concept.key_terms.map((kt) => kt.term).filter((t) => !now.includes(t)),
       rescued_tokens: rescued,
@@ -118,10 +152,11 @@ export function applyRepairs(
     repaired_ids: pack.concepts
       .filter(
         (c) =>
-          status(c, original.get(c.id)!) !== "mastered" &&
-          status(c, covered.get(c.id)!) === "mastered",
+          status(c, original.get(c.id)!, listed.has(c.id)) !== "mastered" &&
+          status(c, covered.get(c.id)!, unexplained.has(c.id)) === "mastered",
       )
       .map((c) => c.id),
+    explained: [...listed].filter((id) => !unexplained.has(id)).sort(),
   };
   return { sealed: { ...sealed, repair }, outcomes };
 }

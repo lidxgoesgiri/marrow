@@ -113,6 +113,8 @@ NEGATIONS = frozenset(
 # "Voltage is not the push" does not state the push: a key term right after one of these
 # earns nothing. Kept narrow ("no" and "without" often start a true statement).
 DENIALS = frozenset("not never t tidak bukan tak nggak gak nunca".split())
+# Other words allowed between two words of a misconception: "glucose and oxygen come out".
+MISCONCEPTION_GAP = 2
 
 TOO_SHORT_CAP = 15
 COPIED_CAP = 15
@@ -136,6 +138,9 @@ class ConceptGrade:
     hits: tuple[Hit, ...]
     covered: tuple[str, ...]
     missing: tuple[str, ...]
+    # Every sentence about this idea denies one of its words: "glucose is never split
+    # during glycolysis". False when another sentence states the idea without a denial.
+    denied: bool = False
 
     @property
     def earned(self) -> float:
@@ -288,12 +293,22 @@ def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Gradin
     ]
     known = frozenset(t.stem for piece in lesson_pieces(pack) for t in tokenize(piece))
     denied = _denied(tokens)
+    said_no: dict[int, set[str]] = {}
+    for token in denied.values():
+        if token.stem in UP or token.stem in DOWN:
+            continue  # "not smaller, it is bigger" turns a direction round; reversed_ideas reads it
+        stems = said_no.setdefault(token.sentence, set())
+        stems.add(token.stem)
+        if found_word := translate(token.norm):
+            stems.add(term_key(found_word))
     graded = []
     for concept in pack.concepts:
         hits: list[Hit] = []
         covered: list[str] = []
         missing: list[str] = []
+        own: set[str] = set()
         for key_term in concept.key_terms:
+            own.update(stem for _, stems, _ in _forms(key_term) for stem in stems)
             found = [
                 h
                 for h in _find(key_term, words, english, text, mode, known)
@@ -302,7 +317,16 @@ def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Gradin
             hits.extend(found)
             (covered if found else missing).append(key_term.term)
         hits.sort(key=lambda h: h.start)
-        graded.append(ConceptGrade(concept, tuple(hits), tuple(covered), tuple(missing)))
+        refused = {sentence for sentence, stems in said_no.items() if stems & own}
+        graded.append(
+            ConceptGrade(
+                concept,
+                tuple(hits),
+                tuple(covered),
+                tuple(missing),
+                bool(hits) and all(h.sentence in refused for h in hits),
+            )
+        )
     score = weighted_percent(
         (g.concept.weight, len(g.covered), len(g.concept.key_terms)) for g in graded
     )
@@ -311,16 +335,52 @@ def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Gradin
     return Grading(tuple(graded), links, score)
 
 
-def _denied(tokens: list[Token]) -> set[int]:
-    """Starts of words that directly follow a denial, articles aside: "not the push"."""
-    denied: set[int] = set()
+def _denied(tokens: list[Token]) -> dict[int, Token]:
+    """Words that directly follow a denial, articles aside, by where they start: "not the push"."""
+    denied: dict[int, Token] = {}
     before: Token | None = None
     for token in tokens:
         if before and before.sentence == token.sentence and before.norm in DENIALS:
-            denied.add(token.start)
+            denied[token.start] = token
         if token.norm not in ARTICLES:
             before = token
     return denied
+
+
+def _in_order(want: list[str], have: list[str]) -> bool:
+    """`want` inside `have`, in order, at most MISCONCEPTION_GAP other words between two of them."""
+    for first in (i for i, word in enumerate(have) if word == want[0]):
+        at = first
+        for word in want[1:]:
+            reach = range(at + 1, min(at + 2 + MISCONCEPTION_GAP, len(have)))
+            at = next((j for j in reach if have[j] == word), -1)
+            if at < 0:
+                break
+        else:
+            return True
+    return False
+
+
+def misstated(pack: StudyPack, tokens: list[Token]) -> set[str]:
+    """Ideas the recall contradicts with one of the lesson's listed misconceptions.
+
+    A sentence with a negation is left alone: "the president does not make laws" is right.
+    """
+    sentences: dict[int, list[Token]] = {}
+    for token in tokens:
+        sentences.setdefault(token.sentence, []).append(token)
+    stated = [
+        [t.stem for t in words]
+        for words in sentences.values()
+        if not any(t.norm in NEGATIONS for t in words)
+    ]
+    found = set()
+    for concept in pack.concepts:
+        for phrase in concept.misconceptions:
+            want = [t.stem for t in tokenize(phrase)]
+            if want and any(_in_order(want, have) for have in stated):
+                found.add(concept.id)
+    return found
 
 
 def lesson_pieces(pack: StudyPack) -> list[str]:

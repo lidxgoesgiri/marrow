@@ -35,7 +35,7 @@ const CAUSAL_SYMBOLS = ["->", "→", "=>", "="];
 // Marks that relate ideas in note form ("glucose + o2 -> atp"); longest first, so "=>" is one mark.
 const RELATION_MARKS = /->|=>|→|=|\+|:/g;
 // Articles and possessives add no explanation: "the glucose the oxygen" is still a list.
-const ARTICLES = new Set(
+export const ARTICLES = new Set(
   "a an the this these those my your our their his her its some any si sang para el la los las un una unos unas su sus".split(
     " ",
   ),
@@ -64,6 +64,9 @@ const NEGATIONS = new Set(
 // earns nothing. Kept narrow ("no" and "without" often start a true statement).
 const DENIALS = new Set("not never t tidak bukan tak nggak gak nunca".split(" "));
 
+// Other words allowed between two words of a misconception: "glucose and oxygen come out".
+const MISCONCEPTION_GAP = 2;
+
 const TOO_SHORT_CAP = 15;
 const COPIED_CAP = 15;
 const KEYWORD_LIST_CAP = 50;
@@ -83,6 +86,9 @@ export interface ConceptGrade {
   hits: Hit[];
   covered: string[];
   missing: string[];
+  // Every sentence about this idea denies one of its words: "glucose is never split
+  // during glycolysis". False when another sentence states the idea without a denial.
+  denied: boolean;
 }
 
 export interface Grading {
@@ -255,14 +261,64 @@ function explains(
 }
 
 /** Starts of words that directly follow a denial, articles aside: "not the push". */
-function deniedStarts(tokens: Token[]): Set<number> {
-  const denied = new Set<number>();
+function deniedWords(tokens: Token[]): Map<number, Token> {
+  const denied = new Map<number, Token>();
   let before: Token | null = null;
   for (const token of tokens) {
-    if (before && before.sentence === token.sentence && DENIALS.has(before.norm)) denied.add(token.start);
+    if (before && before.sentence === token.sentence && DENIALS.has(before.norm)) denied.set(token.start, token);
     if (!ARTICLES.has(token.norm)) before = token;
   }
   return denied;
+}
+
+/** `want` inside `have`, in order, at most MISCONCEPTION_GAP other words between two of them. */
+function inOrder(want: string[], have: string[]): boolean {
+  for (let first = 0; first < have.length; first++) {
+    if (have[first] !== want[0]) continue;
+    let at = first;
+    let ok = true;
+    for (const word of want.slice(1)) {
+      const reach = Math.min(at + 2 + MISCONCEPTION_GAP, have.length);
+      let next = -1;
+      for (let j = at + 1; j < reach; j++) {
+        if (have[j] === word) {
+          next = j;
+          break;
+        }
+      }
+      if (next < 0) {
+        ok = false;
+        break;
+      }
+      at = next;
+    }
+    if (ok) return true;
+  }
+  return false;
+}
+
+/**
+ * Ideas the recall contradicts with one of the lesson's listed misconceptions.
+ * A sentence with a negation is left alone: "the president does not make laws" is right.
+ */
+export function misstated(pack: StudyPack, tokens: Token[]): Set<string> {
+  const sentences = new Map<number, Token[]>();
+  for (const token of tokens) {
+    const list = sentences.get(token.sentence) ?? [];
+    sentences.set(token.sentence, list);
+    list.push(token);
+  }
+  const stated = [...sentences.values()]
+    .filter((words) => !words.some((t) => NEGATIONS.has(t.norm)))
+    .map((words) => words.map((t) => t.stem));
+  const found = new Set<string>();
+  for (const concept of pack.concepts) {
+    for (const phrase of concept.misconceptions ?? []) {
+      const want = tokenize(phrase).map((t) => t.stem);
+      if (want.length && stated.some((have) => inOrder(want, have))) found.add(concept.id);
+    }
+  }
+  return found;
 }
 
 export function grade(pack: StudyPack, text: string, tokens: Token[], mode: Mode): Grading {
@@ -272,18 +328,39 @@ export function grade(pack: StudyPack, text: string, tokens: Token[], mode: Mode
     return found ? termKey(found) : null;
   });
   const known = new Set(lessonPieces(pack).flatMap((piece) => tokenize(piece).map((t) => t.stem)));
-  const denied = deniedStarts(tokens);
+  const denied = deniedWords(tokens);
+  const saidNo = new Map<number, Set<string>>();
+  for (const token of denied.values()) {
+    // "Not smaller, it is bigger" turns a direction round; reversedIdeas reads it.
+    if (UP.has(token.stem) || DOWN.has(token.stem)) continue;
+    const stems = saidNo.get(token.sentence) ?? new Set<string>();
+    saidNo.set(token.sentence, stems);
+    stems.add(token.stem);
+    const foundWord = translate(token.norm);
+    if (foundWord) stems.add(termKey(foundWord));
+  }
   const graded = pack.concepts.map((concept): ConceptGrade => {
     const hits: Hit[] = [];
     const covered: string[] = [];
     const missing: string[] = [];
+    const own = new Set<string>();
     for (const keyTerm of concept.key_terms) {
+      for (const form of forms(keyTerm)) for (const stem of form.stems) own.add(stem);
       const found = find(keyTerm, words, english, text, mode, known).filter((h) => !denied.has(h.start));
       hits.push(...found);
       (found.length ? covered : missing).push(keyTerm.term);
     }
     hits.sort((a, b) => a.start - b.start);
-    return { concept, hits, covered, missing };
+    const refused = new Set(
+      [...saidNo].filter(([, stems]) => [...stems].some((s) => own.has(s))).map(([sentence]) => sentence),
+    );
+    return {
+      concept,
+      hits,
+      covered,
+      missing,
+      denied: hits.length > 0 && hits.every((h) => refused.has(h.sentence)),
+    };
   });
   const score = weightedPercent(
     graded.map((g) => [g.concept.weight, g.covered.length, g.concept.key_terms.length]),

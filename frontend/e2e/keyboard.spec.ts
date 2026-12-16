@@ -20,7 +20,7 @@ test("Maya's sample: grade, fix the blind spot, download proof and calendar", as
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Check my answer" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByText("Mastery is now 100%.")).toBeAttached();
+  await expect(page.getByText("The score is now 100%.")).toBeAttached();
   await expect(page.getByText("100%", { exact: true })).toBeVisible();
 
   await tabTo(page, page.getByRole("button", { name: "Download offline proof" }));

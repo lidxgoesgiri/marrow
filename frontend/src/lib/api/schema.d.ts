@@ -278,6 +278,12 @@ export interface components {
             rescued_tokens: components["schemas"]["RescuedToken"][];
             /** Plain Feedback */
             plain_feedback: string;
+            /**
+             * Conflict
+             * @description The recall states this idea against the lesson.
+             * @default false
+             */
+            conflict: boolean;
         };
         /** ConceptNode */
         ConceptNode: {
@@ -301,6 +307,11 @@ export interface components {
              */
             key_terms: components["schemas"]["KeyTerm"][];
             micro_check: components["schemas"]["MicroCheck"];
+            /**
+             * Misconceptions
+             * @description Common wrong statements about this idea, a few words each. When the learner writes one in a sentence, the idea earns no credit and stays open.
+             */
+            misconceptions?: string[];
         };
         /** DemoBundle */
         DemoBundle: {
@@ -403,6 +414,11 @@ export interface components {
              * @description Optional, never stored.
              */
             learner_alias?: string | null;
+            /**
+             * Base Date Iso
+             * @description The learner's local day, printed on the proof. Defaults to today (UTC).
+             */
+            base_date_iso?: string | null;
         };
         /** RepairAnswer */
         RepairAnswer: {

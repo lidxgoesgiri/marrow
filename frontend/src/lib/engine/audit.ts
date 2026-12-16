@@ -10,9 +10,17 @@ import type {
   StudyPack,
 } from "@/lib/api/types";
 import { cpLen, pyStrip, sentenceSpans, tokenize } from "./normalize";
-import { type ConceptGrade, type Hit, grade, reversedIdeas, screen, without } from "./semantic";
+import {
+  type ConceptGrade,
+  type Hit,
+  grade,
+  misstated,
+  reversedIdeas,
+  screen,
+  without,
+} from "./semantic";
 
-export const RULES_VERSION = "marrow-v1.3";
+export const RULES_VERSION = "marrow-v1.4";
 
 const QUOTE_LIMIT = 160;
 const MAX_RESCUES = 30;
@@ -20,7 +28,7 @@ const BAND_WIDTH = 12;
 
 const FLAG_ADVICE: Record<AntiGamingFlag, string> = {
   too_short_to_verify:
-    "Your recall is too short to check. Write at least one full sentence about what you remember.",
+    "Your recall is too short to check. Write a few more words about what you remember.",
   copied_from_lesson:
     "Your recall matches the lesson text word for word. Close the notes and use your own words.",
   keyword_list_without_explanation:
@@ -85,13 +93,13 @@ export function collectRescues(
   return rescued;
 }
 
-type Note = "copied" | "reversed" | null;
+type Note = "copied" | "reversed" | "listed" | null;
 
 const COPIED_FEEDBACK =
   "This matches the lesson word for word, so it does not count yet. Explain it in your own words.";
 
-export const reversedFeedback = (definition: string) =>
-  `Check the direction: your answer says the opposite of the lesson. ${definition}`;
+export const REVERSED_LEAD = "Check this idea: your answer goes against the lesson.";
+export const reversedFeedback = (definition: string) => `${REVERSED_LEAD} ${definition}`;
 
 /** First hit of the sentence that holds the most of this idea's key terms. */
 function evidence(hits: Hit[]): Hit | undefined {
@@ -110,6 +118,12 @@ function evidence(hits: Hit[]): Hit | undefined {
 function feedback(graded: ConceptGrade, rescued: RescuedToken[], note: Note): string {
   if (note === "copied") return COPIED_FEEDBACK;
   if (note === "reversed") return reversedFeedback(graded.concept.plain_definition);
+  if (note === "listed" && !graded.missing.length) {
+    return (
+      "You named the key terms of this idea. Now explain it in a sentence: " +
+      graded.concept.micro_check.prompt
+    );
+  }
   if (graded.missing.length && !graded.covered.length) {
     return `Not in your recall yet. ${graded.concept.plain_definition}`;
   }
@@ -138,11 +152,13 @@ function conceptItem(
     strict,
   );
   const first = evidence(graded.hits);
-  const status = !graded.missing.length
-    ? "mastered"
-    : graded.covered.length
-      ? "partial"
-      : "blind_spot";
+  // A list or a few loose words shows the terms, not the idea: it stays open for practice.
+  const status =
+    !graded.missing.length && note !== "listed"
+      ? "mastered"
+      : graded.covered.length
+        ? "partial"
+        : "blind_spot";
   return {
     concept_id: graded.concept.id,
     label: graded.concept.label,
@@ -155,6 +171,7 @@ function conceptItem(
     evidence_quote: first ? quote(text, spans[first.sentence], first) : null,
     rescued_tokens: rescued,
     plain_feedback: feedback(graded, rescued, note),
+    conflict: note === "reversed",
   };
 }
 
@@ -184,7 +201,7 @@ function tts(
 ): string {
   const mastered = items.filter((item) => item.status === "mastered").length;
   const lines = [
-    `Marrow found ${mastered} of ${items.length} key ideas fully explained, ` +
+    `Marrow found the key terms of ${mastered} of ${items.length} ideas, ` +
       `for a meaning score of ${meaning} percent.`,
     `A strict spelling grader would give ${rigid} percent.`,
   ];
@@ -223,6 +240,8 @@ export function auditRecall(
   // Before backwards ideas are blanked, so their key terms still count as written.
   const { flags, cap } = screen(pack, recallText, tokens, marrow.concepts.some((g) => g.covered.length > 0));
   const backwards = reversedIdeas(marrow.concepts, tokens);
+  for (const id of misstated(pack, tokens)) backwards.add(id);
+  for (const g of marrow.concepts) if (g.denied) backwards.add(g.concept.id);
   let rigid = without(grade(pack, recallText, tokens, "rigid"), backwards);
   marrow = without(marrow, backwards);
   const rigidScore = Math.min(halfUp(rigid.score), cap);
@@ -245,7 +264,7 @@ export function auditRecall(
       strict,
       recallText,
       spans,
-      copied ? "copied" : backwards.has(g.concept.id) ? "reversed" : null,
+      copied ? "copied" : backwards.has(g.concept.id) ? "reversed" : flags.length ? "listed" : null,
     ),
   );
 

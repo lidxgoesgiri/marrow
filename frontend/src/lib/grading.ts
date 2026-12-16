@@ -129,10 +129,10 @@ export function reviewSchedule(graded: Graded, today: string): SpacedReviewItem[
   return engine.spacedReviews(graded.sealed, today);
 }
 
-export async function proofHtml(graded: Graded, alias: string | null): Promise<string> {
+export async function proofHtml(graded: Graded, alias: string | null, today: string): Promise<string> {
   const envelope = graded.envelope;
-  const html = envelope ? await tryServer(() => api.proofHtml(envelope, alias)) : null;
-  return html ?? engine.buildProofHtml(graded.sealed, alias, new Date());
+  const html = envelope ? await tryServer(() => api.proofHtml(envelope, alias, today)) : null;
+  return html ?? engine.buildProofHtml(graded.sealed, alias, today);
 }
 
 export async function reviewIcs(graded: Graded, today: string): Promise<string> {

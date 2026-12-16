@@ -23,7 +23,7 @@ signed copy in the background.
 ## Check it
 
 ```bash
-pnpm typecheck && pnpm lint
+pnpm lint                 # run pnpm typecheck after a first pnpm build: it needs Next's generated types
 pnpm test         # engine parity with the backend on every benchmark case
 pnpm test:e2e     # needs `pnpm build`; starts the API and a static server itself
 ```

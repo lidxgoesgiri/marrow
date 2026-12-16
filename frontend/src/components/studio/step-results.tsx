@@ -86,6 +86,11 @@ export function StepResults({
     (item) => item.status !== "mastered" && !outcomes[item.concept_id]?.repaired,
   );
   const reachedFullMastery = repair.updated_score === 100 && repair.score_gain > 0;
+  const openIdeas = copied
+    ? []
+    : report.concept_results.filter(
+        (item) => item.status !== "mastered" && !outcomes[item.concept_id]?.repaired,
+      );
 
   return (
     <div className="grid gap-10">
@@ -95,6 +100,21 @@ export function StepResults({
           {notice}
         </p>
       )}
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
+        <p className="tabular-nums text-lg font-bold">
+          {t.studio.results.summaryLine(report.rigid_baseline.score, repair.updated_score ?? report.meaning_score)}
+        </p>
+        {openIdeas.length > 0 && (
+          <Button
+            type="button"
+            onClick={() => document.getElementById(`answer-${openIdeas[0].concept_id}`)?.focus()}
+          >
+            <PencilLine aria-hidden />
+            {t.studio.results.practiceNow(openIdeas.length)}
+          </Button>
+        )}
+      </div>
 
       {reachedFullMastery && (
         <motion.div
@@ -117,7 +137,16 @@ export function StepResults({
           <h3 id="res-scores" className="text-2xl font-bold">
             {t.studio.results.twoGrades}
           </h3>
-          <SpeakButton id="feedback" text={report.tts_summary} label={t.studio.results.readFeedback} lang="en-US" />
+          <SpeakButton
+            id="feedback"
+            text={
+              repair.updated_score != null && repair.score_gain > 0
+                ? `${report.tts_summary} After your practice answers, the score is ${repair.updated_score} percent.`
+                : report.tts_summary
+            }
+            label={t.studio.results.readFeedback}
+            lang="en-US"
+          />
         </div>
         {t.studio.results.feedbackLanguageNote && (
           <p className="text-sm text-muted-foreground">{t.studio.results.feedbackLanguageNote}</p>
@@ -169,7 +198,10 @@ export function StepResults({
           className="max-w-[65ch] rounded-xl border bg-card px-4 py-3 text-lg leading-[1.85]"
         />
         {report.rescued_tokens.length > 0 && (
-          <p className="text-muted-foreground">{t.studio.results.underlinedLine(report.rescued_tokens.length)}</p>
+          <p className="text-muted-foreground">{t.studio.results.underlinedLine(
+              report.rescued_tokens.length,
+              report.rigid_baseline.penalized_tokens.length,
+            )}</p>
         )}
         <RescueList tokens={report.rescued_tokens} matchedExactCount={matchedExactCount} />
         <Button type="button" variant="outline" className="w-fit" onClick={onEditRecall}>
@@ -232,6 +264,8 @@ function ConceptCard({
   const [error, setError] = useState<string | null>(null);
   const answerRef = useRef<HTMLTextAreaElement>(null);
   const needsRepair = !copied && item.status !== "mastered" && !outcome?.repaired;
+  // The question an open idea asks; null once the idea needs no more practice.
+  const open = needsRepair && concept ? concept.micro_check.prompt : null;
 
   async function submit() {
     if ((answer.match(/[\p{L}\p{N}]{2,}/gu)?.length ?? 0) < 2) {
@@ -255,7 +289,9 @@ function ConceptCard({
           <span className="font-normal text-muted-foreground">{t.studio.results.fixedJustNow}</span>
         )}
       </p>
-      <h4 className="text-xl font-bold">{item.label}</h4>
+      <h4 id={`${id}-title`} className="text-xl font-bold">
+        {needsRepair && concept ? concept.micro_check.prompt : item.label}
+      </h4>
       {item.evidence_quote && !copied && (
         <figure className="grid gap-1">
           <figcaption className="text-sm font-bold text-muted-foreground">{t.studio.results.inYourWords}</figcaption>
@@ -265,12 +301,10 @@ function ConceptCard({
       {copied ? (
         <p>{t.studio.results.copiedCardNote}</p>
       ) : (
-        !outcome && <Feedback text={item.plain_feedback} />
+        !outcome && <Feedback text={item.plain_feedback} question={open} />
       )}
 
-      {outcome && (
-        <Feedback text={outcome.feedback} className="font-bold" />
-      )}
+      {outcome && <Feedback text={outcome.feedback} className="font-bold" question={open} />}
 
       {needsRepair && concept && (
         <form
@@ -281,12 +315,10 @@ function ConceptCard({
             void submit();
           }}
         >
-          <label htmlFor={`${id}-answer`} className="font-bold">
-            {concept.micro_check.prompt}
-          </label>
           <Textarea
             ref={answerRef}
-            id={`${id}-answer`}
+            id={`answer-${item.concept_id}`}
+            aria-labelledby={`${id}-title`}
             rows={3}
             maxLength={1000}
             spellCheck={false}
@@ -345,7 +377,7 @@ function Exports({
     try {
       if (kind === "proof") {
         const name = `marrow-proof-${today}.html`;
-        saveFile(name, await proofHtml(graded, alias.trim() || null), "text/html");
+        saveFile(name, await proofHtml(graded, alias.trim() || null, today), "text/html");
         setStatus(t.studio.results.downloadedProof(name));
       } else {
         const name = `marrow-reviews-${today}.ics`;
@@ -467,9 +499,29 @@ function Exports({
 }
 
 /** An engine sentence in the interface language; the part quoted from the lesson stays English. */
-function Feedback({ text, className }: { text: string; className?: string }) {
+function Feedback({ text, className, question = null }: { text: string; className?: string; question?: string | null }) {
   const { t } = useT();
   const [lead, lesson] = t.studio.results.feedback(text);
+  // While an idea is still open, the lesson's own answer waits behind a hint the learner asks for.
+  // When the lesson part is the question itself, the card already shows it.
+  if (question && lead && lesson) {
+    const sentence = lead.replace(/\s*[^.!?]*:$/, "");
+    return (
+      <div className="grid gap-1">
+        {sentence && <p className={className}>{sentence}</p>}
+        {lesson !== question && (
+          <details className="w-fit">
+            <summary className="min-h-11 cursor-pointer content-center font-bold text-primary underline-offset-4 hover:underline">
+              {t.studio.results.showHint}
+            </summary>
+            <p className="mt-1" lang="en">
+              {lesson}
+            </p>
+          </details>
+        )}
+      </div>
+    );
+  }
   return (
     <p className={className}>
       {lead}

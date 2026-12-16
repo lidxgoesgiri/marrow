@@ -170,8 +170,15 @@ function ReviewList({
                 {t.review.dayReview(review.interval_days)} ·{" "}
                 {review.due_date === today ? t.review.dueTodayBadge : formatDay(review.due_date)}
               </p>
-              <h3 className="text-lg font-bold">{review.label}</h3>
-              <p>{review.prompt}</p>
+              <h3 className="text-lg font-bold">{review.prompt}</h3>
+              <details className="w-fit">
+                <summary className="min-h-11 cursor-pointer content-center font-bold text-primary underline-offset-4 hover:underline">
+                  {t.review.compare}
+                </summary>
+                <p className="mt-1" lang="en">
+                  {review.label}
+                </p>
+              </details>
               <p className="text-sm text-muted-foreground">{t.review.fromSession(session.packTitle)}</p>
               <div className="mt-1 flex flex-wrap gap-2">
                 <Button

@@ -19,6 +19,10 @@ class ProofRequest(BaseModel):
     learner_alias: str | None = Field(
         default=None, max_length=40, description="Optional, never stored."
     )
+    base_date_iso: StudyDay | None = Field(
+        default=None,
+        description="The learner's local day, printed on the proof. Defaults to today (UTC).",
+    )
 
 
 class CalendarRequest(BaseModel):
@@ -44,7 +48,11 @@ def _download(content: str, media_type: str, filename: str) -> Response:
     responses={200: {"content": {"text/html": {}}}, **problem_responses(401, 422, 429)},
 )
 def proof_html(request: ProofRequest) -> Response:
-    html = build_proof_html(unseal(request.envelope), request.learner_alias, datetime.now(UTC))
+    html = build_proof_html(
+        unseal(request.envelope),
+        request.learner_alias,
+        request.base_date_iso or datetime.now(UTC).date(),
+    )
     return _download(html, "text/html; charset=utf-8", "marrow-study-proof.html")
 
 

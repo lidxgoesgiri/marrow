@@ -1,5 +1,5 @@
 {
-  "rules_version": "marrow-v1.3",
+  "rules_version": "marrow-v1.4",
   "summary": {
     "cases": 32,
     "passed": 32,
@@ -38,8 +38,8 @@
       "label": "Correct spelling, missing or backwards ideas: no over-credit",
       "cases": 11,
       "passed": 11,
-      "mean_rigid": 44.8,
-      "mean_meaning": 47.2,
+      "mean_rigid": 43.4,
+      "mean_meaning": 45.7,
       "mean_delta": 2.4
     },
     {
@@ -1003,21 +1003,27 @@
       "study_pack_id": "physics-ohms-law",
       "channel": "keyboard",
       "recall_text": "Voltage is not the push and current is not a flow of electrons. Resistance does not slow the current.",
-      "rigid_score": 63,
-      "meaning_score": 63,
+      "rigid_score": 47,
+      "meaning_score": 47,
       "fairness_recovery_delta": 0,
       "concept_status": {
         "current": "partial",
-        "voltage": "partial",
-        "resistance": "partial",
+        "voltage": "blind_spot",
+        "resistance": "blind_spot",
         "ohms-law": "partial",
         "inverse": "partial"
       },
-      "blind_spot_ids": [],
+      "blind_spot_ids": [
+        "voltage",
+        "resistance"
+      ],
       "rescued_tokens": [],
       "anti_gaming_flags": [],
       "expect": {
-        "blind_spots": [],
+        "blind_spots": [
+          "voltage",
+          "resistance"
+        ],
         "max_meaning": 63
       },
       "passed": true,
@@ -1203,11 +1209,11 @@
       "meaning_score": 50,
       "fairness_recovery_delta": 0,
       "concept_status": {
-        "inputs": "mastered",
-        "mitochondria": "mastered",
-        "atp-energy": "mastered",
-        "waste-products": "mastered",
-        "glycolysis": "mastered"
+        "inputs": "partial",
+        "mitochondria": "partial",
+        "atp-energy": "partial",
+        "waste-products": "partial",
+        "glycolysis": "partial"
       },
       "blind_spot_ids": [],
       "rescued_tokens": [],
@@ -1270,11 +1276,11 @@
       "meaning_score": 50,
       "fairness_recovery_delta": 0,
       "concept_status": {
-        "inputs": "mastered",
-        "mitochondria": "mastered",
-        "atp-energy": "mastered",
-        "waste-products": "mastered",
-        "glycolysis": "mastered"
+        "inputs": "partial",
+        "mitochondria": "partial",
+        "atp-energy": "partial",
+        "waste-products": "partial",
+        "glycolysis": "partial"
       },
       "blind_spot_ids": [],
       "rescued_tokens": [],
@@ -1300,11 +1306,11 @@
       "meaning_score": 50,
       "fairness_recovery_delta": 0,
       "concept_status": {
-        "inputs": "mastered",
-        "mitochondria": "mastered",
-        "atp-energy": "mastered",
-        "waste-products": "mastered",
-        "glycolysis": "mastered"
+        "inputs": "partial",
+        "mitochondria": "partial",
+        "atp-energy": "partial",
+        "waste-products": "partial",
+        "glycolysis": "partial"
       },
       "blind_spot_ids": [],
       "rescued_tokens": [],

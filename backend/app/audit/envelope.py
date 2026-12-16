@@ -17,6 +17,10 @@ class RepairState(BaseModel):
     updated_score: int | None = None
     score_gain: int = 0
     repaired_ids: list[str] = Field(default_factory=list)
+    explained: list[str] = Field(
+        default_factory=list,
+        description="Ideas whose key terms were only listed at first and were explained in practice.",
+    )
 
 
 class SealedAudit(BaseModel):

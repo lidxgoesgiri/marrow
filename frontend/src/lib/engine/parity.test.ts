@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Channel, SealedAudit } from "@/lib/api/types";
-import { applyRepairs, auditRecall, bundledPacks, findPack, personas } from "./index";
+import { applyRepairs, auditRecall, bundledPacks, findPack, personas, spacedReviews } from "./index";
 
 const REPO = new URL("../../../../", import.meta.url);
 
@@ -63,7 +63,7 @@ describe("personas", () => {
       "Marked 6 misspelled or translated words as missing: “mitokndria”, “pwrhouse”, “gluksa”, “0xygen”, “watr” and 1 more.",
     );
     expect(report.tts_summary).toBe(
-      "Marrow found 4 of 5 key ideas fully explained, for a meaning score of 85 percent. " +
+      "Marrow found the key terms of 4 of 5 ideas, for a meaning score of 85 percent. " +
         "A strict spelling grader would give 19 percent. " +
         "Next, practice this idea: Glycolysis splits glucose in the cytoplasm.",
     );
@@ -90,6 +90,7 @@ describe("personas", () => {
       updated_score: 100,
       score_gain: 15,
       repaired_ids: ["glycolysis"],
+      explained: [],
     });
     const [outcome] = repaired.outcomes;
     expect([outcome.repaired, outcome.status_before, outcome.status_after]).toEqual([
@@ -163,5 +164,74 @@ describe("bundled data", () => {
       "civics-checks-balances",
       "physics-ohms-law",
     ]);
+  });
+});
+
+interface ChallengeCases {
+  repairs: { id: string; persona: string; concept: string; answer: string; score_after: number; status_after: string }[];
+  recalls: {
+    id: string;
+    pack: string;
+    recall: string;
+    meaning: number;
+    key_terms_found: string[];
+    conflicts: string[];
+    reviews: number;
+  }[];
+}
+
+const challenge: ChallengeCases = JSON.parse(
+  readFileSync(new URL("backend/evals/challenge_cases.json", REPO), "utf8"),
+);
+
+describe("answers picked to break the grader get the Python verdicts", () => {
+  it.each(challenge.repairs.map((c) => [c.id, c] as const))("practice %s", (_, c) => {
+    const { sealed, outcomes } = applyRepairs(sealedFor(c.persona), [
+      { concept_id: c.concept, answer_text: c.answer },
+    ]);
+    expect([sealed.repair.updated_score, outcomes[0].status_after]).toEqual([c.score_after, c.status_after]);
+  });
+
+  it.each(challenge.recalls.map((c) => [c.id, c] as const))("recall %s", (_, c) => {
+    const pack = findPack(c.pack)!;
+    const report = auditRecall(pack, c.recall, "keyboard", 75);
+    const sealed: SealedAudit = {
+      pack,
+      lesson_source: "bundled",
+      report,
+      repair: { covered: {}, updated_score: null, score_gain: 0, repaired_ids: [] },
+    };
+    expect({
+      meaning: report.meaning_score,
+      key_terms_found: report.concept_results.filter((i) => i.status === "mastered").map((i) => i.concept_id),
+      conflicts: report.concept_results.filter((i) => i.conflict).map((i) => i.concept_id),
+      reviews: spacedReviews(sealed, "2026-12-16").length,
+    }).toEqual({ meaning: c.meaning, key_terms_found: c.key_terms_found, conflicts: c.conflicts, reviews: c.reviews });
+  });
+
+  it("listed key words stay open until explained", () => {
+    const pack = findPack("biology-respiration")!;
+    const report = auditRecall(
+      pack,
+      "glucose oxygen mitochondria powerhouse energy ATP carbon dioxide water glycolysis cytoplasm split",
+      "keyboard",
+      75,
+    );
+    expect(report.concept_results.every((i) => i.status === "partial")).toBe(true);
+    const start: SealedAudit = {
+      pack,
+      lesson_source: "bundled",
+      report,
+      repair: { covered: {}, updated_score: null, score_gain: 0, repaired_ids: [] },
+    };
+    const answer = { concept_id: "mitochondria", answer_text: "The mitochondria release most of the energy." };
+    const { sealed, outcomes } = applyRepairs(start, [answer]);
+    expect([outcomes[0].status_before, outcomes[0].repaired]).toEqual(["partial", true]);
+    expect([sealed.repair.explained, sealed.repair.repaired_ids, sealed.repair.updated_score]).toEqual([
+      ["mitochondria"],
+      ["mitochondria"],
+      50,
+    ]);
+    expect(applyRepairs(sealed, [answer]).outcomes[0].status_before).toBe("mastered");
   });
 });

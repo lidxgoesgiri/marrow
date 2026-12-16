@@ -40,7 +40,7 @@ def build_review_ics(sealed: SealedAudit, base_date: date, now: datetime) -> str
     ]
     for days in REVIEW_DAYS:
         day = base_date + timedelta(days=days)
-        steps = [f"- {r.label}: {r.prompt}" for r in reviews if r.interval_days == days]
+        steps = [f"- {r.prompt}" for r in reviews if r.interval_days == days]
         description = "Recall from memory first, then check your notes.\n" + "\n".join(
             steps or ["- Recall the whole lesson from memory."]
         )

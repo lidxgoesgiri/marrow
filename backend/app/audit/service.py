@@ -15,6 +15,7 @@ from app.audit.semantic_engine import (
     ConceptGrade,
     Hit,
     grade,
+    misstated,
     reversed_ideas,
     screen,
     without,
@@ -23,14 +24,14 @@ from app.normalize.tokenizer import sentence_spans, tokenize
 from app.platform.config import RULES_VERSION
 from app.study.model import StudyPack
 
-Note = Literal["copied", "reversed"] | None
+Note = Literal["copied", "reversed", "listed"] | None
 
 QUOTE_LIMIT = 160
 MAX_RESCUES = 30
 
 FLAG_ADVICE: dict[AntiGamingFlag, str] = {
-    "too_short_to_verify": "Your recall is too short to check. Write at least one full sentence "
-    "about what you remember.",
+    "too_short_to_verify": "Your recall is too short to check. Write a few more words about what "
+    "you remember.",
     "copied_from_lesson": "Your recall matches the lesson text word for word. Close the notes and "
     "use your own words.",
     "keyword_list_without_explanation": "You listed key words. Explain how they connect to earn "
@@ -95,8 +96,11 @@ COPIED_FEEDBACK = (
 )
 
 
+REVERSED_LEAD = "Check this idea: your answer goes against the lesson."
+
+
 def reversed_feedback(definition: str) -> str:
-    return f"Check the direction: your answer says the opposite of the lesson. {definition}"
+    return f"{REVERSED_LEAD} {definition}"
 
 
 def _evidence(hits: tuple[Hit, ...]) -> Hit | None:
@@ -115,6 +119,11 @@ def _feedback(graded: ConceptGrade, rescued: list[RescuedToken], note: Note) -> 
         return COPIED_FEEDBACK
     if note == "reversed":
         return reversed_feedback(graded.concept.plain_definition)
+    if note == "listed" and not graded.missing:
+        return (
+            "You named the key terms of this idea. Now explain it in a sentence: "
+            f"{graded.concept.micro_check.prompt}"
+        )
     if graded.missing and not graded.covered:
         return f"Not in your recall yet. {graded.concept.plain_definition}"
     if graded.missing:
@@ -138,6 +147,9 @@ def concept_item(
     rescued = collect_rescues([(hit, graded) for hit in graded.hits], strict)
     first = _evidence(graded.hits)
     status = "mastered" if not graded.missing else "partial" if graded.covered else "blind_spot"
+    if status == "mastered" and note == "listed":
+        # A list or a few loose words shows the terms, not the idea: it stays open for practice.
+        status = "partial"
     return ConceptAuditItem(
         concept_id=graded.concept.id,
         label=graded.concept.label,
@@ -149,6 +161,7 @@ def concept_item(
         evidence_quote=_quote(text, spans[first.sentence], first) if first else None,
         rescued_tokens=rescued,
         plain_feedback=_feedback(graded, rescued, note),
+        conflict=note == "reversed",
     )
 
 
@@ -175,7 +188,7 @@ def _tts(
 ) -> str:
     mastered = sum(item.status == "mastered" for item in items)
     lines = [
-        f"Marrow found {mastered} of {len(items)} key ideas fully explained, "
+        f"Marrow found the key terms of {mastered} of {len(items)} ideas, "
         f"for a meaning score of {meaning} percent.",
         f"A strict spelling grader would give {rigid} percent.",
     ]
@@ -195,7 +208,8 @@ def audit_recall(
     # A backwards idea earns nothing from either grader, so the comparison stays fair.
     # Before backwards ideas are blanked, so their key terms still count as written.
     flags, cap = screen(pack, recall_text, tokens, any(g.covered for g in marrow.concepts))
-    backwards = reversed_ideas(marrow.concepts, tokens)
+    backwards = reversed_ideas(marrow.concepts, tokens) | misstated(pack, tokens)
+    backwards |= {g.concept.id for g in marrow.concepts if g.denied}
     rigid = without(grade(pack, recall_text, tokens, "rigid"), backwards)
     marrow = without(marrow, backwards)
     rigid_score = min(half_up(rigid.score), cap)
@@ -214,7 +228,13 @@ def audit_recall(
             strict,
             recall_text,
             spans,
-            "copied" if copied else "reversed" if g.concept.id in backwards else None,
+            "copied"
+            if copied
+            else "reversed"
+            if g.concept.id in backwards
+            else "listed"
+            if flags
+            else None,
         )
         for g in marrow.concepts
     ]

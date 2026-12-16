@@ -44,6 +44,12 @@ class ConceptNode(BaseModel):
         description="All must appear for the concept to count as mastered.",
     )
     micro_check: MicroCheck
+    misconceptions: list[Phrase] = Field(
+        default_factory=list,
+        max_length=8,
+        description="Common wrong statements about this idea, a few words each. When the "
+        "learner writes one in a sentence, the idea earns no credit and stays open.",
+    )
 
 
 class CausalLink(BaseModel):

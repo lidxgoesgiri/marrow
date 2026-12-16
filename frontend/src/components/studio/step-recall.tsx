@@ -10,12 +10,18 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { personas } from "@/lib/engine";
+import { contentTokens, cpLen, tokenize } from "@/lib/engine/normalize";
 import { useT } from "@/lib/i18n";
 
 export const MAX_RECALL = 3000;
 
 export function wordCount(text: string) {
   return text.match(/[\p{L}\p{N}]{2,}/gu)?.length ?? 0;
+}
+
+/** Words that carry meaning, counted the way the grader does: "the", "is" and "of" add none. */
+export function meaningWords(text: string) {
+  return contentTokens(tokenize(text)).filter((w) => cpLen(w.norm) >= 2).length;
 }
 
 export function StepRecall({
@@ -106,6 +112,7 @@ export function StepRecall({
         <p id="recall-count" className="tabular-nums text-sm text-muted-foreground">
           {t.studio.recall.counter(wordCount(text), formatNumber(text.length), formatNumber(MAX_RECALL))}
         </p>
+        <p className="max-w-[65ch] text-sm text-muted-foreground">{t.studio.recall.dataNote}</p>
         {error && (
           <p id="recall-error" role="alert" className="font-bold text-penalty">
             {error}
