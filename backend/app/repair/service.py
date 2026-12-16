@@ -18,6 +18,7 @@ from app.audit.service import collect_rescues, half_up, reversed_feedback
 from app.normalize.tokenizer import content_tokens, tokenize
 from app.platform.apperr import AppError
 from app.repair.model import RepairAnswer, RepairOutcome, SpacedReviewItem
+from app.repair.relations import answers_relation
 from app.study.model import ConceptNode
 
 REVIEW_DAYS = (3, 7)
@@ -42,9 +43,9 @@ NAMED_FEEDBACK = "You named a key term. Now answer the question in a sentence: {
 
 
 def _feedback(concept: ConceptNode, after: ConceptStatus, found: bool, rescued: list) -> str:
-    """Words for a decision already made: "Fixed" only when the idea is closed."""
+    """Words for a decision already made: A match only when the idea is closed."""
     if after == "mastered":
-        fixed = "Fixed. You now cover every part of this idea."
+        fixed = "Your answer matches the lesson check."
         if rescued:
             return (
                 f"{fixed} Marrow read “{rescued[0].learner_token}” as “{rescued[0].matched_term}”."
@@ -97,7 +98,9 @@ def apply_repairs(
             conflict = found.denied or concept.id in (
                 reversed_ideas(graded, said) | misstated(pack, said)
             )
-            answered = answers_question(concept, found, said)
+            answered = answers_relation(pack.id, found, said)
+            if answered is None:
+                answered = answers_question(concept, found, said)
             if conflict:
                 feedback = reversed_feedback(concept.plain_definition)
             elif unsure and not found.hits and not answered:

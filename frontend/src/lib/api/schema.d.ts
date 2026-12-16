@@ -418,6 +418,11 @@ export interface components {
         };
         /** ProofRequest */
         ProofRequest: {
+            /**
+             * Recall Source
+             * @description Origin of the initial answer as reported by the client.
+             */
+            recall_source?: ("sample" | "edited" | "session") | null;
             envelope: components["schemas"]["SignedAuditEnvelope"];
             /**
              * Learner Alias

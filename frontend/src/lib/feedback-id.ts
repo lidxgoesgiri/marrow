@@ -35,10 +35,10 @@ const RULES: [RegExp, (m: RegExpMatchArray) => [string, string]][] = [
     /^You named a key term\. Now answer the question in a sentence: (.+)$/,
     (m) => ["Kamu menyebut satu istilah kunci. Sekarang jawab pertanyaannya dalam satu kalimat:", m[1]],
   ],
-  [/^Fixed\. You now cover every part of this idea\.$/, () => ["Sudah benar. Kamu kini mencakup semua bagian gagasan ini.", ""]],
+  [/^Your answer matches the lesson check\.$/, () => ["Jawabanmu cocok dengan kriteria latihan.", ""]],
   [
-    /^Fixed\. You now cover every part of this idea\. Marrow read “(.+)” as “(.+)”\.$/,
-    (m) => [`Sudah benar. Kamu kini mencakup semua bagian gagasan ini. Marrow membaca “${m[1]}” sebagai “${m[2]}”.`, ""],
+    /^Your answer matches the lesson check\. Marrow read “(.+)” as “(.+)”\.$/,
+    (m) => [`Jawabanmu cocok dengan kriteria latihan. Marrow membaca “${m[1]}” sebagai “${m[2]}”.`, ""],
   ],
   [/^Closer\. Part of this idea is still missing\. Hint: (.+)$/, (m) => ["Makin dekat. Sebagian gagasan ini masih kurang. Petunjuk:", m[1]]],
   [/^Not yet\. Hint: (.+)$/, (m) => ["Belum tepat. Petunjuk:", m[1]]],

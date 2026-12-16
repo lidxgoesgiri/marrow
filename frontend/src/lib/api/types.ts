@@ -17,6 +17,7 @@ export type RigidBaselineResult = Schemas["RigidBaselineResult"];
 export type ConceptAuditItem = Schemas["ConceptAuditItem"];
 export type CalibrationInsight = Schemas["CalibrationInsight"];
 export type SignedAuditEnvelope = Schemas["SignedAuditEnvelope"];
+export type RecallSource = NonNullable<Schemas["ProofRequest"]["recall_source"]>;
 export type RepairAnswer = Schemas["RepairAnswer"];
 export type RepairOutcome = Schemas["RepairOutcome"];
 export type RepairRequest = Schemas["RepairRequest"];

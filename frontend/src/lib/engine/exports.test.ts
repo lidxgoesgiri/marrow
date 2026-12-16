@@ -26,6 +26,10 @@ describe("HTML study proof", () => {
     expect(html).toContain("&lt;script&gt;");
     expect(html).not.toContain("http");
     expect(html).toContain("Synthetic sample");
+    expect(html).toContain("Difference from the strict check");
+    expect(buildProofHtml(sealedFor("maya"), null, "2026-12-14", "edited")).toContain(
+      "Recall source</th><td>Edited sample",
+    );
     expect(html).toContain("85%");
     expect(html).toContain("19%");
     expect(html).toContain("14 December 2026");

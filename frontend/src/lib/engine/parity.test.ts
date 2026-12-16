@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Channel, SealedAudit } from "@/lib/api/types";
+import { practiceId } from "@/lib/practice-id";
 import { applyRepairs, auditRecall, bundledPacks, findPack, personas, spacedReviews } from "./index";
 
 const REPO = new URL("../../../../", import.meta.url);
@@ -99,7 +100,7 @@ describe("personas", () => {
       "mastered",
     ]);
     expect(outcome.feedback).toBe(
-      "Fixed. You now cover every part of this idea. Marrow read “sitoplasm” as “cytoplasm”.",
+      "Your answer matches the lesson check. Marrow read “sitoplasm” as “cytoplasm”.",
     );
     expect(new Set(outcome.rescued_tokens.map((t) => t.learner_token))).toEqual(
       new Set(["sitoplasm", "glycolisis"]),
@@ -145,10 +146,21 @@ describe("personas", () => {
 });
 
 describe("bundled data", () => {
+  it("provides Indonesian questions and hints for every bundled idea", () => {
+    for (const pack of bundledPacks()) {
+      for (const idea of pack.concepts) {
+        const translation = practiceId.get(idea.micro_check.prompt);
+        expect(translation?.prompt).toBeTruthy();
+        expect(translation?.hint).toBeTruthy();
+      }
+    }
+  });
+
   const backend = new URL("backend/app/demo/data/", REPO);
   const frontend = new URL("frontend/src/lib/demo/data/", REPO);
   const files = [
     "personas.json",
+    "practice_rules.json",
     ...readdirSync(new URL("packs/", backend)).map((name) => `packs/${name}`),
   ];
 
@@ -224,7 +236,7 @@ describe("answers picked to break the grader get the Python verdicts", () => {
       ({ sealed, outcomes } = applyRepairs(sealed, [{ concept_id: c.concept, answer_text: text }]));
     }
     expect([sealed.repair.updated_score, outcomes[0].status_after]).toEqual([c.score_after, c.status_after]);
-    expect(outcomes[0].feedback.startsWith("Fixed")).toBe(outcomes[0].status_after === "mastered");
+    expect(outcomes[0].feedback.startsWith("Your answer matches")).toBe(outcomes[0].status_after === "mastered");
     expect({ repair: sealed.repair, outcome: outcomes[0] }).toEqual(pythonOutcomes[c.id]);
   });
 

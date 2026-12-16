@@ -36,7 +36,7 @@ describe("Indonesian feedback", () => {
 
   it("translates repair outcomes", () => {
     for (const text of [
-      "Fixed. You now cover every part of this idea.",
+      "Your answer matches the lesson check.",
       "Closer. Part of this idea is still missing. Hint: Look again.",
       "Not yet. Hint: Look again.",
     ]) {

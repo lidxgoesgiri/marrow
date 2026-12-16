@@ -10,7 +10,7 @@ Built for [AccessED Hacks](https://accessed-hacks.devpost.com/).
 
 ## The barrier
 
-A learner who writes "mitocondrea" or "oksigen" knows the idea. A strict auto-grader marks both as missing. For learners with dyslexia or dysgraphia, and for learners studying in a second language, self-testing tools measure spelling instead of understanding, so the most effective study method, recalling from memory, stops being usable.
+A learner may understand a lesson and still write “mitocondrea” or use the Indonesian word “oksigen”. A strict auto-grader marks both as missing. For learners with dyslexia or dysgraphia, and for learners studying in a second language, self-testing tools measure spelling instead of understanding, so the most effective study method, recalling from memory, stops being usable.
 
 **Before and after, same answer, same answer key** (synthetic learner "Maya"; the text is a synthetic transcript of a handwritten note, with the mistakes a scanner makes):
 
@@ -20,7 +20,7 @@ A learner who writes "mitocondrea" or "oksigen" knows the idea. A strict auto-gr
 | Marrow | 85% |
 | After one micro-repair of the remaining blind spot | 100% |
 
-Every word Marrow accepts is listed with the rule that accepted it. Nothing is hidden behind a model.
+Marrow lists the words it recovered and explains each match. Nothing is hidden behind a model.
 
 ## Verify it in two minutes
 
@@ -74,8 +74,8 @@ No real learner data is used anywhere in this repository or the demo.
 | The browser engine gives the same numbers as the server | Parity tests over every benchmark case | `cd frontend && pnpm test` |
 | A pasted lesson scores 15% and masters nothing | `ag-copied-lesson` in the benchmark | Step 6 above |
 | A plainly backwards relationship earns no credit for that idea | `reversed-physics-*` in the benchmark | Step 6 above |
-| Practice answers that deny, reverse, list, only name a term, or say "I do not know" stay open; short right answers pass; the feedback says "Fixed" only when the idea is closed | 55 labelled answers in [`backend/evals/challenge_cases.json`](backend/evals/challenge_cases.json), run by both engines | `cd backend && uv run pytest app/repair/challenge_test.py` |
-| On a phone, both scores and the practice shortcut are on the first screen; open ideas show the question, not the answer | `frontend/e2e/practice.spec.ts` | `cd frontend && pnpm build && pnpm test:e2e` |
+| Both engines agree on the tested practice decisions and feedback, including wrong products, reversed roles and short correct answers | [95 labelled cases](backend/evals/challenge_cases.json) covering 69 practice scenarios and 26 initial recalls | `cd backend && uv run pytest app/repair/challenge_test.py` and `cd frontend && pnpm test` |
+| The tested 320 × 660 Indonesian view keeps the practice shortcut visible at 130% text, and the hint stays hidden until requested | [Practice and offline checks](frontend/e2e/practice-evidence.spec.ts) | `cd frontend && pnpm build && pnpm test:e2e` |
 | Reading aloud asks the next open question and never says the lesson's answer | `frontend/e2e/practice.spec.ts` | `cd frontend && pnpm build && pnpm test:e2e` |
 | No WCAG 2.2 AA violations found by axe in the page, theme, language and width combinations the suite opens. Automated checks do not settle every contrast case | `frontend/e2e/a11y.spec.ts` | `cd frontend && pnpm build && pnpm test:e2e` |
 | Keyboard-only session from start to download | `frontend/e2e/keyboard.spec.ts` | same |
@@ -85,11 +85,11 @@ No real learner data is used anywhere in this repository or the demo.
 
 - Marrow matches key terms and simple links between ideas. It does not follow reasoning. A correct idea in unusual words can be missed.
 - It catches a wrong statement only in set forms: a backwards direction in one sentence ("more resistance, more current"), a denied key word ("glucose is never split"), and a short list of common misconceptions written for each of the three bundled lessons ("the president makes laws"). Lessons built from your own notes have no such list. Any other false statement that uses the right terms can still earn credit: "Key terms found" means the terms are there, not that the reasoning was checked.
-- Three practice questions in the bundled lessons (glycolysis, the courts, resistance) check that the answer says what happens, using a fixed list of accepted words. A correct answer in other words stays open: "they work out what a law means and check if it fits the constitution" was not accepted. The other practice questions ask for a name and accept the key term.
-- In a separate check, 12 answers written by a tester who had not seen the rules were graded: none of the 6 wrong answers closed an idea, and 5 of the 6 right answers did. Twelve sentences are a spot check, not a measure of accuracy.
-- A wrong number is caught only right in front of a key term ("six molecules of pyruvate"), and only for the one idea that has a number.
+- Four sample questions check how terms fit together. For example, “Glucose splits into two molecules of oxygen” leaves the question open, while “Glucose breaks down into two pyruvate molecules” closes it. The [practice rules](backend/app/demo/data/practice_rules.json) cover common phrases for glycolysis, mitochondria, resistance and the courts.
+- The labelled examples are regression tests. They do not measure accuracy on new learners. Use the lesson to check unfamiliar wording and the reasoning behind a match.
+- Only the glycolysis example checks quantities, and only in recognized forms. “Six molecules of pyruvate” fails the check. “Two three-carbon pyruvate molecules” passes it.
 - The strict grader used for comparison is our own baseline, not a third-party product.
-- The Indonesian and Spanish support is a fixed list of study words chosen for the sample lessons.
+- The interface, bundled questions and hints are available in English and Indonesian. The grader uses a limited vocabulary in Indonesian and Spanish. The downloaded study proof is in English and labels the source of the first recall separately from the lesson.
 - On-device photo reading is weak on joined-up or messy handwriting. The transcript is always shown for correction before grading.
 - Automated accessibility checks find only part of all problems. Marrow has not been tested with screen reader users or with learners who have dyslexia or dysgraphia.
 - It is a study aid, not an official grade.

@@ -38,11 +38,13 @@ import type {
   ConceptAuditItem,
   ConceptNode,
   ConceptStatus,
+  RecallSource,
   RepairOutcome,
   SpacedReviewItem,
 } from "@/lib/api/types";
 import { proofHtml, reviewIcs, saveFile, type Graded } from "@/lib/grading";
 import { useT } from "@/lib/i18n";
+import { practiceId } from "@/lib/practice-id";
 import { stopSpeaking } from "@/lib/speech";
 import { todayIso } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -55,6 +57,7 @@ const STATUS_STYLE: Record<ConceptStatus, { icon: typeof CheckCircle2; box: stri
 
 export function StepResults({
   graded,
+  recallSource,
   recallText,
   outcomes,
   reviews,
@@ -66,6 +69,7 @@ export function StepResults({
   onRemoveSaved,
 }: {
   graded: Graded;
+  recallSource: RecallSource;
   recallText: string;
   outcomes: Record<string, RepairOutcome>;
   reviews: SpacedReviewItem[];
@@ -76,7 +80,7 @@ export function StepResults({
   onEditRecall: () => void;
   onRemoveSaved: () => void;
 }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { report, pack, repair } = graded.sealed;
   const cal = report.calibration;
   const flags = report.anti_gaming_flags;
@@ -97,7 +101,13 @@ export function StepResults({
   // of the next open idea. The lesson's answer is never part of it.
   const next = openIdeas[0] && concepts.get(openIdeas[0].concept_id)?.micro_check.prompt;
   const attempted = Object.keys(outcomes).length > 0;
-  const spoken = [
+  const translatedPrompt = next && practiceId.get(next)?.prompt;
+  const speakIndonesian = lang === "id" && !flags.length && (!next || !!translatedPrompt);
+  const spoken = speakIndonesian ? [
+    `Skor awal Marrow ${report.meaning_score} persen. Pemeriksa ketat memberi ${report.rigid_baseline.score} persen.`,
+    repair.updated_score != null && repair.score_gain > 0 ? `Setelah latihan, skormu ${repair.updated_score} persen.` : "",
+    translatedPrompt ? `Pertanyaan berikutnya. ${translatedPrompt}` : attempted ? "Semua pertanyaan sudah dijawab." : "",
+  ].filter(Boolean).join(" ") : [
     report.tts_summary.replace(/ Next, (practice this idea|answer this question): .*$/, ""),
     repair.updated_score != null && repair.score_gain > 0
       ? `After your practice answers, the score is ${repair.updated_score} percent.`
@@ -169,7 +179,7 @@ export function StepResults({
             id="feedback"
             text={spoken}
             label={t.studio.results.readFeedback}
-            lang="en-US"
+            lang={speakIndonesian ? "id-ID" : "en-US"}
           />
         </div>
         {t.studio.results.feedbackLanguageNote && (
@@ -254,6 +264,7 @@ export function StepResults({
 
       <Exports
         graded={graded}
+        recallSource={recallSource}
         reviews={reviews}
         profile={profile}
         saved={saved}
@@ -279,7 +290,7 @@ function ConceptCard({
   onRepair: (answer: string) => Promise<string | null>;
 }) {
   const id = useId();
-  const { t } = useT();
+  const { t, lang } = useT();
   const status = copied ? "partial" : (outcome?.status_after ?? item.status);
   const style = STATUS_STYLE[status];
   const Icon = style.icon;
@@ -290,6 +301,7 @@ function ConceptCard({
   const needsRepair = !copied && item.status !== "mastered" && !outcome?.repaired;
   // The question an open idea asks; null once the idea needs no more practice.
   const open = needsRepair && concept ? concept.micro_check.prompt : null;
+  const translated = lang === "id" && open ? practiceId.get(open) : undefined;
 
   async function submit() {
     if ((answer.match(/[\p{L}\p{N}]{2,}/gu)?.length ?? 0) < 2) {
@@ -313,8 +325,8 @@ function ConceptCard({
           <span className="font-normal text-muted-foreground">{t.studio.results.fixedJustNow}</span>
         )}
       </p>
-      <h4 id={`${id}-title`} className="text-xl font-bold">
-        {needsRepair && concept ? concept.micro_check.prompt : item.label}
+      <h4 id={`${id}-title`} lang={translated ? "id" : "en"} className="text-xl font-bold">
+        {translated?.prompt ?? open ?? item.label}
       </h4>
       {item.evidence_quote && !copied && (
         <figure className="grid gap-1">
@@ -382,6 +394,7 @@ function ConceptCard({
 
 function Exports({
   graded,
+  recallSource,
   reviews,
   profile,
   saved,
@@ -390,6 +403,7 @@ function Exports({
   onRemoveSaved,
 }: {
   graded: Graded;
+  recallSource: RecallSource;
   reviews: SpacedReviewItem[];
   profile: string;
   saved: boolean;
@@ -410,7 +424,7 @@ function Exports({
     try {
       if (kind === "proof") {
         const name = `marrow-proof-${today}.html`;
-        saveFile(name, await proofHtml(graded, alias.trim() || null, today), "text/html");
+        saveFile(name, await proofHtml(graded, alias.trim() || null, today, recallSource), "text/html");
         setStatus(t.studio.results.downloadedProof(name));
       } else {
         const name = `marrow-reviews-${today}.ics`;
@@ -543,14 +557,15 @@ function Feedback({
   question?: string | null;
   hint?: string;
 }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const [lead, lesson] = t.studio.results.feedback(text);
   // While an idea is still open, the lesson's own answer waits behind a hint the learner asks for.
   // When the lesson part is the question itself, the card already shows it; the hint is then
   // the lesson's own, so every open idea has one to ask for.
   if (question && lead) {
     const sentence = lesson ? lead.replace(/\s*[^.!?]*:$/, "") : lead;
-    const reveal = lesson && lesson !== question ? lesson : hint;
+    const translated = lang === "id" ? practiceId.get(question) : undefined;
+    const reveal = translated?.hint ?? (lesson && lesson !== question ? lesson : hint);
     return (
       <div className="grid gap-1">
         {sentence && <p className={className}>{sentence}</p>}
@@ -559,7 +574,7 @@ function Feedback({
             <summary className="min-h-11 cursor-pointer content-center font-bold text-primary underline-offset-4 hover:underline">
               {t.studio.results.showHint}
             </summary>
-            <p className="mt-1" lang="en">
+            <p className="mt-1" lang={translated ? "id" : "en"}>
               {reveal}
             </p>
           </details>

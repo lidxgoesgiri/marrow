@@ -4,9 +4,9 @@ export const dynamic = "force-static";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Marrow: grade understanding, not spelling",
+    name: "Marrow | Practice recall with spelling support",
     short_name: "Marrow",
-    description: "Active recall that grades understanding, not spelling or handwriting. Works offline.",
+    description: "Practice recall with support for common spelling and scanning errors. Works offline after one visit.",
     start_url: "/",
     display: "standalone",
     background_color: "#faf8f4",

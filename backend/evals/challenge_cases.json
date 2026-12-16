@@ -232,6 +232,278 @@
    "answer": "Resistance increases the current when voltage is constant.",
    "score_after": 92,
    "status_after": "partial"
+  },
+  {
+   "id": "R1",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two molecules of oxygen.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "R2",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose breaks down into water and oxygen.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "R3",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose is split into one molecule of pyruvate.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "R4",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "I remember the word pyruvate.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "R5",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "The cell splits water into glucose.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "R6",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "I split my lunch with my friend.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "R7",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "The molecule never breaks down into pyruvate.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "R8",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glukosa dipecah menjadi oksigen dan air.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "R9",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose is converted to two pyruvate molecules.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "R10",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glukosa dipecah menjadi dua piruvat.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "R11",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "It is split in half.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "R12",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "One six-carbon glucose is split into two three-carbon pyruvate molecules.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "R13",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "Courts decide whether to write new laws.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "R14",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "I have a constitutional law textbook.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "R15",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "Courts never interpret the laws.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "R16",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "They interpret laws and check them against the constitution.",
+   "score_after": 79,
+   "status_after": "mastered"
+  },
+  {
+   "id": "R17",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "They work out what a law actually means and check if it fits the constitution.",
+   "score_after": 79,
+   "status_after": "mastered"
+  },
+  {
+   "id": "R18",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "Current reduces resistance.",
+   "score_after": 92,
+   "status_after": "partial"
+  },
+  {
+   "id": "R19",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "It slows the voltage, so current increases.",
+   "score_after": 92,
+   "status_after": "partial"
+  },
+  {
+   "id": "R20",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "The current never slows down.",
+   "score_after": 92,
+   "status_after": "partial"
+  },
+  {
+   "id": "R21",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "It reduces the current at a fixed voltage.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "R22",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "Hambatan mengurangi arus listrik.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "R23",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "It breaks down into salt and water.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "R24",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "She broke a glass in the cytoplasm.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "R25",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glycolysis breaks glucose into two smaller molecules.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "R26",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "The glucose gets broken in half and you end up with two pyruvates.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "R27",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "The courts review laws for constitutionality.",
+   "score_after": 79,
+   "status_after": "mastered"
+  },
+  {
+   "id": "R28",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "The courts decide whether to collect taxes.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "R29",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "It makes it harder for the charge to flow so you get less current.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "R30",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "The current slows the resistance.",
+   "score_after": 92,
+   "status_after": "partial"
+  },
+  {
+   "id": "R31",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "Resistance slows down current.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "R32",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "More resistance means less current.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "R33",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "The pyruvate breaks down into glucose.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "R34",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "glukosa dipecah jadi dua molekul piruvat, thats the glycolisis step",
+   "score_after": 100,
+   "status_after": "mastered"
   }
  ],
  "recalls": [
@@ -504,6 +776,75 @@
    ],
    "conflicts": [],
    "reviews": 0
+  },
+  {
+   "id": "P14",
+   "pack": "biology-respiration",
+   "recall": "The cell takes in glucose and oxygen. The mitochondria release most of the energy because they are the powerhouse. The energy is stored as ATP so the cell can move. Carbon dioxide and water are left over as waste. Glucose splits into two molecules of oxygen during glycolysis in the cytoplasm.",
+   "meaning": 85,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria",
+    "atp-energy",
+    "waste-products"
+   ],
+   "conflicts": [
+    "glycolysis"
+   ],
+   "reviews": 2
+  },
+  {
+   "id": "P15",
+   "pack": "biology-respiration",
+   "recall": "The cell takes in glucose and oxygen. The mitochondria release most of the energy because they are the powerhouse. The energy is stored as ATP so the cell can move. Carbon dioxide and water are left over as waste. Glukosa dipecah menjadi oksigen dan air saat glikolisis di sitoplasma.",
+   "meaning": 85,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria",
+    "atp-energy",
+    "waste-products"
+   ],
+   "conflicts": [
+    "glycolysis"
+   ],
+   "reviews": 2
+  },
+  {
+   "id": "P16",
+   "pack": "biology-respiration",
+   "recall": "The cell takes in glucose and oxygen. The mitochondria release most of the energy because they are the powerhouse. The energy is stored as ATP so the cell can move. Carbon dioxide and water are left over as waste. One six-carbon glucose is split into two three-carbon pyruvate molecules in the cytoplasm.",
+   "meaning": 100,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria",
+    "atp-energy",
+    "waste-products",
+    "glycolysis"
+   ],
+   "conflicts": [],
+   "reviews": 0
+  },
+  {
+   "id": "C4",
+   "pack": "civics-checks-balances",
+   "recall": "Courts decide whether to write new laws under the constitution.",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [
+    "judicial"
+   ],
+   "reviews": 12
+  },
+  {
+   "id": "P17",
+   "pack": "physics-ohms-law",
+   "recall": "Current reduces resistance in the circuit.",
+   "meaning": 35,
+   "key_terms_found": [],
+   "conflicts": [
+    "resistance"
+   ],
+   "reviews": 10
   }
  ],
  "listed": [
@@ -533,6 +874,15 @@
    "answer": "The mitochondria release most of the energy.",
    "score_after": 50,
    "status_after": "mastered"
+  },
+  {
+   "id": "L4",
+   "pack": "biology-respiration",
+   "recall": "glucose oxygen mitochondria powerhouse energy ATP carbon dioxide water glycolysis cytoplasm split",
+   "concept": "mitochondria",
+   "answer": "I have a drawing of the mitochondria.",
+   "score_after": 50,
+   "status_after": "partial"
   }
  ],
  "sequences": [

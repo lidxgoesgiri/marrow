@@ -7,6 +7,7 @@ import type {
   ExtractResponse,
   Health,
   OcrResult,
+  RecallSource,
   RepairRequest,
   RepairResponse,
   SignedAuditEnvelope,
@@ -93,8 +94,8 @@ export const api = {
   },
   audit: (body: AuditRequest) => postJson<AuditResponse>("/audits", body),
   repair: (body: RepairRequest) => postJson<RepairResponse>("/audits/repair", body),
-  proofHtml: (envelope: SignedAuditEnvelope, learnerAlias: string | null, baseDateIso: string) =>
-    postText("/exports/proof-html", { envelope, learner_alias: learnerAlias, base_date_iso: baseDateIso }),
+  proofHtml: (envelope: SignedAuditEnvelope, learnerAlias: string | null, baseDateIso: string, recallSource?: RecallSource) =>
+    postText("/exports/proof-html", { envelope, learner_alias: learnerAlias, base_date_iso: baseDateIso, recall_source: recallSource }),
   spacedIcs: (envelope: SignedAuditEnvelope, baseDateIso: string) =>
     postText("/exports/spaced-ics", { envelope, base_date_iso: baseDateIso }),
   async transcribe(image: Blob): Promise<OcrResult> {

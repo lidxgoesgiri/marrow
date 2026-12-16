@@ -1,0 +1,152 @@
+{
+  "biology-respiration/glycolysis": {
+    "groups": {
+      "glucose": "sugar glukosa gula",
+      "split": "splitting break breaks breaking broken broke divide divided cut dipecah dipecahnya memecah terpecah pecah dibelah",
+      "convert": "converted convert turn change transform transformed changed turned diubah berubah",
+      "into": "menjadi jadi menghasilkan yielding yield producing produce forming form",
+      "pyruvate": "piruvat",
+      "two": "dua dos 2",
+      "half": "halves",
+      "oxygen": "oksigen o2",
+      "water": "air h2o"
+    },
+    "ignore": "the a an is are was gets got being first down up then of in during process step molecule molecules molekul part parts",
+    "relations": [
+      "glucose split",
+      "split glucose",
+      "it split",
+      "split half",
+      "split into half",
+      "split into two smaller",
+      "split into two pyruvate",
+      "split into pyruvate",
+      "glucose become pyruvate",
+      "glucose become two pyruvate",
+      "glucose convert into",
+      "glucose convert to",
+      "it convert into",
+      "it convert to",
+      "glucose into",
+      "glycolysis into"
+    ],
+    "conflicts": [
+      "pyruvate into glucose",
+      "pyruvate split",
+      "pyruvate convert",
+      "split water",
+      "split oxygen",
+      "split into glucose",
+      "split into two glucose",
+      "split into one",
+      "split into 1"
+    ],
+    "products": [
+      "pyruvate",
+      "two pyruvate",
+      "two three carbon pyruvate",
+      "two smaller",
+      "half",
+      "two equal"
+    ]
+  },
+  "civics-checks-balances/judicial": {
+    "groups": {
+      "law": "hukum undang",
+      "interpret": "interpreting interpreted menafsirkan tafsirkan",
+      "constitution": "konstitusi",
+      "court": "pengadilan judge",
+      "review": "reviewing reviewed memeriksa",
+      "test": "follow fit respect obey match violate follows fits comply complies"
+    },
+    "ignore": "the a an is are that with to they it whether if do does new",
+    "relations": [
+      "interpret law",
+      "interpret constitution",
+      "review law",
+      "review constitutionality",
+      "meaning law",
+      "meaning of law",
+      "law mean",
+      "law actually mean",
+      "law test constitution",
+      "test constitution",
+      "law constitutional",
+      "law unconstitutional",
+      "constitutional law review",
+      "strike down law",
+      "strike down unconstitutional law"
+    ],
+    "conflicts": [
+      "write law",
+      "create law",
+      "make law",
+      "ignore constitution",
+      "congress interpret",
+      "president interpret"
+    ]
+  },
+  "physics-ohms-law/resistance": {
+    "groups": {
+      "resistance": "hambatan resistansi",
+      "current": "arus electricity",
+      "slow": "reduce oppose limit block resist slower decrease restrict mengurangi memperlambat menghambat lambat berkurang menurun",
+      "less": "lower smaller weaker sedikit kecil",
+      "increase": "more higher greater increase naik bertambah besar",
+      "flow": "aliran"
+    },
+    "ignore": "the a an is are of electric listrik jadi menjadi gets make bikin",
+    "relations": [
+      "slow current",
+      "slow flow current",
+      "slow flow charge",
+      "slow current flow",
+      "slow it",
+      "current slow",
+      "current less",
+      "less current",
+      "harder for charge to flow",
+      "harder for current to flow",
+      "current go down",
+      "current drop",
+      "resistance slow flow",
+      "resistance oppose flow",
+      "slow down current",
+      "slow down flow current",
+      "slow down flow charge",
+      "slow down it",
+      "current slow down",
+      "resistance slow down flow"
+    ],
+    "conflicts": [
+      "current slow resistance",
+      "current increase",
+      "increase current",
+      "current go up",
+      "slow voltage",
+      "faster current",
+      "current faster",
+      "current rise",
+      "current speed up",
+      "current slow down resistance"
+    ]
+  },
+  "biology-respiration/mitochondria": {
+    "groups": {
+      "mitochondria": "mitochondrion mitokondria",
+      "release": "released produce generate make menghasilkan melepaskan"
+    },
+    "ignore": "the a an is are where most of much cell cellular",
+    "relations": [
+      "in mitochondria",
+      "di mitochondria",
+      "mitochondria release energy",
+      "mitochondria release atp",
+      "mitochondria powerhouse",
+      "energy release in mitochondria",
+      "mitochondria supply energy",
+      "mitochondria provide energy"
+    ],
+    "conflicts": []
+  }
+}

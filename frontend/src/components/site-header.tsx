@@ -14,7 +14,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const device = useDevice();
   const due = dueReviews(device, todayIso()).length;
-  const { t } = useT();
+  const { t, lang } = useT();
 
   const nav = [
     { href: "/studio", label: t.nav.studio },
@@ -37,13 +37,13 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2 sm:py-3 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2 max-[400px]:gap-x-2 max-[400px]:px-3 max-[400px]:py-1 sm:py-3 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-4">
         <Link
           href="/"
           className="flex min-h-11 items-center gap-2.5 rounded-md pr-1 text-xl font-extrabold tracking-tight lg:justify-self-start"
         >
           <BrandMark className="size-8 text-primary" />
-          <span>Marrow</span>
+          <span className="max-[355px]:sr-only">Marrow</span>
         </Link>
 
         <nav aria-label={t.nav.ariaLabel} className="order-last w-full min-w-0 sm:order-none sm:w-auto lg:justify-self-center">
@@ -56,13 +56,18 @@ export function SiteHeader() {
                     href={href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "inline-flex min-h-11 items-center gap-2 rounded-md px-2 font-bold whitespace-nowrap sm:px-3 underline-offset-[10px] hover:text-foreground",
+                      "inline-flex min-h-11 items-center gap-2 rounded-md px-2 font-bold max-[400px]:px-1 max-[400px]:text-sm whitespace-nowrap sm:px-3 underline-offset-[10px] hover:text-foreground",
                       active
                         ? "text-foreground underline decoration-primary decoration-[3px]"
                         : "text-muted-foreground",
                     )}
                   >
-                    {label}
+                    {href === "/limits" ? (
+                      <>
+                        <span className="max-[400px]:sr-only">{label}</span>
+                        <span aria-hidden className="min-[401px]:hidden">{lang === "id" ? "Akses" : "Access"}</span>
+                      </>
+                    ) : label}
                     {href === "/review" && due > 0 && (
                       <>
                         <span

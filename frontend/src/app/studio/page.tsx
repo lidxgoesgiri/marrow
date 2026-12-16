@@ -9,7 +9,7 @@ export const metadata: Metadata = {
 
 export default function StudioPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<div aria-busy="true" className="min-h-screen" />}>
       <Studio />
     </Suspense>
   );

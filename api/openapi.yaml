@@ -1503,6 +1503,16 @@ components:
       title: OcrResult
     ProofRequest:
       properties:
+        recall_source:
+          anyOf:
+          - type: string
+            enum:
+            - sample
+            - edited
+            - session
+          - type: 'null'
+          title: Recall Source
+          description: Origin of the initial answer as reported by the client.
         envelope:
           $ref: '#/components/schemas/SignedAuditEnvelope'
         learner_alias:

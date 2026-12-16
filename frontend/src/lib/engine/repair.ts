@@ -13,6 +13,7 @@ import type {
 } from "@/lib/api/types";
 import { collectRescues, halfUp, reversedFeedback } from "./audit";
 import { contentTokens, cpLen, tokenize } from "./normalize";
+import { answersRelation } from "./relations";
 import {
   ARTICLES,
   answersQuestion,
@@ -42,10 +43,10 @@ const UNSURE_FEEDBACK = "That is fine. Open the hint, read it once, then say the
 const namedFeedback = (prompt: string) =>
   `You named a key term. Now answer the question in a sentence: ${prompt}`;
 
-/** Words for a decision already made: "Fixed" only when the idea is closed. */
+/** Words for a decision already made: A match only when the idea is closed. */
 function feedback(concept: ConceptNode, after: ConceptStatus, found: boolean, rescued: RescuedToken[]): string {
   if (after === "mastered") {
-    const fixed = "Fixed. You now cover every part of this idea.";
+    const fixed = "Your answer matches the lesson check.";
     if (rescued.length) {
       return `${fixed} Marrow read “${rescued[0].learner_token}” as “${rescued[0].matched_term}”.`;
     }
@@ -106,7 +107,7 @@ export function applyRepairs(
         found.denied ||
         reversedIdeas(graded, said).has(concept.id) ||
         misstated(pack, said).has(concept.id);
-      const answered = answersQuestion(concept, found, said);
+      const answered = answersRelation(pack.id, found, said) ?? answersQuestion(concept, found, said);
       if (conflict) {
         message = reversedFeedback(concept.plain_definition);
       } else if (unsure.size && !found.hits.length && !answered) {

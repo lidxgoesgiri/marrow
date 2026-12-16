@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 
 from app.audit.envelope import unseal
 from app.audit.model import SignedAuditEnvelope
-from app.export.html_proof import build_proof_html
+from app.export.html_proof import RecallSource, build_proof_html
 from app.export.ics_builder import build_review_ics
 from app.platform.problems import problem_responses
 from app.platform.ratelimit import limit
@@ -15,6 +15,9 @@ router = APIRouter(tags=["export"], dependencies=[Depends(limit("export", 30))])
 
 
 class ProofRequest(BaseModel):
+    recall_source: RecallSource | None = Field(
+        default=None, description="Origin of the initial answer as reported by the client."
+    )
     envelope: SignedAuditEnvelope
     learner_alias: str | None = Field(
         default=None, max_length=40, description="Optional, never stored."
@@ -52,6 +55,7 @@ def proof_html(request: ProofRequest) -> Response:
         unseal(request.envelope),
         request.learner_alias,
         request.base_date_iso or datetime.now(UTC).date(),
+        request.recall_source,
     )
     return _download(html, "text/html; charset=utf-8", "marrow-study-proof.html")
 

@@ -25,8 +25,10 @@ OUTCOMES = EVALS / "challenge_outcomes.json"
 def _check(case, sealed, outcome):
     assert sealed.repair.updated_score == case["score_after"]
     assert outcome.status_after == case["status_after"]
-    # One decision: the words say "Fixed" exactly when the idea is closed.
-    assert outcome.feedback.startswith("Fixed") == (outcome.status_after == "mastered")
+    # One decision: the words say "Your answer matches" exactly when the idea is closed.
+    assert outcome.feedback.startswith("Your answer matches") == (
+        outcome.status_after == "mastered"
+    )
     assert (case["concept"] in sealed.repair.repaired_ids) == (outcome.status_after == "mastered")
 
 

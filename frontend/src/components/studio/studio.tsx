@@ -23,7 +23,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { RepairOutcome, SpacedReviewItem } from "@/lib/api/types";
-import { checkServer, isOffline } from "@/lib/connection";
+import { checkServer, isOffline, useConnection } from "@/lib/connection";
 import { findPack, personas } from "@/lib/engine";
 import {
   gradeRecall,
@@ -80,6 +80,7 @@ export function Studio() {
   const [reviews, setReviews] = useState<SpacedReviewItem[]>([]);
   const [busy, setBusy] = useState(init.step === 4);
   const [offlineFallback, setOfflineFallback] = useState(false);
+  const connection = useConnection();
   const [errors, setErrors] = useState<{ lesson?: string; recall?: string; grade?: string }>({});
   const [savedId, setSavedId] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -314,7 +315,7 @@ export function Studio() {
             id="step-heading"
             ref={headingRef}
             tabIndex={-1}
-            className="mt-1 scroll-mt-24 text-2xl font-bold sm:text-3xl"
+            className="mt-1 scroll-mt-2 text-2xl font-bold sm:text-3xl"
           >
             {t.studio.headings[step]}
           </h2>
@@ -359,10 +360,13 @@ export function Studio() {
             (graded && !busy ? (
               <StepResults
                 graded={graded}
+                recallSource={sample ? (text === init.text ? "sample" : "edited") : "session"}
                 recallText={text}
                 outcomes={outcomes}
                 reviews={reviews}
-                notice={offlineFallback ? t.studio.offlineNotice : null}
+                notice={offlineFallback
+                  ? (connection === "offline" ? t.studio.offlineNotice : t.studio.localResult)
+                  : null}
                 profile={device.profile}
                 saved={savedId !== null}
                 onRepair={repair}
