@@ -93,8 +93,8 @@ export const api = {
   },
   audit: (body: AuditRequest) => postJson<AuditResponse>("/audits", body),
   repair: (body: RepairRequest) => postJson<RepairResponse>("/audits/repair", body),
-  proofHtml: (envelope: SignedAuditEnvelope, learnerAlias: string | null) =>
-    postText("/exports/proof-html", { envelope, learner_alias: learnerAlias }),
+  proofHtml: (envelope: SignedAuditEnvelope, learnerAlias: string | null, baseDateIso: string) =>
+    postText("/exports/proof-html", { envelope, learner_alias: learnerAlias, base_date_iso: baseDateIso }),
   spacedIcs: (envelope: SignedAuditEnvelope, baseDateIso: string) =>
     postText("/exports/spaced-ics", { envelope, base_date_iso: baseDateIso }),
   async transcribe(image: Blob): Promise<OcrResult> {

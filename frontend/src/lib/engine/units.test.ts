@@ -362,7 +362,7 @@ describe("honest feedback", () => {
       "This matches the lesson word for word, so it does not count yet. Explain it in your own words.",
     );
     expect(spacedReviews(sealed, "2026-12-16")).toHaveLength(2 * biology.concepts.length);
-    expect(buildProofHtml(sealed, null, new Date(0))).not.toContain("Mastered");
+    expect(buildProofHtml(sealed, null, "1970-01-01")).not.toContain("Mastered");
   });
 
   it("never reads a word the lesson uses as a typo of a key term", () => {
@@ -375,7 +375,7 @@ describe("honest feedback", () => {
     const inverse = report.concept_results.find((c) => c.concept_id === "inverse")!;
     expect([inverse.status, inverse.matched_terms]).toEqual(["blind_spot", []]);
     expect(inverse.plain_feedback).toBe(
-      "Check the direction: your answer says the opposite of the lesson. " +
+      "Check this idea: your answer goes against the lesson. " +
         "If the voltage stays the same and the resistance goes up, the current goes down.",
     );
     expect([report.rigid_baseline.score, report.meaning_score, report.causal_links_matched]).toEqual([26, 26, []]);
@@ -410,7 +410,7 @@ describe("honest feedback", () => {
   it("is not excused by a reason given after the backwards claim", () => {
     const report = audit(physics, "Adding more resistance makes more current flow because voltage pushes harder.");
     const byId = (id: string) => report.concept_results.find((c) => c.concept_id === id)!;
-    expect(byId("inverse").plain_feedback.startsWith("Check the direction")).toBe(true);
+    expect(byId("inverse").plain_feedback.startsWith("Check this idea")).toBe(true);
     expect(byId("voltage").status).toBe("mastered");
   });
 
@@ -425,6 +425,6 @@ describe("honest feedback", () => {
       { concept_id: "inverse", answer_text: "more resistance means the current goes up, more current" },
     ]);
     expect(outcomes[0].status_after).toBe("blind_spot");
-    expect(outcomes[0].feedback).toMatch(/^Check the direction/);
+    expect(outcomes[0].feedback).toMatch(/^Check this idea/);
   });
 });

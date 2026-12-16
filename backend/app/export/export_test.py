@@ -10,7 +10,7 @@ NOW = datetime(2026, 12, 14, 10, 30, tzinfo=UTC)
 
 
 def test_html_proof_is_small_self_contained_and_escaped():
-    html = build_proof_html(sealed_for("maya"), "<script>alert(1)</script>", NOW)
+    html = build_proof_html(sealed_for("maya"), "<script>alert(1)</script>", NOW.date())
     assert len(html.encode("utf-8")) < 15_000
     assert "<script" not in html
     assert "&lt;script&gt;" in html
@@ -28,7 +28,7 @@ def test_html_proof_shows_mastery_after_repair():
             )
         ],
     )
-    html = build_proof_html(sealed, None, NOW)
+    html = build_proof_html(sealed, None, NOW.date())
     assert "85% to 100%" in html
 
 
@@ -55,3 +55,19 @@ def test_ics_strips_control_characters_from_lesson_text():
     ics = build_review_ics(hostile, date(2026, 12, 14), NOW)
     assert "\r" not in ics.replace("\r\n", "")
     assert not any(line.startswith(("BEGIN:VALARM", "ACTION:")) for line in ics.split("\r\n"))
+
+
+def test_proof_names_a_backwards_idea_instead_of_calling_it_absent():
+    from app.audit.envelope import SealedAudit
+    from app.audit.service import audit_recall
+    from app.demo.catalog import find_pack
+
+    sealed = sealed_for("maya")
+    pack = find_pack("physics-ohms-law")
+    report = audit_recall(pack, "Less resistance means less current.", "keyboard", 50)
+    html = build_proof_html(
+        SealedAudit(pack=pack, lesson_source="bundled", report=report, repair=sealed.repair),
+        None,
+        date(2026, 12, 16),
+    )
+    assert "Stated against the lesson." in html and "16 December 2026" in html

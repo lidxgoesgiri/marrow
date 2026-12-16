@@ -96,4 +96,4 @@ def test_backwards_repair_answer_is_not_counted():
         [answer("inverse", "more resistance means the current goes up, more current")],
     )
     assert outcomes[0].status_after == "blind_spot"
-    assert outcomes[0].feedback.startswith("Check the direction")
+    assert outcomes[0].feedback.startswith("Check this idea")

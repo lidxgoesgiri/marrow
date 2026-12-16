@@ -16,8 +16,16 @@ const RULES: [RegExp, (m: RegExpMatchArray) => [string, string]][] = [
     (m) => [`Kamu menyebut ${list(m[1])}. Sebagian gagasan ini masih kurang. Tanyakan pada dirimu:`, m[2]],
   ],
   [
-    /^Check the direction: your answer says the opposite of the lesson\. (.+)$/,
-    (m) => ["Periksa arahnya: jawabanmu menyatakan kebalikan dari pelajaran.", m[1]],
+    /^Check this idea: your answer goes against the lesson\. (.+)$/,
+    (m) => ["Periksa gagasan ini: jawabanmu bertentangan dengan pelajaran.", m[1]],
+  ],
+  [
+    /^You named the key terms of this idea\. Now explain it in a sentence: (.+)$/,
+    (m) => ["Kamu menyebut istilah kunci gagasan ini. Sekarang jelaskan dalam satu kalimat:", m[1]],
+  ],
+  [
+    /^Those are key words of this idea\. Now say it as a full sentence, the way you would explain it to a friend\.$/,
+    () => ["Itu kata kunci gagasan ini. Sekarang ucapkan dalam kalimat utuh, seperti menjelaskan kepada teman.", ""],
   ],
   [/^Fixed\. You now cover every part of this idea\.$/, () => ["Sudah benar. Kamu kini mencakup semua bagian gagasan ini.", ""]],
   [
@@ -27,6 +35,12 @@ const RULES: [RegExp, (m: RegExpMatchArray) => [string, string]][] = [
   [/^Closer\. Part of this idea is still missing\. Hint: (.+)$/, (m) => ["Makin dekat. Sebagian gagasan ini masih kurang. Petunjuk:", m[1]]],
   [/^Not yet\. Hint: (.+)$/, (m) => ["Belum tepat. Petunjuk:", m[1]]],
 ];
+
+/** [the engine's own sentence, lesson text], both as written in English. */
+export function feedbackEn(text: string): [string, string] {
+  const lesson = feedbackId(text)[1];
+  return lesson && lesson !== text ? [text.slice(0, -lesson.length).trim(), lesson] : [text, ""];
+}
 
 /** [Indonesian sentence, lesson text left as written]. Unknown wording is returned unchanged as lesson text. */
 export function feedbackId(text: string): [string, string] {

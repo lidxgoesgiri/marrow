@@ -7,7 +7,7 @@ import { motion } from "motion/react";
 import { ConnectionBadge } from "@/components/connection-badge";
 import { StepConfidence } from "@/components/studio/step-confidence";
 import { StepRead } from "@/components/studio/step-read";
-import { StepRecall, wordCount } from "@/components/studio/step-recall";
+import { StepRecall, meaningWords } from "@/components/studio/step-recall";
 import { StepResults } from "@/components/studio/step-results";
 import type { Lesson, Method } from "@/components/studio/types";
 import {
@@ -167,6 +167,13 @@ export function Studio() {
     headingRef.current?.focus();
   }, [step]);
 
+  // Results open at their heading, so the two scores are on the first screen of a phone,
+  // also when a sample link grades straight away.
+  const resultsReady = step === 4 && graded !== null && !busy;
+  useEffect(() => {
+    if (resultsReady) headingRef.current?.scrollIntoView({ block: "start" });
+  }, [resultsReady]);
+
   async function repair(conceptId: string, answer: string): Promise<string | null> {
     if (!graded) return null;
     try {
@@ -189,7 +196,7 @@ export function Studio() {
       return goToStep(2);
     }
     if (step === 2) {
-      if (wordCount(text) < 4) {
+      if (meaningWords(text) < 4) {
         setErrors({ recall: t.studio.errRecall });
         textRef.current?.focus();
         return;
@@ -307,7 +314,7 @@ export function Studio() {
             id="step-heading"
             ref={headingRef}
             tabIndex={-1}
-            className="mt-1 text-2xl font-bold sm:text-3xl"
+            className="mt-1 scroll-mt-24 text-2xl font-bold sm:text-3xl"
           >
             {t.studio.headings[step]}
           </h2>

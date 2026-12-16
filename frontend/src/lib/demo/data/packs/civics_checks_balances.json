@@ -11,8 +11,17 @@
       "plain_definition": "Government power is split into three branches, so no single group holds all of it.",
       "weight": 2,
       "key_terms": [
-        {"term": "three", "aliases": ["3", "separation of powers"]},
-        {"term": "branches", "aliases": []}
+        {
+          "term": "three",
+          "aliases": [
+            "3",
+            "separation of powers"
+          ]
+        },
+        {
+          "term": "branches",
+          "aliases": []
+        }
       ],
       "micro_check": {
         "prompt": "How is power divided in many democracies?",
@@ -25,13 +34,39 @@
       "plain_definition": "The legislative branch, such as a parliament or congress, makes the laws.",
       "weight": 2,
       "key_terms": [
-        {"term": "legislative", "aliases": ["legislature", "parliament", "congress", "lawmakers"]},
-        {"term": "makes laws", "aliases": ["writes laws", "passes laws", "creates laws", "law making"]}
+        {
+          "term": "legislative",
+          "aliases": [
+            "legislature",
+            "parliament",
+            "congress",
+            "lawmakers"
+          ]
+        },
+        {
+          "term": "makes laws",
+          "aliases": [
+            "writes laws",
+            "passes laws",
+            "creates laws",
+            "law making"
+          ]
+        }
       ],
       "micro_check": {
         "prompt": "Which branch makes the laws?",
         "plain_hint": "The legislative branch, such as a parliament or congress, makes the laws."
-      }
+      },
+      "misconceptions": [
+        "president makes laws",
+        "executive makes laws",
+        "courts make laws",
+        "judicial makes laws",
+        "judges make laws",
+        "congress carries out",
+        "congress interprets",
+        "parliament carries out"
+      ]
     },
     {
       "id": "executive",
@@ -39,13 +74,39 @@
       "plain_definition": "The executive branch, led by a president or prime minister, carries out the laws.",
       "weight": 2,
       "key_terms": [
-        {"term": "executive", "aliases": ["president", "prime minister"]},
-        {"term": "carries out", "aliases": ["carry out", "enforces", "executes", "applies", "implements", "runs"]}
+        {
+          "term": "executive",
+          "aliases": [
+            "president",
+            "prime minister"
+          ]
+        },
+        {
+          "term": "carries out",
+          "aliases": [
+            "carry out",
+            "enforces",
+            "executes",
+            "applies",
+            "implements",
+            "runs"
+          ]
+        }
       ],
       "micro_check": {
         "prompt": "What does the executive branch do with the laws?",
         "plain_hint": "The executive branch, led by a president or prime minister, carries out the laws."
-      }
+      },
+      "misconceptions": [
+        "courts carry out",
+        "courts carries out",
+        "congress carries out",
+        "congress carry out",
+        "courts enforce",
+        "president interprets",
+        "president makes laws",
+        "legislative carries out"
+      ]
     },
     {
       "id": "judicial",
@@ -53,13 +114,37 @@
       "plain_definition": "The courts interpret the laws and decide whether they follow the constitution.",
       "weight": 2,
       "key_terms": [
-        {"term": "judicial", "aliases": ["courts", "judges", "supreme court"]},
-        {"term": "interprets", "aliases": ["constitution", "constitutional", "unconstitutional"]}
+        {
+          "term": "judicial",
+          "aliases": [
+            "courts",
+            "judges",
+            "supreme court"
+          ]
+        },
+        {
+          "term": "interprets",
+          "aliases": [
+            "constitution",
+            "constitutional",
+            "unconstitutional"
+          ]
+        }
       ],
       "micro_check": {
         "prompt": "What do the courts do with the laws?",
         "plain_hint": "The courts interpret the laws and decide whether they follow the constitution."
-      }
+      },
+      "misconceptions": [
+        "courts ignore",
+        "courts make laws",
+        "courts carry out",
+        "courts carries out",
+        "congress interprets",
+        "president interprets",
+        "judges make laws",
+        "courts write laws"
+      ]
     },
     {
       "id": "checks",
@@ -67,8 +152,24 @@
       "plain_definition": "Each branch can check the others, for example with a veto. This is called checks and balances.",
       "weight": 3,
       "key_terms": [
-        {"term": "checks", "aliases": ["checks and balances", "balances", "limits"]},
-        {"term": "veto", "aliases": ["override", "impeach", "impeachment", "strike down", "struck down"]}
+        {
+          "term": "checks",
+          "aliases": [
+            "checks and balances",
+            "balances",
+            "limits"
+          ]
+        },
+        {
+          "term": "veto",
+          "aliases": [
+            "override",
+            "impeach",
+            "impeachment",
+            "strike down",
+            "struck down"
+          ]
+        }
       ],
       "micro_check": {
         "prompt": "Name one way a branch can limit another branch.",
@@ -81,7 +182,18 @@
       "plain_definition": "Checks and balances stop any one branch from becoming too powerful.",
       "weight": 3,
       "key_terms": [
-        {"term": "too powerful", "aliases": ["too much power", "abuse of power", "tyranny", "dictator", "dictatorship", "absolute power", "power grab"]}
+        {
+          "term": "too powerful",
+          "aliases": [
+            "too much power",
+            "abuse of power",
+            "tyranny",
+            "dictator",
+            "dictatorship",
+            "absolute power",
+            "power grab"
+          ]
+        }
       ],
       "micro_check": {
         "prompt": "Why do democracies use checks and balances?",
@@ -94,7 +206,10 @@
       "id": "checks-prevent-abuse",
       "cause_concept_id": "checks",
       "effect_concept_id": "purpose",
-      "connectors": ["so that", "so no"],
+      "connectors": [
+        "so that",
+        "so no"
+      ],
       "description": "Branches limiting each other stops any one branch from becoming too powerful."
     },
     {

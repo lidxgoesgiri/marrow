@@ -124,7 +124,7 @@
       "study_pack_id": "physics-ohms-law",
       "recall_text": "Voltage is not the push and current is not a flow of electrons. Resistance does not slow the current.",
       "expect": {
-        "blind_spots": [],
+        "blind_spots": ["voltage", "resistance"],
         "max_meaning": 63
       }
     }

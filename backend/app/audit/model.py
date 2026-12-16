@@ -60,6 +60,9 @@ class ConceptAuditItem(BaseModel):
     evidence_quote: str | None = Field(description="The learner's own sentence; never generated.")
     rescued_tokens: list[RescuedToken]
     plain_feedback: str
+    conflict: bool = Field(
+        default=False, description="The recall states this idea against the lesson."
+    )
 
 
 class CalibrationInsight(BaseModel):

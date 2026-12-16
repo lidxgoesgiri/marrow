@@ -1,5 +1,5 @@
 {
-  "rules_version": "marrow-v1.3",
+  "rules_version": "marrow-v1.4",
   "summary": {
     "cases": 32,
     "passed": 32,
@@ -38,8 +38,8 @@
       "label": "Correct spelling, missing or backwards ideas: no over-credit",
       "cases": 11,
       "passed": 11,
-      "mean_rigid": 44.8,
-      "mean_meaning": 47.2,
+      "mean_rigid": 43.4,
+      "mean_meaning": 45.7,
       "mean_delta": 2.4
     },
     {

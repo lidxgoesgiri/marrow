@@ -235,7 +235,9 @@ def test_pasted_lesson_masters_nothing_and_every_idea_is_reviewed():
     assert "word for word" in report.concept_results[0].plain_feedback
     sealed = SealedAudit(pack=pack, lesson_source="bundled", report=report)
     assert len(spaced_reviews(sealed, date(2026, 12, 16))) == 2 * len(pack.concepts)
-    assert "Mastered" not in build_proof_html(sealed, None, datetime(2026, 12, 16, tzinfo=UTC))
+    assert "Key terms found" not in build_proof_html(
+        sealed, None, datetime(2026, 12, 16, tzinfo=UTC)
+    )
 
 
 def test_a_word_the_lesson_uses_is_never_a_typo_of_a_key_term():
@@ -249,7 +251,7 @@ def test_backwards_relationship_earns_nothing_for_that_idea():
     report = audit(PHYSICS, "When the resistance goes up, the current goes up too.")
     inverse = concept(report, "inverse")
     assert inverse.status == "blind_spot" and inverse.matched_terms == []
-    assert inverse.plain_feedback.startswith("Check the direction")
+    assert inverse.plain_feedback.startswith("Check this idea")
     assert report.causal_links_matched == []
     assert report.rigid_baseline.score <= report.meaning_score
 
@@ -297,7 +299,7 @@ def test_a_short_sentence_that_states_a_direction_is_not_a_keyword_list():
 def test_a_reason_after_the_claim_does_not_excuse_a_backwards_answer():
     text = "Adding more resistance makes more current flow because voltage pushes harder."
     report = audit(PHYSICS, text)
-    assert concept(report, "inverse").plain_feedback.startswith("Check the direction")
+    assert concept(report, "inverse").plain_feedback.startswith("Check this idea")
     assert concept(report, "voltage").status == "mastered"
 
 
@@ -316,7 +318,7 @@ def test_text_without_any_key_term_is_not_called_a_keyword_list():
 def test_both_sides_going_down_is_backwards_too(text):
     inverse = concept(audit(PHYSICS, text), "inverse")
     assert inverse.status == "blind_spot"
-    assert inverse.plain_feedback.startswith("Check the direction")
+    assert inverse.plain_feedback.startswith("Check this idea")
 
 
 @pytest.mark.parametrize(

@@ -1261,6 +1261,11 @@ components:
         plain_feedback:
           type: string
           title: Plain Feedback
+        conflict:
+          type: boolean
+          title: Conflict
+          description: The recall states this idea against the lesson.
+          default: false
       type: object
       required:
       - concept_id
@@ -1308,6 +1313,16 @@ components:
           description: All must appear for the concept to count as mastered.
         micro_check:
           $ref: '#/components/schemas/MicroCheck'
+        misconceptions:
+          items:
+            type: string
+            maxLength: 60
+            minLength: 1
+          type: array
+          maxItems: 8
+          title: Misconceptions
+          description: Common wrong statements about this idea, a few words each. When the learner writes
+            one in a sentence, the idea earns no credit and stays open.
       type: object
       required:
       - id
@@ -1477,6 +1492,13 @@ components:
           - type: 'null'
           title: Learner Alias
           description: Optional, never stored.
+        base_date_iso:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Base Date Iso
+          description: The learner's local day, printed on the proof. Defaults to today (UTC).
       type: object
       required:
       - envelope

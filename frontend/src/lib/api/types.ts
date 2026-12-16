@@ -39,6 +39,8 @@ export interface RepairState {
   updated_score: number | null;
   score_gain: number;
   repaired_ids: string[];
+  /** Ideas whose key terms were only listed at first and were explained in practice. */
+  explained?: string[];
 }
 
 /** Mirrors backend `SealedAudit`: what repair and exports need, held by the browser. */

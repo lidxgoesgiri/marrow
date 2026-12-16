@@ -5,7 +5,7 @@ import { cpHead, pyStrip } from "./normalize";
 import { REVIEW_DAYS, isoDay, spacedReviews } from "./repair";
 
 const STATUS = {
-  mastered: ["✓", "Mastered"],
+  mastered: ["✓", "Key terms found"],
   partial: ["◐", "Partly explained"],
   blind_spot: ["△", "Blind spot"],
 } as const;
@@ -60,7 +60,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export function buildProofHtml(
   sealed: SealedAudit,
   learnerAlias: string | null,
-  generatedAt: Date,
+  day: string,
 ): string {
   const { pack, report, repair } = sealed;
   const alias = learnerAlias ? pyStrip(learnerAlias) : "";
@@ -72,7 +72,7 @@ export function buildProofHtml(
   ];
   if (repair.updated_score !== null) {
     rows.push(
-      `<tr><th scope="row">After micro-repair</th>` +
+      `<tr><th scope="row">After practice answers</th>` +
         `<td>${num(report.meaning_score)}% to ${num(repair.updated_score)}%</td></tr>`,
     );
   }
@@ -83,10 +83,19 @@ export function buildProofHtml(
   );
 
   const ideas = report.concept_results.map((item) => {
-    const repaired = repair.repaired_ids.includes(item.concept_id);
-    const [mark, word] = STATUS[repaired ? "mastered" : item.status];
-    const quote = item.evidence_quote ? `“${e(item.evidence_quote)}”` : "Not in the recall.";
-    return `<tr><td>${e(item.label)}</td><td>${mark} ${word}${repaired ? " after repair" : ""}</td><td>${quote}</td></tr>`;
+    const [mark, word] = STATUS[item.status];
+    const closer = Object.hasOwn(repair.covered, item.concept_id) && repair.covered[item.concept_id].length;
+    const after = repair.repaired_ids.includes(item.concept_id)
+      ? "✓ Key terms found in a practice answer"
+      : closer
+        ? "◐ Closer after a practice answer"
+        : "No change";
+    const quote = item.evidence_quote
+      ? `“${e(item.evidence_quote)}”`
+      : item.conflict
+        ? "Stated against the lesson."
+        : "Not in the first recall.";
+    return `<tr><td>${e(item.label)}</td><td>${mark} ${word}</td><td>${after}</td><td>${quote}</td></tr>`;
   });
   const rescued = report.rescued_tokens
     .map(
@@ -104,19 +113,22 @@ export function buildProofHtml(
         "and did not check the notes themselves.</p>"
       : "";
   const sample = pack.is_synthetic
-    ? '<p><span class="tag">Synthetic sample</span> This lesson and recall are a bundled synthetic ' +
-      "example. No real learner data.</p>"
+    ? '<p><span class="tag">Synthetic sample</span> This lesson is a bundled synthetic example, ' +
+      "not real course material.</p>"
     : "";
-  const day = `${pad(generatedAt.getUTCDate())} ${MONTHS[generatedAt.getUTCMonth()]} ${generatedAt.getUTCFullYear()}`;
+  // The learner's own calendar day ("2026-12-16"), not the server's or UTC's.
+  const [year, month, date] = day.split("-");
+  const printed = `${date} ${MONTHS[Number(month) - 1]} ${year}`;
   const parts = [
     '<!doctype html><html lang="en"><head><meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<title>Marrow study proof: ${e(pack.title)}</title><style>${CSS}</style></head><body><main>`,
     `<h1>Marrow study proof</h1><p>${e(pack.title)} · ${e(pack.subject)} · ` +
-      `${day}${who}</p>${sample}${origin}`,
+      `${e(printed)}${who}</p>${sample}${origin}`,
     `<h2>Scores</h2><table><tbody>${rows.join("")}</tbody></table>`,
-    '<h2>Key ideas</h2><table><thead><tr><th scope="col">Idea</th><th scope="col">Status</th>' +
-      `<th scope="col">In the learner's words</th></tr></thead><tbody>${ideas.join("")}</tbody></table>`,
+    '<h2>Key ideas</h2><table><thead><tr><th scope="col">Idea</th>' +
+      '<th scope="col">First recall</th><th scope="col">After practice</th>' +
+      `<th scope="col">From the first recall</th></tr></thead><tbody>${ideas.join("")}</tbody></table>`,
   ];
   if (rescued) {
     parts.push(
@@ -126,9 +138,10 @@ export function buildProofHtml(
   }
   if (links) parts.push(`<h2>Cause and effect explained</h2><ul>${links}</ul>`);
   parts.push(
-    "<h2>What this proof means</h2><p>Marrow checks whether the key ideas of a lesson appear in " +
-      "the learner's own words. It forgives spelling, handwriting scans, and Indonesian or Spanish " +
-      "words. It is a study aid, not an official grade.</p>" +
+    "<h2>What this proof means</h2><p>Marrow checks whether the key terms of each idea appear in " +
+      "the learner's own words. It reads past spelling, handwriting scans, and Indonesian or " +
+      "Spanish words. It does not check the reasoning, and practice answers are not stored here. " +
+      "It is a study aid, not an official grade.</p>" +
       `<p>Rules ${e(report.rules_version)} · Audit ${e(report.audit_id)}</p></main></body></html>`,
   );
   return parts.join("");
@@ -182,7 +195,7 @@ export function buildReviewIcs(sealed: SealedAudit, baseDate: string, now: Date)
   for (const days of REVIEW_DAYS) {
     const steps = reviews
       .filter((r) => r.interval_days === days)
-      .map((r) => `- ${r.label}: ${r.prompt}`);
+      .map((r) => `- ${r.prompt}`);
     const description =
       "Recall from memory first, then check your notes.\n" +
       (steps.length ? steps : ["- Recall the whole lesson from memory."]).join("\n");

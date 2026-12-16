@@ -1,0 +1,342 @@
+{
+ "note": "Synthetic practice answers and recalls that look for wrong ideas passing and right ideas failing. Written for this test; none comes from a real learner.",
+ "repairs": [
+  {
+   "id": "M1",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "glucose gets split in the sitoplasm first. that is glycolisis",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "M2",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose is never split during glycolysis in the cytoplasm.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "M3",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "glucose glycolysis cytoplasm",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "M4",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "It splits into two molecules of pyruvate.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "M5",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two molecules of pyruvate.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "M6",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glycolysis produces glucose in the cytoplasm.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "M7",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glycolysis splits glucose in the cytoplasm.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "M8",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glukosa dipecah menjadi dua molekul piruvat di sitoplasma.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "S1",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "The courts decide if laws follow the constitution.",
+   "score_after": 79,
+   "status_after": "mastered"
+  },
+  {
+   "id": "S2",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "The courts ignore the constitution.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "B1",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "hambatan bikin arus jadi lambat",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "B2",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "Resistance never slows the current down.",
+   "score_after": 92,
+   "status_after": "partial"
+  },
+  {
+   "id": "M9",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "It is not in the mitochondria yet, glucose gets split into pyruvate first.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "S3",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "So that one branch does not get too powerful.",
+   "score_after": 86,
+   "status_after": "mastered"
+  }
+ ],
+ "recalls": [
+  {
+   "id": "C1",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches. Congress makes laws. The president carries out laws. The courts interpret laws under the constitution. Each branch checks the others with a veto so no branch gets too powerful.",
+   "meaning": 100,
+   "key_terms_found": [
+    "three-branches",
+    "legislative",
+    "executive",
+    "judicial",
+    "checks",
+    "purpose"
+   ],
+   "conflicts": [],
+   "reviews": 0
+  },
+  {
+   "id": "C2",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches. The president makes laws. The courts carry out laws. Congress interprets laws under the constitution. Each branch checks the others with a veto so no branch gets too powerful.",
+   "meaning": 57,
+   "key_terms_found": [
+    "three-branches",
+    "checks",
+    "purpose"
+   ],
+   "conflicts": [
+    "legislative",
+    "executive",
+    "judicial"
+   ],
+   "reviews": 6
+  },
+  {
+   "id": "P1",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage equals current multiplied by resistance.",
+   "meaning": 64,
+   "key_terms_found": [
+    "ohms-law"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "P2",
+   "pack": "physics-ohms-law",
+   "recall": "Current equals voltage multiplied by resistance.",
+   "meaning": 39,
+   "key_terms_found": [],
+   "conflicts": [
+    "ohms-law"
+   ],
+   "reviews": 10
+  },
+  {
+   "id": "P3",
+   "pack": "physics-ohms-law",
+   "recall": "If the resistance goes up, the current goes down.",
+   "meaning": 51,
+   "key_terms_found": [
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "P4",
+   "pack": "physics-ohms-law",
+   "recall": "If the resistance goes up, the current goes up.",
+   "meaning": 26,
+   "key_terms_found": [],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 10
+  },
+  {
+   "id": "P5",
+   "pack": "physics-ohms-law",
+   "recall": "A bigger resistor lets a larger current through.",
+   "meaning": 20,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10
+  },
+  {
+   "id": "P6",
+   "pack": "physics-ohms-law",
+   "recall": "The current is the flow of the electrons.",
+   "meaning": 15,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10
+  },
+  {
+   "id": "P7",
+   "pack": "physics-ohms-law",
+   "recall": "Jika hambatan turun, arus turun.",
+   "meaning": 26,
+   "key_terms_found": [],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 10
+  },
+  {
+   "id": "P8",
+   "pack": "physics-ohms-law",
+   "recall": "Jika hambatan turun, arus naik.",
+   "meaning": 51,
+   "key_terms_found": [
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "F1",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go into a cell. Mitochondria release energy stored as ATP. Carbon dioxide and water come out. Glycolysis splits glucose in the cytoplasm.",
+   "meaning": 100,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria",
+    "atp-energy",
+    "waste-products",
+    "glycolysis"
+   ],
+   "conflicts": [],
+   "reviews": 0
+  },
+  {
+   "id": "F2",
+   "pack": "biology-respiration",
+   "recall": "Carbon dioxide and water go into a cell. Mitochondria release energy stored as ATP. Glucose and oxygen come out. Glycolysis splits glucose in the cytoplasm.",
+   "meaning": 62,
+   "key_terms_found": [
+    "mitochondria",
+    "atp-energy",
+    "glycolysis"
+   ],
+   "conflicts": [
+    "inputs",
+    "waste-products"
+   ],
+   "reviews": 4
+  },
+  {
+   "id": "F3",
+   "pack": "biology-respiration",
+   "recall": "Glukows and oxijenn go into a cell. Mitacondriya release energy stored as ATP. Carbon dioxide and water come out. Glykolisis splits glucose in the cytoplasm.",
+   "meaning": 100,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria",
+    "atp-energy",
+    "waste-products",
+    "glycolysis"
+   ],
+   "conflicts": [],
+   "reviews": 0
+  },
+  {
+   "id": "K1",
+   "pack": "biology-respiration",
+   "recall": "glucose oxygen mitochondria powerhouse energy ATP carbon dioxide water glycolysis cytoplasm split",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10
+  },
+  {
+   "id": "P9",
+   "pack": "physics-ohms-law",
+   "recall": "Resistance speeds up the current, and voltage is the push that drives it.",
+   "meaning": 58,
+   "key_terms_found": [
+    "voltage"
+   ],
+   "conflicts": [
+    "resistance"
+   ],
+   "reviews": 8
+  },
+  {
+   "id": "P10",
+   "pack": "physics-ohms-law",
+   "recall": "With less resistance the current is not smaller, it is bigger.",
+   "meaning": 51,
+   "key_terms_found": [
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "F4",
+   "pack": "biology-respiration",
+   "recall": "Glucose is never split during glycolysis in the cytoplasm. Mitochondria release energy stored as ATP.",
+   "meaning": 58,
+   "key_terms_found": [
+    "mitochondria",
+    "atp-energy"
+   ],
+   "conflicts": [
+    "glycolysis"
+   ],
+   "reviews": 6
+  },
+  {
+   "id": "C3",
+   "pack": "civics-checks-balances",
+   "recall": "The president does not make laws. Congress makes laws and the courts interpret them, so no branch gets too powerful.",
+   "meaning": 64,
+   "key_terms_found": [
+    "legislative",
+    "judicial",
+    "purpose"
+   ],
+   "conflicts": [],
+   "reviews": 6
+  }
+ ]
+}

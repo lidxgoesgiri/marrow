@@ -16,11 +16,11 @@ describe("HTML study proof", () => {
   it("escapes a tampered saved score", () => {
     const sealed = sealedFor("maya");
     const tampered = { ...sealed, report: { ...sealed.report, meaning_score: "<img src=x>" as unknown as number } };
-    expect(buildProofHtml(tampered, null, NOW)).not.toContain("<img");
+    expect(buildProofHtml(tampered, null, "2026-12-14")).not.toContain("<img");
   });
 
   it("is small, self-contained and escaped", () => {
-    const html = buildProofHtml(sealedFor("maya"), "<script>alert(1)</script>", NOW);
+    const html = buildProofHtml(sealedFor("maya"), "<script>alert(1)</script>", "2026-12-14");
     expect(new TextEncoder().encode(html).length).toBeLessThan(15_000);
     expect(html).not.toContain("<script");
     expect(html).toContain("&lt;script&gt;");
@@ -35,9 +35,9 @@ describe("HTML study proof", () => {
     const { sealed } = applyRepairs(sealedFor("maya"), [
       { concept_id: "glycolysis", answer_text: "glucose is split in the sitoplasm, glycolisis" },
     ]);
-    const html = buildProofHtml(sealed, null, NOW);
+    const html = buildProofHtml(sealed, null, "2026-12-14");
     expect(html).toContain("85% to 100%");
-    expect(html).toContain("Mastered after repair");
+    expect(html).toContain("Key terms found in a practice answer");
   });
 });
 
@@ -67,5 +67,17 @@ describe("spaced review calendar", () => {
 
   it("rejects a malformed day", () => {
     expect(() => buildReviewIcs(sealedFor("sam"), "2026-02-30", NOW)).toThrow();
+  });
+});
+
+describe("HTML study proof wording", () => {
+  it("says a backwards idea was stated the other way round, and prints the given day", () => {
+    const pack = findPack("physics-ohms-law")!;
+    const report = auditRecall(pack, "Less resistance means less current.", "keyboard", 50);
+    const repair = { covered: {}, updated_score: null, score_gain: 0, repaired_ids: [] };
+    const html = buildProofHtml({ pack, lesson_source: "bundled", report, repair }, null, "2026-12-16");
+    expect(html).toContain("Stated against the lesson.");
+    expect(html).toContain("16 December 2026");
+    expect(html).not.toContain("lesson and recall are");
   });
 });
