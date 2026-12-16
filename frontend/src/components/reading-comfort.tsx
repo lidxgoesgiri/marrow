@@ -26,9 +26,10 @@ export function ReadingComfort() {
   return (
     <Sheet onOpenChange={(open) => open && void checkServer()}>
       <SheetTrigger asChild>
-        <Button variant="outline">
+        <Button variant="outline" className="min-w-11">
           <BookOpenText aria-hidden />
-          {t.comfort.trigger}
+          {/* Phones show the icon alone; the name stays for screen readers. */}
+          <span className="sr-only sm:not-sr-only">{t.comfort.trigger}</span>
         </Button>
       </SheetTrigger>
       <SheetContent className="overflow-y-auto overscroll-contain text-base data-[side=right]:w-full data-[side=right]:sm:max-w-md">

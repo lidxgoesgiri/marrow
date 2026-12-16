@@ -14,6 +14,14 @@ class MicroCheck(BaseModel):
     plain_hint: str = Field(
         min_length=1, max_length=400, description="Supportive explanation shown after an attempt."
     )
+    accepts: list[Phrase] = Field(
+        default_factory=list,
+        max_length=24,
+        description="What an answer to this question has to say, a word or two each: the "
+        "action or the thing asked for. With a list, a practice answer closes the idea only "
+        "when it says one of these; naming another key term is not enough. Without one, any "
+        "key term the question did not give away counts.",
+    )
 
 
 class KeyTerm(BaseModel):
@@ -46,9 +54,15 @@ class ConceptNode(BaseModel):
     micro_check: MicroCheck
     misconceptions: list[Phrase] = Field(
         default_factory=list,
-        max_length=8,
+        max_length=16,
         description="Common wrong statements about this idea, a few words each. When the "
         "learner writes one in a sentence, the idea earns no credit and stays open.",
+    )
+    counts: list[int] = Field(
+        default_factory=list,
+        max_length=4,
+        description="Numbers that are right in front of one of this idea's key terms, such "
+        "as 2 for two pyruvate. Any other number there earns no credit. Empty: not checked.",
     )
 
 

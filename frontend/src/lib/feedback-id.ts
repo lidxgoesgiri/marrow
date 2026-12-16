@@ -27,6 +27,14 @@ const RULES: [RegExp, (m: RegExpMatchArray) => [string, string]][] = [
     /^Those are key words of this idea\. Now say it as a full sentence, the way you would explain it to a friend\.$/,
     () => ["Itu kata kunci gagasan ini. Sekarang ucapkan dalam kalimat utuh, seperti menjelaskan kepada teman.", ""],
   ],
+  [
+    /^That is fine\. Open the hint, read it once, then say the idea in your own words\.$/,
+    () => ["Tidak apa-apa. Buka petunjuk, baca sekali, lalu ucapkan gagasannya dengan kata-katamu sendiri.", ""],
+  ],
+  [
+    /^You named a key term\. Now answer the question in a sentence: (.+)$/,
+    (m) => ["Kamu menyebut satu istilah kunci. Sekarang jawab pertanyaannya dalam satu kalimat:", m[1]],
+  ],
   [/^Fixed\. You now cover every part of this idea\.$/, () => ["Sudah benar. Kamu kini mencakup semua bagian gagasan ini.", ""]],
   [
     /^Fixed\. You now cover every part of this idea\. Marrow read “(.+)” as “(.+)”\.$/,

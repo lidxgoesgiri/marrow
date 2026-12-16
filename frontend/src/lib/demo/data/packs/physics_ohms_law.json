@@ -90,7 +90,18 @@
       ],
       "micro_check": {
         "prompt": "What does resistance do to the current?",
-        "plain_hint": "Resistance slows the current down, like a narrow pipe slows water."
+        "plain_hint": "Resistance slows the current down, like a narrow pipe slows water.",
+        "accepts": [
+          "slows",
+          "reduces",
+          "opposes",
+          "limits",
+          "blocks",
+          "resists",
+          "slower",
+          "harder",
+          "memperlambat"
+        ]
       },
       "misconceptions": [
         "resistance speed up",

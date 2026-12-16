@@ -6,10 +6,12 @@ from app.audit.envelope import RepairState, SealedAudit
 from app.audit.model import ConceptStatus
 from app.audit.semantic_engine import (
     ARTICLES,
+    answers_question,
     copied_from_lesson,
     grade,
     misstated,
     reversed_ideas,
+    unsure_sentences,
     weighted_percent,
 )
 from app.audit.service import collect_rescues, half_up, reversed_feedback
@@ -33,16 +35,22 @@ def _status(concept: ConceptNode, covered: list[str], unexplained: bool = False)
     return "partial" if covered else "blind_spot"
 
 
-def _feedback(concept: ConceptNode, covered: list[str], rescued: list) -> str:
-    missing = [kt.term for kt in concept.key_terms if kt.term not in covered]
-    if not missing:
+# Words that say the learner met a term, not what it does: "I remember the mitochondria".
+FILLER = frozenset("i we remember recall know think like saya aku ingat tahu".split())
+UNSURE_FEEDBACK = "That is fine. Open the hint, read it once, then say the idea in your own words."
+NAMED_FEEDBACK = "You named a key term. Now answer the question in a sentence: {prompt}"
+
+
+def _feedback(concept: ConceptNode, after: ConceptStatus, found: bool, rescued: list) -> str:
+    """Words for a decision already made: "Fixed" only when the idea is closed."""
+    if after == "mastered":
         fixed = "Fixed. You now cover every part of this idea."
         if rescued:
             return (
                 f"{fixed} Marrow read “{rescued[0].learner_token}” as “{rescued[0].matched_term}”."
             )
         return fixed
-    if covered:
+    if found and after == "partial":
         return f"Closer. Part of this idea is still missing. Hint: {concept.micro_check.plain_hint}"
     return f"Not yet. Hint: {concept.micro_check.plain_hint}"
 
@@ -75,21 +83,44 @@ def apply_repairs(
         elif copied_from_lesson(pack, tokens, min_tokens=COPY_MIN_WORDS):
             feedback = "That matches the hint word for word. Try saying it in your own words."
         else:
-            graded = grade(pack, answer.answer_text, tokens, "marrow").concepts
+            # "I do not know what glycolysis means" names a term and states nothing.
+            unsure = unsure_sentences(tokens)
+            said = [t for t in tokens if t.sentence not in unsure]
+            graded = grade(pack, answer.answer_text, said, "marrow").concepts
             found = next(g for g in graded if g.concept.id == concept.id)
             strict = next(
                 g
-                for g in grade(pack, answer.answer_text, tokens, "rigid").concepts
+                for g in grade(pack, answer.answer_text, said, "rigid").concepts
                 if g.concept.id == concept.id
             )
             single = {h.start for g in graded for h in g.hits if " " not in h.surface.strip()}
             conflict = found.denied or concept.id in (
-                reversed_ideas(graded, tokens) | misstated(pack, tokens)
+                reversed_ideas(graded, said) | misstated(pack, said)
             )
+            answered = answers_question(concept, found, said)
             if conflict:
                 feedback = reversed_feedback(concept.plain_definition)
-            elif all(t.start in single or t.norm in ARTICLES for t in tokens):
+            elif unsure and not found.hits and not answered:
+                feedback = UNSURE_FEEDBACK
+            elif not answered and all(
+                t.start in single or t.norm in ARTICLES or t.norm in FILLER for t in said
+            ):
                 feedback = LISTED_FEEDBACK
+            elif answered is False:
+                # The question asks what happens; a key term alone does not say it.
+                feedback = (
+                    NAMED_FEEDBACK.format(prompt=concept.micro_check.prompt)
+                    if found.hits
+                    else _feedback(concept, before, False, [])
+                )
+            elif answered:
+                unexplained.discard(concept.id)
+                covered[concept.id] = [kt.term for kt in concept.key_terms]
+                rescued = collect_rescues(
+                    [(hit, found) for hit in found.hits],
+                    {(concept.id, t) for t in strict.covered},
+                )
+                feedback = _feedback(concept, "mastered", True, rescued)
             else:
                 # The question already names some terms ("...in the cytoplasm?"): an answer
                 # that adds something of its own does not have to repeat them.
@@ -117,7 +148,12 @@ def apply_repairs(
                     [(hit, found) for hit in found.hits],
                     {(concept.id, t) for t in strict.covered},
                 )
-                feedback = _feedback(concept, covered[concept.id], rescued)
+                feedback = _feedback(
+                    concept,
+                    _status(concept, covered[concept.id], concept.id in unexplained),
+                    bool(found.covered),
+                    rescued,
+                )
         outcomes.append(
             RepairOutcome(
                 concept_id=concept.id,

@@ -135,11 +135,6 @@ export const MESSAGES = {
       limitsLink: "Read accessibility & limits",
       artCaption:
         "Switch freely between paper photos, voice dictation, and keyboard — every channel feeds the same fair audit.",
-      trust: {
-        benchmark: "benchmark cases pass",
-        login: { value: "0", label: "logins or accounts" },
-        offline: { value: "100%", label: "of grading works offline" },
-      },
       showcase: {
         title: "From a paper note to proof of understanding",
         lead: "Photograph a handwritten recall. Marrow reads it on your device, keeps the learner’s own words, and shows why each one counted.",
@@ -306,7 +301,8 @@ export const MESSAGES = {
         titleLabel: "Lesson title",
         titlePlaceholder: "e.g. Photosynthesis",
         notesLabel: "Your notes",
-        notesHint: "Paste plain sentences. Marrow picks up to 5 key ideas to check.",
+        notesHint:
+          "Paste plain sentences. Marrow picks up to 5 key ideas to check. When connected, your notes go to Marrow’s own server to build the questions and are not saved there.",
         notesPlaceholder: "Paste a few paragraphs from your class notes…",
         chooseFile: "Or choose a PDF or text file",
         chosenFile: (name: string) => `Chosen: ${name}`,
@@ -321,7 +317,7 @@ export const MESSAGES = {
       },
       recall: {
         hiddenPrefix: "Notes are hidden. Share what you remember about ",
-        hiddenSuffix: ". Spelling mistakes and messy handwriting will not lower your score.",
+        hiddenSuffix: ". Marrow recognizes many spelling and scanning errors. Check the transcript before grading.",
         tabsAria: "How you will recall",
         tabKeyboard: "Keyboard",
         tabPhoto: "Paper photo",
@@ -557,7 +553,7 @@ export const MESSAGES = {
       colMarrow: "Marrow",
       q5Evidence: [
         "Scores are averages per group of synthetic recalls written by the team, not results from learners.",
-        "A practice answer that adds the missing key terms raises the score: Maya’s sample goes from 85% to 100%.",
+        "A practice answer that says what the question asks for raises the score: Maya’s sample goes from 85% to 100%. An answer that only names a term, says “I do not know”, or goes against the lesson stays open.",
         "The confidence check shows over- and under-confidence, such as Sam feeling 90% sure of a 64% recall.",
       ],
       knownLimitsTitle: "Known limits",
@@ -565,7 +561,7 @@ export const MESSAGES = {
         "Reading handwriting online uses Google’s free Gemini service, which may use photos to improve its products. Marrow only offers online reading when configured on the server, asks before sending a photo, and defaults to on-device reading.",
         "On-device photo reading struggles with joined-up or messy handwriting. Always check the transcript before grading.",
         "Voice dictation depends on the browser: some browsers do not offer it, and some, like Chrome, send the audio to their own servers. Each recording listens for one language at a time.",
-        "Marrow checks key terms and simple links between ideas, not full reasoning. It can miss a correct idea phrased in an unusual way, and a look-alike word can still be read as a key term. It catches a wrong statement only in set forms: a backwards direction in one sentence (“more resistance, more current”), a denied key word (“glucose is never split”), and a short list of common misconceptions written for the three bundled lessons. Lessons built from your own notes have no such list, so “Key terms found” means the terms are there, not that the reasoning was checked.",
+        "Marrow checks key terms and simple links between ideas, not full reasoning. It can miss a correct idea phrased in an unusual way, and a look-alike word can still be read as a key term. It catches a wrong statement only in set forms: a backwards direction in one sentence (“more resistance, more current”), a denied key word (“glucose is never split”), and a short list of common misconceptions written for the three bundled lessons. Three practice questions in the bundled lessons also check that the answer says what happens, from a fixed word list, so a correct answer in unusual words can stay open. Lessons built from your own notes have no such lists, so “Key terms found” means the terms are there, not that the reasoning was checked.",
         "Indonesian and Spanish support is a fixed list of 164 study words, chosen for the sample lessons.",
         "Automated checks find only part of all accessibility problems, and Marrow has not yet been tested with screen reader users.",
         "Every learner, recall, and photo in this demo is synthetic. Results signed by the server expire after 24 hours; after that, fixes continue on the device.",
@@ -706,11 +702,6 @@ export const MESSAGES = {
       limitsLink: "Baca aksesibilitas & batasan",
       artCaption:
         "Berpindah bebas antara foto kertas, dikte suara, dan papan ketik — semua jalur masuk ke penilaian adil yang sama.",
-      trust: {
-        benchmark: "kasus uji lulus",
-        login: { value: "0", label: "login atau akun" },
-        offline: { value: "100%", label: "penilaian tetap jalan offline" },
-      },
       showcase: {
         title: "Dari catatan kertas ke bukti pemahaman",
         lead: "Foto catatan tulisan tangan. Marrow membacanya di perangkatmu, mempertahankan kata-kata asli pelajar, dan menunjukkan alasan tiap kata dihitung.",
@@ -878,7 +869,8 @@ export const MESSAGES = {
         titleLabel: "Judul pelajaran",
         titlePlaceholder: "mis. Fotosintesis",
         notesLabel: "Catatanmu",
-        notesHint: "Tempel kalimat sederhana. Marrow mengambil hingga 5 gagasan utama untuk diuji.",
+        notesHint:
+          "Tempel kalimat sederhana. Marrow mengambil hingga 5 gagasan utama untuk diuji. Saat terhubung, catatanmu dikirim ke server Marrow sendiri untuk membuat pertanyaan dan tidak disimpan di sana.",
         notesPlaceholder: "Tempel beberapa paragraf catatan kelasmu di sini…",
         chooseFile: "Atau pilih file PDF / teks",
         chosenFile: (name: string) => `Terpilih: ${name}`,
@@ -893,7 +885,7 @@ export const MESSAGES = {
       },
       recall: {
         hiddenPrefix: "Catatan disembunyikan. Ceritakan apa yang kamu ingat tentang ",
-        hiddenSuffix: ". Salah eja dan tulisan kurang rapi tidak akan mengurangi nilaimu.",
+        hiddenSuffix: ". Marrow mengenali banyak salah eja dan salah baca pindaian. Periksa teksnya sebelum dinilai.",
         tabsAria: "Cara kamu mengingat",
         tabKeyboard: "Ketik",
         tabPhoto: "Foto kertas",
@@ -1129,7 +1121,7 @@ export const MESSAGES = {
       colMarrow: "Marrow",
       q5Evidence: [
         "Skor adalah rata-rata tiap kelompok ingatan sintetis buatan tim, bukan hasil dari pelajar.",
-        "Jawaban latihan yang menambah istilah kunci yang hilang menaikkan skor: sampel Maya naik dari 85% menjadi 100%.",
+        "Jawaban latihan yang menjawab isi pertanyaan menaikkan skor: sampel Maya naik dari 85% menjadi 100%. Jawaban yang hanya menyebut istilah, berkata “saya tidak tahu”, atau bertentangan dengan pelajaran tetap terbuka.",
         "Uji keyakinan menampilkan terlalu yakin atau kurang yakin, seperti Sam yang merasa 90% yakin atas skor 64%.",
       ],
       knownLimitsTitle: "Batasan yang diketahui",
@@ -1137,7 +1129,7 @@ export const MESSAGES = {
         "Pembacaan tulisan tangan online memakai layanan gratis Google Gemini yang dapat menggunakan foto untuk meningkatkan produknya. Marrow hanya menampilkan opsi online jika aktif di server, meminta izin terlebih dahulu, dan mengutamakan baca di perangkat.",
         "Pembacaan foto di perangkat masih kesulitan dengan tulisan sambung atau sangat berantakan. Selalu periksa teks sebelum dinilai.",
         "Dikte suara bergantung pada dukungan browser: beberapa browser tidak menyediakannya, dan browser seperti Chrome mengirim audio ke servernya. Tiap rekaman mendengarkan satu bahasa per sesi.",
-        "Marrow memeriksa istilah kunci dan hubungan sederhana antar-gagasan, bukan penalaran penuh. Ide benar dengan ungkapan sangat berbeda bisa terlewat, dan kata yang mirip masih bisa terbaca sebagai istilah kunci. Pernyataan keliru hanya tertangkap dalam bentuk tertentu: arah terbalik dalam satu kalimat (“hambatan naik, arus naik”), kata kunci yang disangkal (“glukosa tidak pernah dipecah”), dan daftar pendek miskonsepsi umum untuk tiga pelajaran bawaan. Pelajaran dari catatanmu sendiri tidak punya daftar itu, jadi “Istilah kunci ditemukan” berarti istilahnya ada, bukan penalarannya sudah diperiksa.",
+        "Marrow memeriksa istilah kunci dan hubungan sederhana antar-gagasan, bukan penalaran penuh. Ide benar dengan ungkapan sangat berbeda bisa terlewat, dan kata yang mirip masih bisa terbaca sebagai istilah kunci. Pernyataan keliru hanya tertangkap dalam bentuk tertentu: arah terbalik dalam satu kalimat (“hambatan naik, arus naik”), kata kunci yang disangkal (“glukosa tidak pernah dipecah”), dan daftar pendek miskonsepsi umum untuk tiga pelajaran bawaan. Tiga pertanyaan latihan pada pelajaran bawaan juga memeriksa apakah jawaban menyebut apa yang terjadi, memakai daftar kata tetap, sehingga jawaban benar dengan kata yang tidak biasa bisa tetap terbuka. Pelajaran dari catatanmu sendiri tidak punya daftar itu, jadi “Istilah kunci ditemukan” berarti istilahnya ada, bukan penalarannya sudah diperiksa.",
         "Dukungan istilah bahasa Indonesia dan Spanyol berupa daftar tetap 164 istilah belajar yang dipilih untuk pelajaran contoh.",
         "Pemeriksaan otomatis hanya menemukan sebagian masalah aksesibilitas, dan Marrow belum diuji langsung bersama pengguna pembaca layar.",
         "Seluruh pelajar, teks ingatan, dan foto dalam demo ini bersifat sintetis. Hasil bertanda tangan server berlaku 24 jam; setelah itu perbaikan berlanjut lokal di perangkat.",

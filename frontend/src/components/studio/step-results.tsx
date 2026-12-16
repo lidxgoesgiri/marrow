@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -43,6 +43,7 @@ import type {
 } from "@/lib/api/types";
 import { proofHtml, reviewIcs, saveFile, type Graded } from "@/lib/grading";
 import { useT } from "@/lib/i18n";
+import { stopSpeaking } from "@/lib/speech";
 import { todayIso } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -92,6 +93,33 @@ export function StepResults({
         (item) => item.status !== "mastered" && !outcomes[item.concept_id]?.repaired,
       );
 
+  // What is read aloud follows the result as it stands now: the latest score, then the question
+  // of the next open idea. The lesson's answer is never part of it.
+  const next = openIdeas[0] && concepts.get(openIdeas[0].concept_id)?.micro_check.prompt;
+  const attempted = Object.keys(outcomes).length > 0;
+  const spoken = [
+    report.tts_summary.replace(/ Next, (practice this idea|answer this question): .*$/, ""),
+    repair.updated_score != null && repair.score_gain > 0
+      ? `After your practice answers, the score is ${repair.updated_score} percent.`
+      : "",
+    flags.length ? "" : next ? `Next, answer this question: ${next}` : attempted ? "No idea is left open." : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  // A result that changed makes the reading in progress out of date.
+  useEffect(() => () => stopSpeaking(), [spoken]);
+
+  // When an answer closes an idea its form goes away: move on to the next question, or to the
+  // summary when none is left, so keyboard and screen reader users are not dropped at the top.
+  const openCount = useRef(openIdeas.length);
+  const nextId = openIdeas[0]?.concept_id;
+  useEffect(() => {
+    if (openIdeas.length < openCount.current) {
+      document.getElementById(nextId ? `answer-${nextId}` : "res-summary")?.focus();
+    }
+    openCount.current = openIdeas.length;
+  }, [openIdeas.length, nextId]);
+
   return (
     <div className="grid gap-10">
       {notice && (
@@ -102,7 +130,7 @@ export function StepResults({
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
-        <p className="tabular-nums text-lg font-bold">
+        <p id="res-summary" tabIndex={-1} className="tabular-nums rounded-md text-lg font-bold">
           {t.studio.results.summaryLine(report.rigid_baseline.score, repair.updated_score ?? report.meaning_score)}
         </p>
         {openIdeas.length > 0 && (
@@ -139,11 +167,7 @@ export function StepResults({
           </h3>
           <SpeakButton
             id="feedback"
-            text={
-              repair.updated_score != null && repair.score_gain > 0
-                ? `${report.tts_summary} After your practice answers, the score is ${repair.updated_score} percent.`
-                : report.tts_summary
-            }
+            text={spoken}
             label={t.studio.results.readFeedback}
             lang="en-US"
           />
@@ -301,10 +325,19 @@ function ConceptCard({
       {copied ? (
         <p>{t.studio.results.copiedCardNote}</p>
       ) : (
-        !outcome && <Feedback text={item.plain_feedback} question={open} />
+        !outcome && (
+          <Feedback text={item.plain_feedback} question={open} hint={concept?.micro_check.plain_hint} />
+        )
       )}
 
-      {outcome && <Feedback text={outcome.feedback} className="font-bold" question={open} />}
+      {outcome && (
+        <Feedback
+          text={outcome.feedback}
+          className="font-bold"
+          question={open}
+          hint={concept?.micro_check.plain_hint}
+        />
+      )}
 
       {needsRepair && concept && (
         <form
@@ -499,23 +532,35 @@ function Exports({
 }
 
 /** An engine sentence in the interface language; the part quoted from the lesson stays English. */
-function Feedback({ text, className, question = null }: { text: string; className?: string; question?: string | null }) {
+function Feedback({
+  text,
+  className,
+  question = null,
+  hint,
+}: {
+  text: string;
+  className?: string;
+  question?: string | null;
+  hint?: string;
+}) {
   const { t } = useT();
   const [lead, lesson] = t.studio.results.feedback(text);
   // While an idea is still open, the lesson's own answer waits behind a hint the learner asks for.
-  // When the lesson part is the question itself, the card already shows it.
-  if (question && lead && lesson) {
-    const sentence = lead.replace(/\s*[^.!?]*:$/, "");
+  // When the lesson part is the question itself, the card already shows it; the hint is then
+  // the lesson's own, so every open idea has one to ask for.
+  if (question && lead) {
+    const sentence = lesson ? lead.replace(/\s*[^.!?]*:$/, "") : lead;
+    const reveal = lesson && lesson !== question ? lesson : hint;
     return (
       <div className="grid gap-1">
         {sentence && <p className={className}>{sentence}</p>}
-        {lesson !== question && (
+        {reveal && (
           <details className="w-fit">
             <summary className="min-h-11 cursor-pointer content-center font-bold text-primary underline-offset-4 hover:underline">
               {t.studio.results.showHint}
             </summary>
             <p className="mt-1" lang="en">
-              {lesson}
+              {reveal}
             </p>
           </details>
         )}

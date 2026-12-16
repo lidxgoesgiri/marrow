@@ -42,13 +42,31 @@ def test_wrong_answer_keeps_the_score_and_shows_the_hint():
 
 
 def test_partial_progress_carries_over_to_the_next_round():
-    first, outcomes = apply_repairs(sealed_for("sam"), [answer("judicial", "the courts decide")])
+    pack = find_pack("biology-respiration")
+    report = audit_recall(
+        pack,
+        "The mitochondria are the powerhouse and release energy stored as ATP so the cell "
+        "can move. Carbon dioxide and water are waste.",
+        "keyboard",
+        75,
+    )
+    start = SealedAudit(pack=pack, lesson_source="bundled", report=report)
+    assert report.meaning_score == 62  # 8 of 13 weight points
+    first, outcomes = apply_repairs(start, [answer("inputs", "it takes in glucose from food")])
     assert outcomes[0].status_after == "partial"
-    assert first.repair.updated_score == 64 + 7  # half of a weight-2 concept out of 14
-    second, outcomes = apply_repairs(first, [answer("judicial", "they interpret the constitution")])
+    assert first.repair.updated_score == 73  # half of a weight-3 concept more
+    second, outcomes = apply_repairs(first, [answer("inputs", "and oxygen from the air")])
     assert outcomes[0].status_after == "mastered"
-    assert second.repair.updated_score == 79  # same as a fresh audit with these terms
-    assert second.repair.repaired_ids == ["judicial"]
+    assert second.repair.updated_score == 85  # same as a fresh audit with these terms
+    assert second.repair.repaired_ids == ["inputs"]
+
+
+def test_a_question_about_what_happens_is_not_closed_piece_by_piece():
+    first, outcomes = apply_repairs(sealed_for("sam"), [answer("judicial", "the courts decide")])
+    assert (outcomes[0].status_after, first.repair.updated_score) == ("blind_spot", 64)
+    assert outcomes[0].feedback.startswith("You named a key term.")
+    second, outcomes = apply_repairs(first, [answer("judicial", "they interpret the constitution")])
+    assert (outcomes[0].status_after, second.repair.updated_score) == ("mastered", 79)
 
 
 def test_one_word_answer_is_not_counted():
