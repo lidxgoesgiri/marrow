@@ -62,7 +62,7 @@ const NEGATIONS = new Set(
 );
 // "Voltage is not the push" does not state the push: a key term right after one of these
 // earns nothing. Kept narrow ("no" and "without" often start a true statement).
-const DENIALS = new Set("not never t tidak bukan tak nggak gak nunca".split(" "));
+export const DENIALS = new Set("not never t tidak bukan tak nggak gak nunca".split(" "));
 
 // Other words allowed between two words of a misconception: "glucose and oxygen come out".
 const MISCONCEPTION_GAP = 2;
@@ -404,9 +404,15 @@ export function misstated(pack: StudyPack, tokens: Token[]): Set<string> {
     .map((words) => words.map((t) => t.stem));
   const found = new Set<string>();
   for (const concept of pack.concepts) {
+    // Ignore counting units for product phrases, but keep the original words for number checks.
+    const candidates = concept.counts?.length
+      ? stated.concat(stated.map((words) => words
+          .filter((word) => word !== "molecule" && word !== "molekul")
+          .map((word) => word === "jadi" || word === "menjadi" ? "into" : translate(word) ?? word)))
+      : stated;
     for (const phrase of concept.misconceptions ?? []) {
       const want = tokenize(phrase).map((t) => t.stem);
-      if (want.length && stated.some((have) => starts(want, have).length)) found.add(concept.id);
+      if (want.length && candidates.some((have) => starts(want, have).length)) found.add(concept.id);
     }
     const counts = concept.counts ?? [];
     if (!counts.length) continue;

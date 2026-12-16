@@ -21,24 +21,24 @@ const atkinson = localFont({
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://marrow-one-alpha.vercel.app"),
   title: {
-    default: "Marrow: grade understanding, not spelling",
+    default: "Marrow | Practice recall with spelling support",
     template: "%s · Marrow",
   },
   description:
-    "A free active-recall studio that grades what you understood, not your spelling or handwriting. Works offline, no login.",
+    "Practice recalling a lesson and see which key terms Marrow recognizes, including some spelling and scanning errors. Works offline after one visit.",
   applicationName: "Marrow",
   openGraph: {
     type: "website",
     siteName: "Marrow",
-    title: "Marrow: grade understanding, not spelling",
+    title: "Marrow | Practice recall with spelling support",
     description:
       "Recall lessons by paper, keyboard, or voice. Marrow explains every rescued word, works offline, and needs no login.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Marrow: grade understanding, not spelling",
+    title: "Marrow | Practice recall with spelling support",
     description:
-      "Active recall that grades ideas, not spelling or neatness. Works offline with zero login.",
+      "Compare two checks on one recall, practice missed ideas and review offline. No login needed.",
   },
 };
 

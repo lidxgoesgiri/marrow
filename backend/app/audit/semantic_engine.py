@@ -465,9 +465,21 @@ def misstated(pack: StudyPack, tokens: list[Token]) -> set[str]:
     ]
     found = set()
     for concept in pack.concepts:
+        # Compare product phrases without the unit in "two molecules of ...".
+        # Preserve the original words for counts and lesson-specific phrases.
+        candidates = stated
+        if concept.counts:
+            candidates = stated + [
+                [
+                    "into" if word in {"jadi", "menjadi"} else translate(word) or word
+                    for word in words
+                    if word not in {"molecule", "molekul"}
+                ]
+                for words in stated
+            ]
         for phrase in concept.misconceptions:
             want = [t.stem for t in tokenize(phrase)]
-            if want and any(_starts(want, have) for have in stated):
+            if want and any(_starts(want, have) for have in candidates):
                 found.add(concept.id)
         if not concept.counts:
             continue

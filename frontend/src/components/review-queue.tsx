@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { WipeDeviceButton } from "@/components/wipe-device";
 import { useT } from "@/lib/i18n";
+import { practiceId } from "@/lib/practice-id";
 import {
   activeSessions,
   removeSession,
@@ -150,7 +151,7 @@ function ReviewList({
   today: string;
 }) {
   const id = useId();
-  const { t, formatDay } = useT();
+  const { t, lang, formatDay } = useT();
   return (
     <section aria-labelledby={id} className="grid gap-4">
       <h2 id={id} className="text-2xl font-bold">
@@ -170,7 +171,9 @@ function ReviewList({
                 {t.review.dayReview(review.interval_days)} ·{" "}
                 {review.due_date === today ? t.review.dueTodayBadge : formatDay(review.due_date)}
               </p>
-              <h3 className="text-lg font-bold">{review.prompt}</h3>
+              <h3 className="text-lg font-bold" lang={lang === "id" && practiceId.has(review.prompt) ? "id" : "en"}>
+                {(lang === "id" ? practiceId.get(review.prompt)?.prompt : undefined) ?? review.prompt}
+              </h3>
               <details className="w-fit">
                 <summary className="min-h-11 cursor-pointer content-center font-bold text-primary underline-offset-4 hover:underline">
                   {t.review.compare}

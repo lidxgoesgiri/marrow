@@ -13,7 +13,7 @@ export const MESSAGES = {
     ttsLang: "en-US",
     skipToMain: "Skip to main content",
     pageTitles: {
-      "/": "Marrow: grade understanding, not spelling",
+      "/": "Marrow | Practice recall with spelling support",
       "/studio": "Study session · Marrow",
       "/review": "Review queue · Marrow",
       "/limits": "Accessibility & limits · Marrow",
@@ -274,6 +274,7 @@ export const MESSAGES = {
       nextStep3: "Check my understanding",
       nextStep3Busy: "Checking your understanding…",
       checkingRecall: "Checking your recall…",
+      localResult: "This result was calculated on this device.",
       offlineNotice: "Unable to reach the server. Marrow switched to offline mode so you can keep studying.",
       errLesson: "Choose a lesson, or build one from your notes.",
       errRecall: "Write a little more: at least four words that carry meaning. Or choose Load a sample recall.",
@@ -411,7 +412,7 @@ export const MESSAGES = {
       results: {
         masteryTitle: "Key terms found for every idea (100%)",
         masteryBody: (before: number) =>
-          `You closed your gaps from ${before}% to 100%. Review reminders are still saved for day 3 and day 7 so it sticks.`,
+          `Your score went from ${before}% to 100%. Try recalling these ideas again on days 3 and 7.`,
         twoGrades: "Two grades for the same answer",
         readFeedback: "Read feedback aloud",
         feedbackLanguageNote: "",
@@ -428,8 +429,8 @@ export const MESSAGES = {
         editRecall: "Edit recall and check again",
         ideaByIdea: "Idea by idea",
         needsOwnWords: "Needs your own words",
-        fixedJustNow: "· fixed just now",
-        inYourWords: "In your words",
+        fixedJustNow: "· matched in practice",
+        inYourWords: "From your first recall",
         copiedCardNote:
           "This recall matched the lesson text word for word. Edit your recall in your own words to verify understanding.",
         repairPlaceholder: "Write a short sentence in your own words…",
@@ -561,7 +562,7 @@ export const MESSAGES = {
         "Reading handwriting online uses Google’s free Gemini service, which may use photos to improve its products. Marrow only offers online reading when configured on the server, asks before sending a photo, and defaults to on-device reading.",
         "On-device photo reading struggles with joined-up or messy handwriting. Always check the transcript before grading.",
         "Voice dictation depends on the browser: some browsers do not offer it, and some, like Chrome, send the audio to their own servers. Each recording listens for one language at a time.",
-        "Marrow checks key terms and simple links between ideas, not full reasoning. It can miss a correct idea phrased in an unusual way, and a look-alike word can still be read as a key term. It catches a wrong statement only in set forms: a backwards direction in one sentence (“more resistance, more current”), a denied key word (“glucose is never split”), and a short list of common misconceptions written for the three bundled lessons. Three practice questions in the bundled lessons also check that the answer says what happens, from a fixed word list, so a correct answer in unusual words can stay open. Lessons built from your own notes have no such lists, so “Key terms found” means the terms are there, not that the reasoning was checked.",
+        "Marrow checks key terms and some relationships. Four sample questions also check how you connect words, such as which substance breaks down and what it becomes. An unusual explanation may go unrecognized, and an incorrect one may still match. Questions built from your notes use key terms only. Compare the result with your lesson.",
         "Indonesian and Spanish support is a fixed list of 164 study words, chosen for the sample lessons.",
         "Automated checks find only part of all accessibility problems, and Marrow has not yet been tested with screen reader users.",
         "Every learner, recall, and photo in this demo is synthetic. Results signed by the server expire after 24 hours; after that, fixes continue on the device.",
@@ -581,7 +582,7 @@ export const MESSAGES = {
     ttsLang: "id-ID",
     skipToMain: "Lompat ke konten utama",
     pageTitles: {
-      "/": "Marrow: nilai pemahaman, bukan ejaan",
+      "/": "Marrow | Latihan mengingat dengan bantuan ejaan",
       "/studio": "Sesi belajar · Marrow",
       "/review": "Antrean ulasan · Marrow",
       "/limits": "Aksesibilitas & batas · Marrow",
@@ -841,6 +842,7 @@ export const MESSAGES = {
       nextStep3: "Periksa pemahamanku",
       nextStep3Busy: "Memeriksa pemahamanmu…",
       checkingRecall: "Memeriksa ingatanmu…",
+      localResult: "Hasil ini dihitung di perangkat ini.",
       offlineNotice: "Server tidak terjangkau. Marrow beralih ke mode offline agar kamu tetap bisa belajar.",
       errLesson: "Pilih satu pelajaran, atau buat pelajaran dari catatanmu sendiri.",
       errRecall: "Tulis sedikit lagi: minimal empat kata yang bermakna. Atau pilih Muat contoh ingatan.",
@@ -978,11 +980,11 @@ export const MESSAGES = {
       results: {
         masteryTitle: "Istilah kunci semua gagasan ditemukan (100%)",
         masteryBody: (before: number) =>
-          `Penguasaanmu naik dari ${before}% ke 100%. Pengingat ulasan hari ke-3 dan ke-7 tetap tersimpan agar makin melekat.`,
+          `Skormu naik dari ${before}% ke 100%. Coba ingat kembali gagasan ini pada hari ke-3 dan ke-7.`,
         twoGrades: "Dua nilai untuk jawaban yang sama",
         readFeedback: "Bacakan umpan balik",
         feedbackLanguageNote:
-          "Catatan: isi pelajaran (judul gagasan, definisi, dan pertanyaan) tetap dalam bahasa pelajarannya, yaitu Inggris.",
+          "Judul gagasan dan kutipan materi contoh tetap dalam bahasa Inggris.",
         feedback: feedbackId,
         masteryAnnounced: (score: number) => `Skor sekarang ${score}%.`,
         summaryLine: (strict: number, marrow: number) => `Pemeriksa ketat ${strict}% · Marrow ${marrow}%`,
@@ -996,8 +998,8 @@ export const MESSAGES = {
         editRecall: "Edit ingatan dan periksa lagi",
         ideaByIdea: "Gagasan per gagasan",
         needsOwnWords: "Perlu kata-katamu sendiri",
-        fixedJustNow: "· baru diperbaiki",
-        inYourWords: "Kutipan jawabanmu",
+        fixedJustNow: "· cocok saat latihan",
+        inYourWords: "Dari jawaban awalmu",
         copiedCardNote:
           "Ingatan ini menyalin teks pelajaran kata per kata. Edit ingatan dengan kalimatmu sendiri untuk memverifikasi pemahaman.",
         repairPlaceholder: "Tulis kalimat singkat dengan bahasamu sendiri…",
@@ -1129,7 +1131,7 @@ export const MESSAGES = {
         "Pembacaan tulisan tangan online memakai layanan gratis Google Gemini yang dapat menggunakan foto untuk meningkatkan produknya. Marrow hanya menampilkan opsi online jika aktif di server, meminta izin terlebih dahulu, dan mengutamakan baca di perangkat.",
         "Pembacaan foto di perangkat masih kesulitan dengan tulisan sambung atau sangat berantakan. Selalu periksa teks sebelum dinilai.",
         "Dikte suara bergantung pada dukungan browser: beberapa browser tidak menyediakannya, dan browser seperti Chrome mengirim audio ke servernya. Tiap rekaman mendengarkan satu bahasa per sesi.",
-        "Marrow memeriksa istilah kunci dan hubungan sederhana antar-gagasan, bukan penalaran penuh. Ide benar dengan ungkapan sangat berbeda bisa terlewat, dan kata yang mirip masih bisa terbaca sebagai istilah kunci. Pernyataan keliru hanya tertangkap dalam bentuk tertentu: arah terbalik dalam satu kalimat (“hambatan naik, arus naik”), kata kunci yang disangkal (“glukosa tidak pernah dipecah”), dan daftar pendek miskonsepsi umum untuk tiga pelajaran bawaan. Tiga pertanyaan latihan pada pelajaran bawaan juga memeriksa apakah jawaban menyebut apa yang terjadi, memakai daftar kata tetap, sehingga jawaban benar dengan kata yang tidak biasa bisa tetap terbuka. Pelajaran dari catatanmu sendiri tidak punya daftar itu, jadi “Istilah kunci ditemukan” berarti istilahnya ada, bukan penalarannya sudah diperiksa.",
+        "Marrow memeriksa istilah kunci dan beberapa hubungan antargagasan. Empat pertanyaan contoh juga memeriksa hubungan antarkata, misalnya zat apa yang dipecah dan apa hasilnya. Jawaban benar dengan ungkapan yang berbeda bisa terlewat, dan jawaban yang keliru masih bisa lolos. Pertanyaan dari catatanmu hanya memeriksa istilah kunci. Bandingkan hasilnya dengan materi pelajaranmu.",
         "Dukungan istilah bahasa Indonesia dan Spanyol berupa daftar tetap 164 istilah belajar yang dipilih untuk pelajaran contoh.",
         "Pemeriksaan otomatis hanya menemukan sebagian masalah aksesibilitas, dan Marrow belum diuji langsung bersama pengguna pembaca layar.",
         "Seluruh pelajar, teks ingatan, dan foto dalam demo ini bersifat sintetis. Hasil bertanda tangan server berlaku 24 jam; setelah itu perbaikan berlanjut lokal di perangkat.",

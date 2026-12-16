@@ -2,6 +2,7 @@
 
 from datetime import date
 from html import escape
+from typing import Literal
 
 from app.audit.envelope import SealedAudit
 
@@ -37,7 +38,16 @@ def _e(text: str) -> str:
     return escape(text, quote=True)
 
 
-def build_proof_html(sealed: SealedAudit, learner_alias: str | None, day: date) -> str:
+RecallSource = Literal["sample", "edited", "session"]
+SOURCE_LABELS = {"sample": "Original sample", "edited": "Edited sample", "session": "Session input"}
+
+
+def build_proof_html(
+    sealed: SealedAudit,
+    learner_alias: str | None,
+    day: date,
+    recall_source: RecallSource | None = None,
+) -> str:
     pack, report, repair = sealed.pack, sealed.report, sealed.repair
     rigid = report.rigid_baseline.score
     who = (
@@ -48,8 +58,12 @@ def build_proof_html(sealed: SealedAudit, learner_alias: str | None, day: date) 
     rows = [
         f'<tr><th scope="row">Strict spelling grader</th><td class="score">{rigid}%</td></tr>',
         f'<tr><th scope="row">Marrow meaning score</th><td class="score">{report.meaning_score}%</td></tr>',
-        f'<tr><th scope="row">Points restored by fair reading</th><td>+{report.fairness_recovery_delta}</td></tr>',
+        f'<tr><th scope="row">Difference from the strict check</th><td>+{report.fairness_recovery_delta}</td></tr>',
     ]
+    if recall_source is not None:
+        rows.append(
+            f'<tr><th scope="row">Recall source</th><td>{SOURCE_LABELS[recall_source]}</td></tr>'
+        )
     if repair.updated_score is not None:
         rows.append(
             f'<tr><th scope="row">After practice answers</th>'
@@ -116,7 +130,7 @@ def build_proof_html(sealed: SealedAudit, learner_alias: str | None, day: date) 
     ]
     if rescued:
         parts.append(
-            '<h2>Words Marrow read fairly</h2><table><thead><tr><th scope="col">Written</th>'
+            '<h2>Words matched by Marrow</h2><table><thead><tr><th scope="col">Written</th>'
             f'<th scope="col">Read as</th><th scope="col">Why</th></tr></thead><tbody>{rescued}</tbody></table>'
         )
     if links:

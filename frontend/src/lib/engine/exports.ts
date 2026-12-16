@@ -1,6 +1,6 @@
 // Mirror of backend/app/export/: the self-contained HTML study proof and the .ics review file.
 
-import type { SealedAudit } from "@/lib/api/types";
+import type { RecallSource, SealedAudit } from "@/lib/api/types";
 import { cpHead, pyStrip } from "./normalize";
 import { REVIEW_DAYS, isoDay, spacedReviews } from "./repair";
 
@@ -61,6 +61,7 @@ export function buildProofHtml(
   sealed: SealedAudit,
   learnerAlias: string | null,
   day: string,
+  recallSource?: RecallSource,
 ): string {
   const { pack, report, repair } = sealed;
   const alias = learnerAlias ? pyStrip(learnerAlias) : "";
@@ -68,8 +69,12 @@ export function buildProofHtml(
   const rows = [
     `<tr><th scope="row">Strict spelling grader</th><td class="score">${num(report.rigid_baseline.score)}%</td></tr>`,
     `<tr><th scope="row">Marrow meaning score</th><td class="score">${num(report.meaning_score)}%</td></tr>`,
-    `<tr><th scope="row">Points restored by fair reading</th><td>+${num(report.fairness_recovery_delta)}</td></tr>`,
+    `<tr><th scope="row">Difference from the strict check</th><td>+${num(report.fairness_recovery_delta)}</td></tr>`,
   ];
+  if (recallSource) {
+    const labels = { sample: "Original sample", edited: "Edited sample", session: "Session input" };
+    rows.push(`<tr><th scope="row">Recall source</th><td>${labels[recallSource]}</td></tr>`);
+  }
   if (repair.updated_score !== null) {
     rows.push(
       `<tr><th scope="row">After practice answers</th>` +
@@ -132,7 +137,7 @@ export function buildProofHtml(
   ];
   if (rescued) {
     parts.push(
-      '<h2>Words Marrow read fairly</h2><table><thead><tr><th scope="col">Written</th>' +
+      '<h2>Words matched by Marrow</h2><table><thead><tr><th scope="col">Written</th>' +
         `<th scope="col">Read as</th><th scope="col">Why</th></tr></thead><tbody>${rescued}</tbody></table>`,
     );
   }

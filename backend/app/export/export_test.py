@@ -16,6 +16,14 @@ def test_html_proof_is_small_self_contained_and_escaped():
     assert "&lt;script&gt;" in html
     assert "http://" not in html and "https://" not in html
     assert "Synthetic sample" in html
+    assert "Difference from the strict check" in html
+    for source, label in [
+        ("sample", "Original sample"),
+        ("edited", "Edited sample"),
+        ("session", "Session input"),
+    ]:
+        proof = build_proof_html(sealed_for("maya"), None, NOW.date(), source)
+        assert f"Recall source</th><td>{label}" in proof
     assert "85%" in html and "19%" in html
 
 

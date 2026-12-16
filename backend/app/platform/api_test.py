@@ -30,7 +30,7 @@ def test_health_reports_rules_and_offline_support(client):
     response = client.get("/api/v1/health")
     body = response.json()
     assert response.status_code == 200
-    assert body["status"] == "ok" and body["rules_version"] == "marrow-v1.5"
+    assert body["status"] == "ok" and body["rules_version"] == "marrow-v1.6"
     assert body["vision_provider"] == "none" and body["offline_mirror_supported"] is True
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["x-request-id"]
@@ -67,7 +67,10 @@ def test_flagship_loop_audit_repair_and_exports(client):
     assert (body["initial_score"], body["updated_score"], body["score_gain"]) == (85, 100, 15)
     assert len(body["spaced_reviews"]) == 2
 
-    proof = client.post("/api/v1/exports/proof-html", json={"envelope": body["envelope"]})
+    proof = client.post(
+        "/api/v1/exports/proof-html", json={"envelope": body["envelope"], "recall_source": "sample"}
+    )
+    assert "Recall source</th><td>Original sample" in proof.text
     assert proof.status_code == 200
     assert proof.headers["content-type"].startswith("text/html")
     assert "attachment" in proof.headers["content-disposition"]

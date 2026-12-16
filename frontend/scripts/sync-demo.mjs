@@ -12,7 +12,9 @@ mkdirSync(join(to, "packs"), { recursive: true });
 for (const name of readdirSync(join(from, "packs"))) {
   copyFileSync(join(from, "packs", name), join(to, "packs", name));
 }
-copyFileSync(join(from, "personas.json"), join(to, "personas.json"));
+for (const name of ["personas.json", "practice_rules.json"]) {
+  copyFileSync(join(from, name), join(to, name));
+}
 // The /limits page quotes the benchmark summary; keep only the headline numbers.
 const report = JSON.parse(readFileSync(join(root, "..", "backend", "evals", "benchmark_report.json"), "utf8"));
 const evidence = join(root, "src", "lib", "evidence");

@@ -6,6 +6,7 @@
 import { api, ApiProblem, ApiUnreachable, decodeEnvelope } from "@/lib/api/client";
 import type {
   Channel,
+  RecallSource,
   RepairAnswer,
   RepairOutcome,
   SealedAudit,
@@ -24,9 +25,6 @@ export interface Graded {
   envelope: SignedAuditEnvelope | null;
   source: GradeSource;
 }
-
-export const OFFLINE_NOTICE =
-  "Unable to reach the server. Marrow switched to offline mode so you can keep studying.";
 
 /** null means "use the device": offline, timeout, server error, or an expired signed result. */
 async function tryServer<T>(call: () => Promise<T>): Promise<T | null> {
@@ -129,10 +127,15 @@ export function reviewSchedule(graded: Graded, today: string): SpacedReviewItem[
   return engine.spacedReviews(graded.sealed, today);
 }
 
-export async function proofHtml(graded: Graded, alias: string | null, today: string): Promise<string> {
+export async function proofHtml(
+  graded: Graded,
+  alias: string | null,
+  today: string,
+  recallSource?: RecallSource,
+): Promise<string> {
   const envelope = graded.envelope;
-  const html = envelope ? await tryServer(() => api.proofHtml(envelope, alias, today)) : null;
-  return html ?? engine.buildProofHtml(graded.sealed, alias, today);
+  const html = envelope ? await tryServer(() => api.proofHtml(envelope, alias, today, recallSource)) : null;
+  return html ?? engine.buildProofHtml(graded.sealed, alias, today, recallSource);
 }
 
 export async function reviewIcs(graded: Graded, today: string): Promise<string> {
