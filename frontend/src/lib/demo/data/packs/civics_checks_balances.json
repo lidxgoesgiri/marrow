@@ -213,7 +213,14 @@
       "micro_check": {
         "prompt": "Why do democracies use checks and balances?",
         "plain_hint": "They stop any one branch from becoming too powerful."
-      }
+      },
+      "misconceptions": [
+        "so can become too powerful",
+        "so that can become too powerful",
+        "so can get too powerful",
+        "so that can get too powerful",
+        "help one branch get"
+      ]
     }
   ],
   "causal_links": [

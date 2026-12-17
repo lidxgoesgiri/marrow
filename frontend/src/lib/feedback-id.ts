@@ -42,7 +42,28 @@ const RULES: [RegExp, (m: RegExpMatchArray) => [string, string]][] = [
   ],
   [/^Closer\. Part of this idea is still missing\. Hint: (.+)$/, (m) => ["Makin dekat. Sebagian gagasan ini masih kurang. Petunjuk:", m[1]]],
   [/^Not yet\. Hint: (.+)$/, (m) => ["Belum tepat. Petunjuk:", m[1]]],
+  [
+    /^This matches the lesson word for word, so it does not count yet\. Explain it in your own words\.$/,
+    () => ["Ini sama persis dengan teks pelajaran, jadi belum dihitung. Jelaskan dengan kata-katamu sendiri.", ""],
+  ],
+  [
+    /^Write a few words about this idea, then check again\.$/,
+    () => ["Tulis beberapa kata tentang gagasan ini, lalu periksa lagi.", ""],
+  ],
+  [
+    /^That matches the hint word for word\. Try saying it in your own words\.$/,
+    () => ["Itu sama persis dengan petunjuknya. Coba ucapkan dengan kata-katamu sendiri.", ""],
+  ],
 ];
+
+// The hint for a fill-in question built from the learner's own notes (lib/engine/extract.ts).
+const CLOZE_HINT = /^The missing words? starts? with (.+)\.$/;
+
+/** That hint in Indonesian, or null when the text is not one. */
+export function clozeHintId(hint: string): string | null {
+  const m = hint.match(CLOZE_HINT);
+  return m ? `Kata yang hilang diawali huruf ${list(m[1])}.` : null;
+}
 
 /** [the engine's own sentence, lesson text], both as written in English. */
 export function feedbackEn(text: string): [string, string] {

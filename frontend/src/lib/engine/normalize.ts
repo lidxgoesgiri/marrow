@@ -17,15 +17,28 @@ export interface Token {
   end: number;
   sentence: number;
   stop: boolean; // function word: never matched against key terms
+  clause: number; // numbered across the whole text, like sentence
 }
 
 // Python's `[^\W_]` is exactly Unicode letters and numbers (checked over every code point).
 const WORD = /(?:[\p{L}\p{N}][\u0300-\u036f]*|\|)+/gu;
 const SENTENCE = /[^.!?;\n]+[.!?;\n]*/gu;
+// A clause ends at a sentence end, a comma or a colon: "with no change, so ..." starts a new one.
+const CLAUSE = /[^.!?;:,\n]+[.!?;:,\n]*/gu;
 
-export const STOPWORDS = new Set(
-  // English, Indonesian, Spanish: copied verbatim from tokenizer.py.
-  `
+const words = (text: string) => text.split(/\s+/).filter(Boolean);
+export const INDONESIAN = new Set(
+  words(`
+    ada adalah agar aku akan atau bahwa begitu bisa bukan dalam dan deh dengan dgn di dia gak
+    gitu ia ini itu jadi jika juga kalau kami karena kemudian ke kita kok lagi lalu maka mereka
+    nggak nya oleh pada para saja sama saya seperti sebagai sehingga si sih sudah supaya tapi
+    terus tetapi tidak untuk utk ya yang yg
+  `),
+);
+export const STOPWORDS = new Set([
+  ...INDONESIAN,
+  // English and Spanish: copied verbatim from tokenizer.py.
+  ...words(`
     a about above after again against all also am an and any are as at be because been before
     being below between both but by call called can could did do does doing during etc for from
     further get gets got had has have having he her here hers herself him himself his how if in
@@ -34,17 +47,11 @@ export const STOPWORDS = new Set(
     such t tell than that the their theirs them themselves then there these they thing things
     this those through to under until very was way we well were what when where which while who
     whom why will with would you your yours yourself yourselves
-    ada adalah agar aku akan atau bahwa begitu bisa bukan dalam dan deh dengan dgn di dia gak
-    gitu ia ini itu jadi jika juga kalau kami karena kemudian ke kita kok lagi lalu maka mereka
-    nggak nya oleh pada para saja sama saya seperti sebagai sehingga si sih sudah supaya tapi
-    terus tetapi tidak untuk utk ya yang yg
     al como con cuando de del e el en entonces era es esa ese eso esta este esto estas estos hay
     la las le les lo los mas muy o para pero por porque que se si sin son su sus tambien u un una
     unas unos y ya
-  `
-    .split(/\s+/)
-    .filter(Boolean),
-);
+  `),
+]);
 
 // Python's str.isspace() set: JS \s lacks \x1c-\x1f and \x85 but adds \ufeff.
 const isPySpace = (c: number) =>
@@ -113,29 +120,35 @@ export function stem(word: string): string {
 export const sentenceSpans = (text: string): [number, number][] =>
   Array.from(text.matchAll(SENTENCE), (m) => [m.index, m.index + m[0].length]);
 
+/** Python's max(bisect_right(starts, at) - 1, 0). */
+function spanIndex(starts: number[], at: number): number {
+  let low = 0;
+  let high = starts.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (starts[mid] <= at) low = mid + 1;
+    else high = mid;
+  }
+  return Math.max(low - 1, 0);
+}
+
 export function tokenize(text: string): Token[] {
   const starts = sentenceSpans(text).map(([s]) => s);
+  const clauses = Array.from(text.matchAll(CLAUSE), (m) => m.index);
   const tokens: Token[] = [];
   for (const match of text.matchAll(WORD)) {
     const norm = fold(match[0]);
     if (!norm) continue;
     const start = match.index;
-    // bisect_right(starts, start) - 1
-    let low = 0;
-    let high = starts.length;
-    while (low < high) {
-      const mid = (low + high) >> 1;
-      if (starts[mid] <= start) low = mid + 1;
-      else high = mid;
-    }
     tokens.push({
       surface: match[0],
       norm,
       stem: stem(norm),
       start,
       end: start + match[0].length,
-      sentence: Math.max(low - 1, 0),
+      sentence: spanIndex(starts, start),
       stop: STOPWORDS.has(norm),
+      clause: spanIndex(clauses, start),
     });
   }
   return tokens;
@@ -384,6 +397,10 @@ export const LEXICON = new Map<string, string>(
     causa: "cause",
   }),
 );
+
+// Indonesian words that are also English words: read in a sentence with Indonesian function
+// words only. "karbondioksida dan air" has water; "oxygen from the air" does not.
+export const INDONESIAN_ONLY = new Map([["air", "water"]]);
 
 /** English equivalent of a folded learner word (also tries its stem and Indonesian "-nya"). */
 export function translate(norm: string): string | null {

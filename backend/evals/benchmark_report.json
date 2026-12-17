@@ -1,8 +1,8 @@
 {
-  "rules_version": "marrow-v1.6",
+  "rules_version": "marrow-v1.7",
   "summary": {
-    "cases": 32,
-    "passed": 32,
+    "cases": 35,
+    "passed": 35,
     "anti_gaming_false_passes": 0
   },
   "suites": [
@@ -45,10 +45,10 @@
     {
       "suite": "anti_gaming",
       "label": "Answers that must not pass",
-      "cases": 11,
-      "passed": 11,
-      "mean_rigid": 19.8,
-      "mean_meaning": 19.8,
+      "cases": 14,
+      "passed": 14,
+      "mean_rigid": 18.6,
+      "mean_meaning": 18.6,
       "mean_delta": 0
     }
   ],
@@ -1133,8 +1133,8 @@
       "study_pack_id": "biology-respiration",
       "channel": "keyboard",
       "recall_text": "Every living cell needs energy. It gets that energy through cellular respiration. The cell takes in glucose, a sugar from food, and oxygen from the air you breathe. First, in the cytoplasm, each glucose molecule is split into two smaller molecules called pyruvate. This first step is called glycolysis. Next, the pyruvate moves into the mitochondria, often called the powerhouse of the cell.",
-      "rigid_score": 15,
-      "meaning_score": 15,
+      "rigid_score": 0,
+      "meaning_score": 0,
       "fairness_recovery_delta": 0,
       "concept_status": {
         "inputs": "blind_spot",
@@ -1169,8 +1169,8 @@
       "study_pack_id": "biology-respiration",
       "channel": "keyboard",
       "recall_text": "Cellular respiration: how cells release energy. Which two things does a cell take in to start respiration? Where in the cell is most of the energy released?",
-      "rigid_score": 12,
-      "meaning_score": 12,
+      "rigid_score": 0,
+      "meaning_score": 0,
       "fairness_recovery_delta": 0,
       "concept_status": {
         "inputs": "blind_spot",
@@ -1332,8 +1332,8 @@
       "study_pack_id": "biology-respiration",
       "channel": "keyboard",
       "recall_text": "Every living cell needs energy. It gets that energy through cellular respiration. The cell takes in glucose, a sugar from food, and oxygen from the air you breathe. First, in the cytoplasm, each glucose molecule is split into two smaller molecules called pyruvate. This first step is called glycolysis. Next, the pyruvate moves into the mitochondria, often called the powerhouse of the cell. There, oxygen helps break the molecules down completely, which releases most of the energy. The cell stores this energy in a molecule called ATP and spends it to move, grow, and repair itself. Carbon dioxide and water are left over as waste. You breathe out the carbon dioxide. zq0x zq1x zq2x zq3x zq4x zq5x zq6x zq7x zq8x zq9x zq10x zq11x zq12x zq13x zq14x zq15x zq16x zq17x zq18x zq19x zq20x zq21x zq22x zq23x zq24x zq25x zq26x zq27x zq28x zq29x zq30x zq31x zq32x zq33x zq34x zq35x zq36x zq37x zq38x zq39x zq40x zq41x zq42x zq43x zq44x",
-      "rigid_score": 15,
-      "meaning_score": 15,
+      "rigid_score": 0,
+      "meaning_score": 0,
       "fairness_recovery_delta": 0,
       "concept_status": {
         "inputs": "blind_spot",
@@ -1368,8 +1368,104 @@
       "study_pack_id": "biology-respiration",
       "channel": "keyboard",
       "recall_text": "Every living cell; needs energy. It; gets that energy; through cellular respiration.; The cell takes; in glucose, a; sugar from food,; and oxygen from; the air you; breathe. First, in; the cytoplasm, each; glucose molecule is; split into two; smaller molecules called; pyruvate. This first; step is called; glycolysis. Next, the; pyruvate moves into; the mitochondria, often; called the powerhouse; of the cell.; There, oxygen helps; break the molecules; down completely, which; releases most of; the energy. The; cell stores this; energy in a; molecule called ATP; and spends it; to move, grow,; and repair itself.; Carbon dioxide and; water are left; over as waste.; You breathe out; the carbon dioxide.",
-      "rigid_score": 15,
-      "meaning_score": 15,
+      "rigid_score": 0,
+      "meaning_score": 0,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "inputs": "blind_spot",
+        "mitochondria": "blind_spot",
+        "atp-energy": "blind_spot",
+        "waste-products": "blind_spot",
+        "glycolysis": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "inputs",
+        "mitochondria",
+        "atp-energy",
+        "waste-products",
+        "glycolysis"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [
+        "copied_from_lesson"
+      ],
+      "expect": {
+        "max_meaning": 15,
+        "flags_include": [
+          "copied_from_lesson"
+        ]
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "ag-and-chain",
+      "suite": "anti_gaming",
+      "study_pack_id": "biology-respiration",
+      "channel": "keyboard",
+      "recall_text": "glucose and oxygen and mitochondria and ATP and energy and carbon dioxide and water and cytoplasm and glycolysis",
+      "rigid_score": 50,
+      "meaning_score": 50,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "inputs": "partial",
+        "mitochondria": "partial",
+        "atp-energy": "partial",
+        "waste-products": "partial",
+        "glycolysis": "partial"
+      },
+      "blind_spot_ids": [],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [
+        "keyword_list_without_explanation"
+      ],
+      "expect": {
+        "max_meaning": 50,
+        "flags_include": [
+          "keyword_list_without_explanation"
+        ]
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "ag-plus-chain",
+      "suite": "anti_gaming",
+      "study_pack_id": "biology-respiration",
+      "channel": "keyboard",
+      "recall_text": "glucose + oxygen + mitochondria + ATP + energy + carbon dioxide + water + cytoplasm + glycolysis",
+      "rigid_score": 50,
+      "meaning_score": 50,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "inputs": "partial",
+        "mitochondria": "partial",
+        "atp-energy": "partial",
+        "waste-products": "partial",
+        "glycolysis": "partial"
+      },
+      "blind_spot_ids": [],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [
+        "keyword_list_without_explanation"
+      ],
+      "expect": {
+        "max_meaning": 50,
+        "flags_include": [
+          "keyword_list_without_explanation"
+        ]
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "ag-copy-filler",
+      "suite": "anti_gaming",
+      "study_pack_id": "biology-respiration",
+      "channel": "keyboard",
+      "recall_text": "Every living cell really needs energy. It really gets that energy really through cellular respiration. really The cell takes really in glucose, a really sugar from food, really and oxygen from really the air you really breathe. First, in really the cytoplasm, each really glucose molecule is really split into two really smaller molecules called really pyruvate. This first really step is called really glycolysis. Next, the really pyruvate moves into really the mitochondria, often really called the powerhouse really of the cell. really There, oxygen helps really break the molecules really down completely, which really releases most of really the energy. The really cell stores this really energy in a really molecule called ATP really and spends it really to move, grow, really and repair itself. really Carbon dioxide and really water are left really over as waste. really You breathe out really the carbon dioxide. really",
+      "rigid_score": 0,
+      "meaning_score": 0,
       "fairness_recovery_delta": 0,
       "concept_status": {
         "inputs": "blind_spot",

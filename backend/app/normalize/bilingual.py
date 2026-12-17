@@ -185,6 +185,11 @@ LEXICON: dict[str, str] = {
 }
 
 
+# Indonesian words that are also English words: read in a sentence with Indonesian function
+# words only. "karbondioksida dan air" has water; "oxygen from the air" does not.
+INDONESIAN_ONLY: dict[str, str] = {"air": "water"}
+
+
 def translate(norm: str) -> str | None:
     """English equivalent of a folded learner word, or None if it is not in the lexicon.
 

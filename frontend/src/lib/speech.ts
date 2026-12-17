@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 
 const noop = () => () => {};
 
@@ -52,6 +53,7 @@ export function stopSpeaking() {
 }
 
 export function useSpeech(id: string) {
+  const pathname = usePathname();
   const supported = useSyncExternalStore(
     noop,
     () => "speechSynthesis" in window,
@@ -65,9 +67,11 @@ export function useSpeech(id: string) {
     () => speakingId === id,
     () => false,
   );
+  // What is read aloud belongs to the page: stop when the reader goes away or the route
+  // changes under a reader that stays, like "Read this page aloud" in the header.
   useEffect(() => () => {
     if (speakingId === id) stopSpeaking();
-  }, [id]);
+  }, [id, pathname]);
   return { supported, speaking: active };
 }
 

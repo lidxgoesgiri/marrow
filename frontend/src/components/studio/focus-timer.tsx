@@ -12,11 +12,12 @@ export function FocusTimer() {
   const [on, setOn] = useState(false);
   const [left, setLeft] = useState(SECONDS);
 
+  const up = left === 0;
   useEffect(() => {
-    if (!on) return;
+    if (!on || up) return;
     const timer = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000);
     return () => clearInterval(timer);
-  }, [on]);
+  }, [on, up]);
 
   const mm = Math.floor(left / 60);
   const ss = String(left % 60).padStart(2, "0");

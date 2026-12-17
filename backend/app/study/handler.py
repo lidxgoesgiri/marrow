@@ -9,7 +9,7 @@ from app.platform.problems import problem_responses
 from app.platform.ratelimit import limit
 from app.study.ingest import notes_from_upload
 from app.study.model import StudyPack
-from app.study.service import extract_study_pack
+from app.study.service import MAX_RAW_NOTES, extract_study_pack
 
 router = APIRouter(tags=["study"])
 
@@ -29,11 +29,12 @@ class ExtractResponse(BaseModel):
 )
 def extract(
     title: Annotated[str, Form(min_length=1, max_length=120)],
-    raw_text: Annotated[str | None, Form(max_length=20_000)] = None,
+    raw_text: Annotated[str | None, Form(max_length=MAX_RAW_NOTES)] = None,
     subject: Annotated[str | None, Form(max_length=60)] = None,
     file: Annotated[UploadFile | None, File(description="PDF or .txt, up to 4 MB")] = None,
 ) -> ExtractResponse:
-    if (raw_text is None) == (file is None):
+    # An empty raw_text arrives as None: no notes at all reads as notes too short to use.
+    if raw_text is not None and file is not None:
         raise AppError(422, "text_or_file", "Paste your notes or upload one file, not both.")
     if file is not None:
         data = file.file.read(MAX_UPLOAD_BYTES + 1)  # sync handler: runs in the threadpool

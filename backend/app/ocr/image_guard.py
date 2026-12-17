@@ -1,7 +1,6 @@
 """Validate an uploaded photo and rebuild it from pixels only, so camera,
 GPS, and editing metadata never travel further. Nothing is written to disk."""
 
-import warnings
 from io import BytesIO
 
 from PIL import Image, ImageOps
@@ -9,8 +8,7 @@ from PIL import Image, ImageOps
 from app.platform.apperr import AppError
 from app.platform.config import MAX_UPLOAD_BYTES
 
-# Larger images are refused before decoding (Pillow raises its bomb warning, made an error below).
-Image.MAX_IMAGE_PIXELS = 16_000_000
+MAX_PIXELS = 16_000_000
 MAX_SIDE = 2400
 
 
@@ -33,13 +31,17 @@ def clean_image(data: bytes) -> bytes:
     if not _supported(data):
         raise AppError(415, "unsupported_media_type", "Upload a PNG, JPEG, or WebP photo.")
     try:
-        with warnings.catch_warnings():
-            warnings.simplefilter("error", Image.DecompressionBombWarning)
-            with Image.open(BytesIO(data), formats=["PNG", "JPEG", "WEBP"]) as opened:
-                opened.draft("RGB", (MAX_SIDE, MAX_SIDE))  # JPEG only: decode at reduced scale
-                upright = ImageOps.exif_transpose(opened)
-                upright.thumbnail((MAX_SIDE, MAX_SIDE))
-                rgb = upright.convert("RGB")
+        with Image.open(BytesIO(data), formats=["PNG", "JPEG", "WEBP"]) as opened:
+            # Size comes from the header, so a bomb is refused before any pixel is decoded.
+            if opened.width * opened.height > MAX_PIXELS:
+                raise Image.DecompressionBombError(f"{opened.width}x{opened.height} pixels")
+            opened.draft("RGB", (MAX_SIDE, MAX_SIDE))  # JPEG only: decode at reduced scale
+            upright = ImageOps.exif_transpose(opened)
+            upright.thumbnail((MAX_SIDE, MAX_SIDE))
+            if upright.has_transparency_data:  # ink on a transparent page: lay it on white paper
+                white = Image.new("RGBA", upright.size, "white")
+                upright = Image.alpha_composite(white, upright.convert("RGBA"))
+            rgb = upright.convert("RGB")
     except Exception as exc:  # Pillow raises many error types on broken or hostile files
         raise AppError(
             422,

@@ -196,6 +196,12 @@ export interface components {
              * @description PNG, JPEG, or WebP, up to 4 MB
              */
             image: string;
+            /**
+             * Consent
+             * @description True once the learner agreed to send this photo to the server.
+             * @default false
+             */
+            consent: boolean;
         };
         /** CalendarRequest */
         CalendarRequest: {
@@ -895,6 +901,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OcrResult"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": {
+                        /** Type */
+                        type: string;
+                        /** Title */
+                        title: string;
+                        /** Status */
+                        status: number;
+                        /** Detail */
+                        detail: string;
+                        /** Instance */
+                        instance: string;
+                        /** Code */
+                        code: string;
+                        /** Request Id */
+                        request_id?: string | null;
+                        /** Errors */
+                        errors?: {
+                            [key: string]: unknown;
+                        }[] | null;
+                    };
                 };
             };
             /** @description Request Entity Too Large */

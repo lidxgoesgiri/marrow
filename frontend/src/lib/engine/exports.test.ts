@@ -24,7 +24,8 @@ describe("HTML study proof", () => {
     expect(new TextEncoder().encode(html).length).toBeLessThan(15_000);
     expect(html).not.toContain("<script");
     expect(html).toContain("&lt;script&gt;");
-    expect(html).not.toContain("http");
+    // No links out; the CSP meta tag itself says "http-equiv".
+    expect(html).not.toMatch(/https?:\/\//);
     expect(html).toContain("Synthetic sample");
     expect(html).toContain("Difference from the strict check");
     expect(buildProofHtml(sealedFor("maya"), null, "2026-12-14", "edited")).toContain(
@@ -33,6 +34,16 @@ describe("HTML study proof", () => {
     expect(html).toContain("85%");
     expect(html).toContain("19%");
     expect(html).toContain("14 December 2026");
+  });
+
+  it("blocks scripts, names linked ideas honestly and rejects a malformed day", () => {
+    const html = buildProofHtml(sealedFor("maya"), null, "2026-12-14");
+    expect(html).toContain(
+      `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">`,
+    );
+    expect(html).not.toContain("Cause and effect explained");
+    expect(html).toContain("<h2>Cause and effect named in one sentence</h2>");
+    expect(() => buildProofHtml(sealedFor("maya"), null, "2026-13-01")).toThrow();
   });
 
   it("shows mastery after a repair", () => {
@@ -67,6 +78,9 @@ describe("spaced review calendar", () => {
     const hostile = { ...sealed, pack: { ...sealed.pack, title: "Civics\rBEGIN:VALARM\r\nACTION:AUDIO" } };
     const lines = buildReviewIcs(hostile, "2026-12-14", NOW).split("\r\n");
     expect(lines.some((l) => l.startsWith("BEGIN:VALARM") || l.startsWith("ACTION:"))).toBe(false);
+    // NEL and the Unicode line separators end a line in some calendar readers, as in the server copy.
+    const unicode = { ...sealed, pack: { ...sealed.pack, title: "Civics\u0085A\u2028B\u2029C" } };
+    expect(buildReviewIcs(unicode, "2026-12-14", NOW)).toContain("CivicsABC");
   });
 
   it("rejects a malformed day", () => {

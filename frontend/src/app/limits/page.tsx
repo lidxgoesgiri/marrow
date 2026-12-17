@@ -1,10 +1,11 @@
-import type { Metadata } from "next";
 import { LimitsView } from "@/components/limits-view";
+import { routeMetadata } from "../route-metadata";
 
-export const metadata: Metadata = {
-  title: "Accessibility & limits",
-  description: "How Marrow answers the AccessED accessibility questions, with evidence, and what it cannot do yet.",
-};
+export const metadata = routeMetadata(
+  "/limits",
+  "Accessibility & limits · Marrow",
+  "How Marrow works with a keyboard, without color alone, on slow internet and shared devices, the checks behind each answer, and what it cannot do yet.",
+);
 
 export default function LimitsPage() {
   return <LimitsView />;

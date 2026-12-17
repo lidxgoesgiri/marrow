@@ -17,6 +17,21 @@ REASON = {
     "phonetic_match": "Spelled by sound",
     "edit_distance": "Small typo",
 }
+# Month names fixed in English: strftime's %B follows the server's locale.
+MONTHS = (
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+)
 BAND = {
     "well_calibrated": "well calibrated",
     "overconfident": "more confident than the recall showed",
@@ -118,10 +133,13 @@ def build_proof_html(
     )
     parts = [
         '<!doctype html><html lang="en"><head><meta charset="utf-8">',
+        # Opened from disk, the file has no server headers: this keeps scripts and links out.
+        '<meta http-equiv="Content-Security-Policy" '
+        "content=\"default-src 'none'; style-src 'unsafe-inline'\">",
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         f"<title>Marrow study proof: {_e(pack.title)}</title><style>{CSS}</style></head><body><main>",
         f"<h1>Marrow study proof</h1><p>{_e(pack.title)} · {_e(pack.subject)} · "
-        f"{day:%d %B %Y}{who}</p>{sample}{origin}",
+        f"{day.day:02d} {MONTHS[day.month - 1]} {day.year}{who}</p>{sample}{origin}",
         f"<h2>Scores</h2><table><tbody>{''.join(rows)}</tbody></table>",
         '<h2>Key ideas</h2><table><thead><tr><th scope="col">Idea</th>'
         '<th scope="col">First recall</th><th scope="col">After practice</th>'
@@ -134,7 +152,8 @@ def build_proof_html(
             f'<th scope="col">Read as</th><th scope="col">Why</th></tr></thead><tbody>{rescued}</tbody></table>'
         )
     if links:
-        parts.append(f"<h2>Cause and effect explained</h2><ul>{links}</ul>")
+        # Both ideas and a linking word in one sentence; the reasoning itself is not checked.
+        parts.append(f"<h2>Cause and effect named in one sentence</h2><ul>{links}</ul>")
     parts.append(
         "<h2>What this proof means</h2><p>Marrow checks whether the key terms of each idea appear in "
         "the learner's own words. It reads past spelling, handwriting scans, and Indonesian or "

@@ -1,8 +1,8 @@
 {
-  "rules_version": "marrow-v1.6",
+  "rules_version": "marrow-v1.7",
   "summary": {
-    "cases": 32,
-    "passed": 32,
+    "cases": 35,
+    "passed": 35,
     "anti_gaming_false_passes": 0
   },
   "suites": [
@@ -45,10 +45,10 @@
     {
       "suite": "anti_gaming",
       "label": "Answers that must not pass",
-      "cases": 11,
-      "passed": 11,
-      "mean_rigid": 19.8,
-      "mean_meaning": 19.8,
+      "cases": 14,
+      "passed": 14,
+      "mean_rigid": 18.6,
+      "mean_meaning": 18.6,
       "mean_delta": 0
     }
   ]

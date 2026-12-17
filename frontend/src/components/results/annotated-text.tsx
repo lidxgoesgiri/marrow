@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "motion/react";
 import { RoughNotation } from "react-rough-notation";
+import { useReducedMotionHydrated } from "@/components/motion-primitives";
 import { usePrefs } from "@/lib/prefs";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +22,7 @@ export function AnnotatedText({
   rescued: string[];
   className?: string;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionHydrated();
   const { theme, text: textSize, font } = usePrefs();
   const ref = useRef<HTMLParagraphElement>(null);
   // Underlines are positioned when drawn; redraw them whenever the text reflows.
@@ -44,10 +44,6 @@ export function AnnotatedText({
   }, []);
 
   const marks = new Set(rescued.flatMap((t) => t.split(/\s+/)).map(fold));
-  const color =
-    typeof window === "undefined"
-      ? undefined
-      : getComputedStyle(document.documentElement).getPropertyValue("--primary").trim();
 
   // `relative` anchors RoughNotation's absolutely-positioned SVGs to this paragraph
   // so underlines stay locked to their words whenever layout above changes height.
@@ -59,7 +55,7 @@ export function AnnotatedText({
             key={`${theme}-${textSize}-${font}-${layout}-${i}`}
             type="underline"
             show
-            color={color}
+            color="var(--primary)"
             strokeWidth={2}
             padding={1}
             iterations={1}

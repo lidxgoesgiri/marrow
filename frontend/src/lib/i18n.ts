@@ -3,6 +3,7 @@
 import type { AntiGamingFlag, Channel, ConceptStatus, RescueReason } from "@/lib/api/types";
 import { usePrefs, type Locale } from "@/lib/prefs";
 import { feedbackEn, feedbackId } from "@/lib/feedback-id";
+import { practiceId } from "@/lib/practice-id";
 
 export type { Locale };
 
@@ -23,6 +24,7 @@ export const MESSAGES = {
       studio: "Studio",
       review: "Review",
       limits: "Accessibility & limits",
+      limitsShort: "Limits",
       dueTodaySr: (n: number) => `, ${n} due today`,
       languageLabel: "Interface language",
     },
@@ -33,7 +35,7 @@ export const MESSAGES = {
     },
     connection: {
       online: "Connected",
-      offline: "Offline mode — running locally",
+      offline: "Offline mode, running on this device",
       checking: "Checking connection",
     },
     comfort: {
@@ -69,7 +71,7 @@ export const MESSAGES = {
       titleEmpty: "Erase reading settings and profiles from this browser?",
       titleSessions: (n: number) =>
         `Erase ${n} saved ${n === 1 ? "session" : "sessions"} from this browser?`,
-      body: "This removes review reminders, learner profiles, and reading settings saved by Marrow. It cannot be undone.",
+      body: "This removes review reminders, learner profiles, and reading settings saved by Marrow. Language, colors, and text size go back to the defaults. It cannot be undone.",
       cancel: "Cancel",
       confirm: "Erase device data",
       done: "Marrow data was erased from this browser.",
@@ -134,7 +136,7 @@ export const MESSAGES = {
       ],
       limitsLink: "Read accessibility & limits",
       artCaption:
-        "Switch freely between paper photos, voice dictation, and keyboard — every channel feeds the same fair audit.",
+        "Switch freely between paper photos, voice dictation, and keyboard. Every channel feeds the same fair audit.",
       showcase: {
         title: "From a paper note to proof of understanding",
         lead: "Photograph a handwritten recall. Marrow reads it on your device, keeps the learner’s own words, and shows why each one counted.",
@@ -193,6 +195,17 @@ export const MESSAGES = {
       Physics: "Physics",
       Civics: "Civics",
     } as Record<string, string>,
+    artAlt: {
+      "biology-respiration":
+        "Illustration of a living cell with a mitochondrion converting glucose and oxygen into energy",
+      "physics-ohms-law": "Illustration of a simple electric circuit with a battery, flowing electrons, and a resistor",
+      "civics-checks-balances": "Illustration of three architectural arches balanced evenly on a beam",
+      multimodal: "Illustration of a ruled note card with underlined ideas beside a microphone and keyboard keys",
+      review: "Illustration of an open study notebook with two bookmarks and a small sprout growing from the center",
+      offline: "Illustration of a phone in airplane mode beside an open notebook, a pencil, and a desk lamp",
+      lens: "Illustration of a magnifying glass turning scribbled handwriting into two clear underlined lines and a check mark",
+      calibration: "Illustration of a level balance scale and a compass beside a desk calendar with two days marked",
+    } as Record<string, string>,
     scoreDuel: {
       rigidTitle: "Strict spelling grader",
       marrowTitle: "Marrow, reading for meaning",
@@ -226,7 +239,7 @@ export const MESSAGES = {
       },
       calibrationAdvice: {
         overconfident: "You felt more sure than your recall showed. Start with the blind spots below.",
-        underconfident: "You know more than you thought. Your recall covered the core ideas.",
+        underconfident: "You know more than you thought. Trust what you remember.",
         well_calibrated: "Your confidence matched your recall. Keep checking yourself this way.",
       },
       flagAdvice: {
@@ -278,8 +291,8 @@ export const MESSAGES = {
       offlineNotice: "Unable to reach the server. Marrow switched to offline mode so you can keep studying.",
       errLesson: "Choose a lesson, or build one from your notes.",
       errRecall: "Write a little more: at least four words that carry meaning. Or choose Load a sample recall.",
-      errGrade: "Grading did not work. Try again.",
-      errRepair: "Marrow could not check this answer. Try again.",
+      errGrade: "Grading did not work. Select Check my understanding to try again.",
+      errRepair: "Marrow could not check this answer. Select Check my answer to try again.",
       resetDialog: {
         title: "Start a new study session?",
         body: "This clears your current recall text and results from this screen. Sessions already saved to your review queue stay on this device.",
@@ -314,7 +327,8 @@ export const MESSAGES = {
         errTitle: "Give the lesson a short title, for example “Photosynthesis”.",
         errEmptyNotes: "Paste your notes, or choose a PDF or text file.",
         errBothNotesAndFile: "Paste your notes or choose one file, not both. Clear one to continue.",
-        errBuild: "Marrow could not build a lesson from these notes.",
+        errBuild: "Marrow could not build a lesson from these notes. Add a few full sentences about the topic, or choose a sample lesson.",
+        errPdfOffline: "Reading a PDF needs a connection. Paste the text instead, or choose a sample lesson.",
       },
       recall: {
         hiddenPrefix: "Notes are hidden. Share what you remember about ",
@@ -323,13 +337,14 @@ export const MESSAGES = {
         tabKeyboard: "Keyboard",
         tabPhoto: "Paper photo",
         tabVoice: "Voice",
-        hideSpelling: "Hide red spellcheck lines",
+        showSpelling: "Show red spellcheck lines",
         loadSample: (name: string) => `Load a sample recall (${name}, synthetic)`,
         textareaLabel: "Your recall",
         textareaHint:
           "Explain the ideas in your own words. English, plus Indonesian or Spanish terms in sample lessons, are recognized.",
         textareaPlaceholder: "Write what you remember here…",
-        counter: (words: number, chars: string, max: string) => `${words} words · ${chars} of ${max} characters`,
+        counter: (words: number, chars: string, max: string) =>
+          `${words} ${words === 1 ? "word" : "words"} · ${chars} of ${max} characters`,
         dataNote:
           "When connected, Marrow sends this text to its own server to grade it and does not save it there. Offline, it is graded in this browser.",
       },
@@ -422,7 +437,7 @@ export const MESSAGES = {
         practiceNow: (n: number) => `Practice ${n} open ${n === 1 ? "idea" : "ideas"}`,
         showHint: "Show a hint from the lesson",
         calibrationLine: (jol: number, score: number, band: string) =>
-          `You felt ${jol}% sure. Marrow scored ${score}%. ${band}.`,
+          `You felt ${jol}% sure. Your first recall scored ${score}%. ${band}.`,
         whatRead: "What Marrow read",
         underlinedLine: (n: number, wrong: number) =>
           `Underlined: ${n} distinct ${n === 1 ? "spelling or word" : "spellings or words"} Marrow recognized. The strict check misses ${wrong} of them.`,
@@ -448,7 +463,7 @@ export const MESSAGES = {
           `Practice ${ideas} ${ideas === 1 ? "idea" : "ideas"} again on ${dates}.`,
         addCalendar: "Add review reminders to my calendar",
         calendarHint: "Spacing practice 3 and 7 days apart helps memories last.",
-        nothingToSchedule: "Nothing to schedule: every idea is mastered.",
+        nothingToSchedule: "Nothing to schedule: key terms were found for every idea.",
         savedFor: "Saved on this device for ",
         openQueue: "Open your review queue",
         removeSession: "Remove this session",
@@ -460,7 +475,7 @@ export const MESSAGES = {
         removeConfirm: "Remove session",
         downloadedProof: (name: string) => `Downloaded ${name}.`,
         downloadedIcs: (name: string) => `Downloaded ${name}. Open it to add the reminders to your calendar.`,
-        downloadFailed: "The download did not work. Try again.",
+        downloadFailed: "The download did not work. Check that this browser allows downloads, then try again.",
         andJoin: " and ",
       },
     },
@@ -486,9 +501,11 @@ export const MESSAGES = {
       dayReview: (days: number) => `Day ${days} review`,
       dueTodayBadge: "due today",
       fromSession: (title: string) => `From ${title}`,
+      sampleTitle: (title: string, name: string) => `${title} (sample: ${name})`,
       markPracticed: "I practiced this from memory",
       markUnpracticed: "Mark as not practiced",
       practiceInStudio: "Practice lesson in Studio",
+      practiceNotesInStudio: "Paste your notes in Studio again",
       savedSessions: (n: number) => `Saved sessions (${n})`,
       sessionSummary: (date: string, rigid: number, meaning: number, updated: number | null, reminders: number) =>
         `${date} · strict ${rigid}% · Marrow ${meaning}%${updated != null && updated !== meaning ? ` · after fixes ${updated}%` : ""} · ${reminders} ${reminders === 1 ? "reminder" : "reminders"}`,
@@ -511,7 +528,7 @@ export const MESSAGES = {
           a: "Yes. Every control is a real button, link, or form field, or a radio group and tab list that follows the arrow-key pattern. A skip link comes first, focus rings are 3 pixels thick, and each new step moves focus to its heading.",
           evidence: [
             "An automated browser test opens Maya’s sample, fixes her blind spot, and downloads the proof using only the keyboard.",
-            "Primary touch targets are at least 44 pixels tall, and interactive controls meet WCAG 2.2 sizing. Nothing depends on drag, hover, or a time limit.",
+            "Main buttons, tabs, and text fields are at least 44 pixels tall, and the automated axe checks include the WCAG 2.2 target size rule. Nothing depends on drag, hover, or a time limit.",
           ],
         },
         {
@@ -524,7 +541,7 @@ export const MESSAGES = {
         },
         {
           q: "Are labels, instructions, and feedback clear?",
-          a: "Each step does one job, says where you are (Step 2 of 4), and gives one plain instruction. Errors appear next to the field they are about and say how to fix it.",
+          a: "Each step does one job, says where you are (Step 2 of 4), and gives one plain instruction. Errors appear next to the field or button they are about and say what to try next.",
           evidence: [
             "Feedback quotes the learner’s own sentence as proof. Marrow does not write an answer for them.",
             "Every rescued word shows the rule that allowed it, such as Spelled by sound or Indonesian or Spanish word.",
@@ -571,9 +588,16 @@ export const MESSAGES = {
       suiteLabels: {} as Record<string, string>,
     },
     notFound: {
+      title: "Page not found · Marrow",
       h1: "This page does not exist",
       body: "The link may be old or mistyped. Your saved reviews are still safely stored on this device.",
       cta: "Go to the home page",
+    },
+    photoTabShort: "Photo",
+    fileChecks: {
+      photoTooBig: "This photo is larger than 20 MB. Choose a smaller photo or type instead.",
+      notesTooBig: "This file is larger than 4 MB. Choose a smaller file, or paste your notes instead.",
+      notesWrongType: "Choose a PDF or text file, or paste your notes instead.",
     },
   },
   id: {
@@ -592,6 +616,7 @@ export const MESSAGES = {
       studio: "Studio",
       review: "Ulasan",
       limits: "Aksesibilitas & batas",
+      limitsShort: "Batas",
       dueTodaySr: (n: number) => `, ${n} jatuh tempo hari ini`,
       languageLabel: "Bahasa antarmuka",
     },
@@ -602,7 +627,7 @@ export const MESSAGES = {
     },
     connection: {
       online: "Terhubung",
-      offline: "Mode offline — berjalan lokal",
+      offline: "Mode offline, berjalan di perangkat ini",
       checking: "Memeriksa koneksi",
     },
     comfort: {
@@ -637,7 +662,7 @@ export const MESSAGES = {
       trigger: "Bersihkan perangkat bersama",
       titleEmpty: "Hapus pengaturan baca dan profil dari browser ini?",
       titleSessions: (n: number) => `Hapus ${n} sesi tersimpan dari browser ini?`,
-      body: "Ini akan menghapus pengingat ulasan, profil pelajar, dan pengaturan baca yang disimpan Marrow. Tindakan ini tidak bisa dibatalkan.",
+      body: "Ini akan menghapus pengingat ulasan, profil pelajar, dan pengaturan baca yang disimpan Marrow. Bahasa, warna, dan ukuran teks kembali ke bawaan. Tindakan ini tidak bisa dibatalkan.",
       cancel: "Batal",
       confirm: "Hapus data perangkat",
       done: "Data Marrow telah dihapus dari browser ini.",
@@ -702,7 +727,7 @@ export const MESSAGES = {
       ],
       limitsLink: "Baca aksesibilitas & batasan",
       artCaption:
-        "Berpindah bebas antara foto kertas, dikte suara, dan papan ketik — semua jalur masuk ke penilaian adil yang sama.",
+        "Berpindah bebas antara foto kertas, dikte suara, dan keyboard. Semua jalur masuk ke penilaian adil yang sama.",
       showcase: {
         title: "Dari catatan kertas ke bukti pemahaman",
         lead: "Foto catatan tulisan tangan. Marrow membacanya di perangkatmu, mempertahankan kata-kata asli pelajar, dan menunjukkan alasan tiap kata dihitung.",
@@ -712,7 +737,7 @@ export const MESSAGES = {
         badges: ["EXIF dihapus", "Dibaca di perangkat ini"],
         readTitle: "Kata yang dibaca maknanya oleh Marrow",
         proofTitle: "Bukti belajar offline",
-        proofBody: "Unduh hasilnya sebagai satu berkas HTML di bawah 15 KB. Bisa dibuka tanpa koneksi.",
+        proofBody: "Unduh hasilnya sebagai satu file HTML di bawah 15 KB. Bisa dibuka tanpa koneksi.",
         cta: "Buka sesi kertas Maya",
       },
       strictVsMarrow: (rigid: number, meaning: number) => `Ketat ${rigid}% · Marrow ${meaning}%`,
@@ -761,6 +786,16 @@ export const MESSAGES = {
       Physics: "Fisika",
       Civics: "Kewarganegaraan",
     } as Record<string, string>,
+    artAlt: {
+      "biology-respiration": "Ilustrasi sel hidup dengan mitokondria yang mengubah glukosa dan oksigen menjadi energi",
+      "physics-ohms-law": "Ilustrasi rangkaian listrik sederhana dengan baterai, aliran elektron, dan resistor",
+      "civics-checks-balances": "Ilustrasi tiga lengkungan bangunan yang seimbang di atas sebuah balok",
+      multimodal: "Ilustrasi kartu catatan bergaris dengan gagasan bergaris bawah di samping mikrofon dan tombol keyboard",
+      review: "Ilustrasi buku catatan terbuka dengan dua pembatas buku dan tunas kecil yang tumbuh di tengahnya",
+      offline: "Ilustrasi ponsel dalam mode pesawat di samping buku catatan terbuka, pensil, dan lampu meja",
+      lens: "Ilustrasi kaca pembesar yang mengubah coretan tulisan tangan menjadi dua baris rapi bergaris bawah dan tanda centang",
+      calibration: "Ilustrasi timbangan seimbang dan kompas di samping kalender meja dengan dua hari yang ditandai",
+    } as Record<string, string>,
     scoreDuel: {
       rigidTitle: "Penilai ejaan ketat",
       marrowTitle: "Marrow, menilai makna",
@@ -794,7 +829,7 @@ export const MESSAGES = {
       },
       calibrationAdvice: {
         overconfident: "Kamu merasa lebih yakin daripada isi ingatanmu. Mulailah dari titik buta di bawah.",
-        underconfident: "Kamu ternyata memahami lebih banyak daripada perkiraanmu. Ingatanmu mencakup gagasan utama.",
+        underconfident: "Kamu ternyata tahu lebih banyak daripada perkiraanmu. Percayai apa yang kamu ingat.",
         well_calibrated: "Keyakinanmu selaras dengan hasil ingatanmu. Pertahankan cara memeriksa diri seperti ini.",
       },
       flagAdvice: {
@@ -846,8 +881,8 @@ export const MESSAGES = {
       offlineNotice: "Server tidak terjangkau. Marrow beralih ke mode offline agar kamu tetap bisa belajar.",
       errLesson: "Pilih satu pelajaran, atau buat pelajaran dari catatanmu sendiri.",
       errRecall: "Tulis sedikit lagi: minimal empat kata yang bermakna. Atau pilih Muat contoh ingatan.",
-      errGrade: "Penilaian gagal dijalankan. Silakan coba lagi.",
-      errRepair: "Marrow belum bisa memeriksa jawaban ini. Coba lagi.",
+      errGrade: "Penilaian gagal dijalankan. Pilih Periksa pemahamanku untuk mencoba lagi.",
+      errRepair: "Marrow belum bisa memeriksa jawaban ini. Pilih Periksa jawabanku untuk mencoba lagi.",
       resetDialog: {
         title: "Mulai sesi belajar baru?",
         body: "Teks ingatan dan hasil di layar ini akan dibersihkan. Sesi yang sudah tersimpan di antrean ulasan tetap aman di perangkat ini.",
@@ -883,7 +918,9 @@ export const MESSAGES = {
         errTitle: "Beri judul singkat untuk pelajaran ini, misalnya “Fotosintesis”.",
         errEmptyNotes: "Tempel catatanmu, atau pilih file PDF atau teks.",
         errBothNotesAndFile: "Pilih salah satu: tempel catatan atau unggah file, jangan keduanya. Hapus salah satu dulu.",
-        errBuild: "Marrow belum bisa menyusun pelajaran dari catatan ini.",
+        errBuild:
+          "Marrow belum bisa menyusun pelajaran dari catatan ini. Tambahkan beberapa kalimat lengkap tentang topiknya, atau pilih pelajaran contoh.",
+        errPdfOffline: "Membaca PDF memerlukan koneksi internet. Tempel teksnya saja, atau pilih pelajaran contoh.",
       },
       recall: {
         hiddenPrefix: "Catatan disembunyikan. Ceritakan apa yang kamu ingat tentang ",
@@ -892,7 +929,7 @@ export const MESSAGES = {
         tabKeyboard: "Ketik",
         tabPhoto: "Foto kertas",
         tabVoice: "Suara",
-        hideSpelling: "Sembunyikan garis merah ejaan",
+        showSpelling: "Tampilkan garis merah ejaan",
         loadSample: (name: string) => `Muat contoh ingatan (${name}, sintetis)`,
         textareaLabel: "Ingatanmu",
         textareaHint:
@@ -900,7 +937,7 @@ export const MESSAGES = {
         textareaPlaceholder: "Tulis apa yang kamu ingat di sini…",
         counter: (words: number, chars: string, max: string) => `${words} kata · ${chars} dari ${max} karakter`,
         dataNote:
-          "Saat terhubung, Marrow mengirim teks ini ke servernya sendiri untuk dinilai dan tidak menyimpannya di sana. Saat luring, teks dinilai di browser ini.",
+          "Saat terhubung, Marrow mengirim teks ini ke servernya sendiri untuk dinilai dan tidak menyimpannya di sana. Saat offline, teks dinilai di browser ini.",
       },
       photo: {
         intro:
@@ -991,7 +1028,7 @@ export const MESSAGES = {
         practiceNow: (n: number) => `Latih ${n} gagasan yang masih terbuka`,
         showHint: "Tampilkan petunjuk dari pelajaran",
         calibrationLine: (jol: number, score: number, band: string) =>
-          `Kamu merasa ${jol}% yakin. Skor Marrow ${score}%. ${band}.`,
+          `Kamu merasa ${jol}% yakin. Ingatan pertamamu mendapat skor ${score}%. ${band}.`,
         whatRead: "Yang dibaca Marrow",
         underlinedLine: (n: number, wrong: number) =>
           `Digarisbawahi: ${n} bentuk kata berbeda yang dikenali Marrow. Pemeriksa ketat melewatkan ${wrong} di antaranya.`,
@@ -1017,7 +1054,7 @@ export const MESSAGES = {
           `Latih lagi ${ideas} gagasan pada ${dates}.`,
         addCalendar: "Tambahkan pengingat ulasan ke kalender",
         calendarHint: "Mengulang latihan pada hari ke-3 dan ke-7 membantu ingatan bertahan lebih lama.",
-        nothingToSchedule: "Tidak ada yang perlu dijadwalkan: semua gagasan sudah dikuasai.",
+        nothingToSchedule: "Tidak ada yang perlu dijadwalkan: istilah kunci semua gagasan sudah ditemukan.",
         savedFor: "Tersimpan di perangkat ini untuk ",
         openQueue: "Buka antrean ulasan",
         removeSession: "Hapus sesi ini",
@@ -1027,9 +1064,9 @@ export const MESSAGES = {
           "Skor tersimpan dan pengingat ulasan berjarak untuk sesi ini akan dihapus dari perangkat. Hasil tetap terlihat di layar ini sampai kamu keluar.",
         removeCancel: "Batal",
         removeConfirm: "Hapus sesi",
-        downloadedProof: (name: string) => `Berhasil mengunduh ${name}.`,
-        downloadedIcs: (name: string) => `Berhasil mengunduh ${name}. Buka file untuk menambahkannya ke kalender.`,
-        downloadFailed: "Unduhan belum berhasil. Silakan coba lagi.",
+        downloadedProof: (name: string) => `${name} sudah diunduh.`,
+        downloadedIcs: (name: string) => `${name} sudah diunduh. Buka file itu untuk menambahkan pengingat ke kalender.`,
+        downloadFailed: "Unduhan belum berhasil. Pastikan browser ini mengizinkan unduhan, lalu coba lagi.",
         andJoin: " dan ",
       },
     },
@@ -1055,9 +1092,11 @@ export const MESSAGES = {
       dayReview: (days: number) => `Ulasan hari ke-${days}`,
       dueTodayBadge: "jatuh tempo hari ini",
       fromSession: (title: string) => `Dari ${title}`,
-      markPracticed: "Saya sudah melatih ini dari ingatan",
+      sampleTitle: (title: string, name: string) => `${title} (contoh: ${name})`,
+      markPracticed: "Aku sudah melatih ini dari ingatan",
       markUnpracticed: "Tandai belum dilatih",
       practiceInStudio: "Latih pelajaran di Studio",
+      practiceNotesInStudio: "Tempel lagi catatanmu di Studio",
       savedSessions: (n: number) => `Sesi tersimpan (${n})`,
       sessionSummary: (date: string, rigid: number, meaning: number, updated: number | null, reminders: number) =>
         `${date} · ketat ${rigid}% · Marrow ${meaning}%${updated != null && updated !== meaning ? ` · setelah perbaikan ${updated}%` : ""} · ${reminders} pengingat`,
@@ -1080,7 +1119,7 @@ export const MESSAGES = {
           a: "Ya. Setiap kontrol adalah tombol, tautan, atau kolom formulir asli, serta grup radio dan tab yang mengikuti pola tombol panah. Tautan lompat ada di urutan pertama, ring fokus setebal 3 piksel, dan setiap perpindahan langkah memindahkan fokus ke judulnya.",
           evidence: [
             "Uji browser otomatis membuka sampel Maya, memperbaiki titik butanya, dan mengunduh bukti belajar hanya dengan keyboard.",
-            "Target sentuh utama minimal setinggi 44 piksel, dan seluruh kontrol memenuhi ukuran WCAG 2.2. Tidak ada fitur yang bergantung pada geser, hover, atau batas waktu.",
+            "Tombol, tab, dan kolom teks utama minimal setinggi 44 piksel, dan pemeriksaan axe otomatis mencakup aturan ukuran target WCAG 2.2. Tidak ada fitur yang bergantung pada geser, hover, atau batas waktu.",
           ],
         },
         {
@@ -1093,7 +1132,7 @@ export const MESSAGES = {
         },
         {
           q: "Apakah label, instruksi, dan umpan balik mudah dipahami?",
-          a: "Setiap langkah punya satu tugas jelas, penanda posisi (Langkah 2 dari 4), dan satu instruksi sederhana. Pesan galat muncul tepat di dekat kolom terkait beserta cara memperbaikinya.",
+          a: "Setiap langkah punya satu tugas jelas, penanda posisi (Langkah 2 dari 4), dan satu instruksi sederhana. Pesan kesalahan muncul di dekat kolom atau tombol terkait dan menyebutkan langkah berikutnya.",
           evidence: [
             "Umpan balik mengutip kalimat pelajar sendiri sebagai bukti. Marrow tidak menuliskan jawaban menggantikan pelajar.",
             "Setiap kata yang diselamatkan menampilkan alasannya, seperti Dieja sesuai bunyi atau Kata bahasa Indonesia atau Spanyol.",
@@ -1123,7 +1162,7 @@ export const MESSAGES = {
       colMarrow: "Marrow",
       q5Evidence: [
         "Skor adalah rata-rata tiap kelompok ingatan sintetis buatan tim, bukan hasil dari pelajar.",
-        "Jawaban latihan yang menjawab isi pertanyaan menaikkan skor: sampel Maya naik dari 85% menjadi 100%. Jawaban yang hanya menyebut istilah, berkata “saya tidak tahu”, atau bertentangan dengan pelajaran tetap terbuka.",
+        "Jawaban latihan yang menjawab isi pertanyaan menaikkan skor: sampel Maya naik dari 85% menjadi 100%. Jawaban yang hanya menyebut istilah, berkata “aku tidak tahu”, atau bertentangan dengan pelajaran tetap terbuka.",
         "Uji keyakinan menampilkan terlalu yakin atau kurang yakin, seperti Sam yang merasa 90% yakin atas skor 64%.",
       ],
       knownLimitsTitle: "Batasan yang diketahui",
@@ -1146,12 +1185,24 @@ export const MESSAGES = {
       } as Record<string, string>,
     },
     notFound: {
+      title: "Halaman tidak ditemukan · Marrow",
       h1: "Halaman ini tidak ditemukan",
       body: "Tautan mungkin sudah lama atau keliru ketik. Antrean ulasan tersimpanmu tetap aman di perangkat ini.",
       cta: "Kembali ke beranda",
     },
+    photoTabShort: "Foto",
+    fileChecks: {
+      photoTooBig: "Foto ini lebih dari 20 MB. Pilih foto yang lebih kecil atau ketik langsung.",
+      notesTooBig: "File ini lebih dari 4 MB. Pilih file yang lebih kecil, atau tempel catatanmu.",
+      notesWrongType: "Pilih file PDF atau teks, atau tempel catatanmu.",
+    },
   },
 } as const;
+
+// The engine's question for an idea taken from the learner's notes (lib/engine/extract.ts):
+// a fill-in sentence now, the older open question in reviews saved before it.
+const NOTES_QUESTION = /^What do your notes say about (.+)\?$/;
+const NOTES_CLOZE = /^What is missing here\? Answer in your own words: “(.+)”$/;
 
 export function useT() {
   const { lang } = usePrefs();
@@ -1181,6 +1232,17 @@ export function useT() {
     return name === "Guest learner" ? t.review.guestProfile : name;
   }
 
+  /** A practice question in the interface language, or null when there is only the English one. */
+  function question(prompt: string): string | null {
+    if (lang === "en") return prompt;
+    const notes = prompt.match(NOTES_QUESTION);
+    // A question built from the learner's own notes keeps their words in an Indonesian frame.
+    if (notes) return `Apa isi catatanmu tentang ${notes[1].replaceAll(" and ", " dan ")}?`;
+    const cloze = prompt.match(NOTES_CLOZE);
+    if (cloze) return `Apa yang hilang di sini? Jawab dengan kata-katamu sendiri: “${cloze[1].replaceAll("[blank]", "[kosong]")}”`;
+    return practiceId.get(prompt)?.prompt ?? null;
+  }
+
   return {
     lang,
     t,
@@ -1189,5 +1251,6 @@ export function useT() {
     formatShortDate,
     formatNumber,
     displayProfile,
+    question,
   };
 }

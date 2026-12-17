@@ -14,8 +14,18 @@ from dataclasses import dataclass
 # repairs it, the strict grader sees exactly what was written.
 _WORD = re.compile(r"(?:[^\W_][\u0300-\u036f]*|\|)+")
 _SENTENCE = re.compile(r"[^.!?;\n]+[.!?;\n]*")
+# A clause ends at a sentence end, a comma or a colon: "with no change, so ..." starts a new one.
+_CLAUSE = re.compile(r"[^.!?;:,\n]+[.!?;:,\n]*")
 
-STOPWORDS = frozenset(
+INDONESIAN = frozenset(
+    """
+    ada adalah agar aku akan atau bahwa begitu bisa bukan dalam dan deh dengan dgn di dia gak
+    gitu ia ini itu jadi jika juga kalau kami karena kemudian ke kita kok lagi lalu maka mereka
+    nggak nya oleh pada para saja sama saya seperti sebagai sehingga si sih sudah supaya tapi
+    terus tetapi tidak untuk utk ya yang yg
+    """.split()
+)
+STOPWORDS = INDONESIAN | frozenset(
     # English function words, plus a few common words that look like key terms
     # one letter away ("call"/"cell", "well"/"cell") and must never be rescued.
     """
@@ -27,13 +37,6 @@ STOPWORDS = frozenset(
     such t tell than that the their theirs them themselves then there these they thing things
     this those through to under until very was way we well were what when where which while who
     whom why will with would you your yours yourself yourselves
-    """
-    # Indonesian
-    """
-    ada adalah agar aku akan atau bahwa begitu bisa bukan dalam dan deh dengan dgn di dia gak
-    gitu ia ini itu jadi jika juga kalau kami karena kemudian ke kita kok lagi lalu maka mereka
-    nggak nya oleh pada para saja sama saya seperti sebagai sehingga si sih sudah supaya tapi
-    terus tetapi tidak untuk utk ya yang yg
     """
     # Spanish
     """
@@ -53,6 +56,7 @@ class Token:
     end: int
     sentence: int
     stop: bool  # function word: never matched against key terms
+    clause: int  # numbered across the whole text, like sentence
 
 
 def fold(text: str) -> str:
@@ -76,6 +80,7 @@ def sentence_spans(text: str) -> list[tuple[int, int]]:
 
 def tokenize(text: str) -> list[Token]:
     starts = [s for s, _ in sentence_spans(text)]
+    clauses = [m.start() for m in _CLAUSE.finditer(text)]
     tokens = []
     for match in _WORD.finditer(text):
         norm = fold(match.group())
@@ -90,6 +95,7 @@ def tokenize(text: str) -> list[Token]:
                 end=match.end(),
                 sentence=max(bisect_right(starts, match.start()) - 1, 0),
                 stop=norm in STOPWORDS,
+                clause=max(bisect_right(clauses, match.start()) - 1, 0),
             )
         )
     return tokens

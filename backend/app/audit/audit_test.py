@@ -103,9 +103,9 @@ def test_keyword_list_without_explanation_is_capped_at_50():
     assert report.anti_gaming_flags == ["keyword_list_without_explanation"]
 
 
-def test_text_copied_from_the_lesson_is_capped_at_15():
+def test_text_copied_from_the_lesson_scores_zero_like_its_ideas():
     report = run(tiny_pack().source_text)
-    assert report.meaning_score == 15
+    assert report.meaning_score == report.rigid_baseline.score == 0
     assert "copied_from_lesson" in report.anti_gaming_flags
 
 
@@ -231,7 +231,7 @@ def audit(pack_id: str, text: str):
 def test_pasted_lesson_masters_nothing_and_every_idea_is_reviewed():
     pack = find_pack(BIOLOGY)
     report = audit(BIOLOGY, pack.source_text)
-    assert report.anti_gaming_flags == ["copied_from_lesson"] and report.meaning_score == 15
+    assert report.anti_gaming_flags == ["copied_from_lesson"] and report.meaning_score == 0
     assert {c.status for c in report.concept_results} == {"blind_spot"}
     assert report.rescued_tokens == [] and report.rigid_baseline.matched_exact_terms == []
     assert "word for word" in report.concept_results[0].plain_feedback
@@ -346,3 +346,23 @@ def test_a_key_term_right_after_not_earns_nothing():
 def test_a_correction_after_not_still_counts():
     text = "When resistance increases the current does not increase, it decreases."
     assert concept(audit(PHYSICS, text), "inverse").status == "mastered"
+
+
+def test_a_causal_link_needs_the_cause_first_unless_the_sentence_says_from_or_by():
+    assert audit(BIOLOGY, "ATP turns into glucose and oxygen.").causal_links_matched == []
+    for text in ("Glucose and oxygen turn into ATP.", "ATP is made from glucose and oxygen."):
+        assert audit(BIOLOGY, text).causal_links_matched == ["fuel-makes-atp"]
+
+
+def test_calibration_neither_praises_a_paste_nor_claims_ideas_that_were_missed():
+    pack = find_pack(BIOLOGY)
+    assert audit_recall(pack, pack.source_text, "keyboard", 20).calibration.band == "overconfident"
+    text = "The mitochondria are the powerhouse that releases energy for the cell."
+    calibration = audit_recall(pack, text, "keyboard", 5).calibration
+    assert calibration.band == "underconfident"
+    assert "core ideas" not in calibration.plain_advice
+
+
+def test_a_short_indonesian_sentence_with_a_verb_is_not_a_keyword_list():
+    text = "DPR membuat undang-undang dan presiden menjalankan undang-undang."
+    assert audit("civics-checks-balances", text).anti_gaming_flags == []

@@ -26,7 +26,7 @@ export function ChoiceGroup<T extends string>({
 }) {
   const id = useId();
   return (
-    <div className="grid gap-2">
+    <div className="@container grid gap-2">
       <p id={id} className="font-bold">
         {label}
       </p>

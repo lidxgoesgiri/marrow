@@ -3,13 +3,14 @@
 import { useRef } from "react";
 import Link from "next/link";
 import { ArrowRight, Camera, FileCheck2, KeyRound, Scale, WifiOff } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { FairnessWidget } from "@/components/fairness-widget";
 import { EditorialArt, LessonIllustration, StepSpot } from "@/components/illustrations";
 import {
   ScrollProgressBar,
   ScrubBlock,
   ScrubParallaxImage,
+  useReducedMotionHydrated,
   useScrubProgress,
 } from "@/components/motion-primitives";
 import { Badge } from "@/components/ui/badge";
@@ -46,7 +47,7 @@ const ZOOM = "transition-[scale] duration-300 ease-out motion-safe:group-hover:s
 
 export function HomeView() {
   const { t } = useT();
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionHydrated();
 
   const heroRef = useRef<HTMLElement>(null);
   const showcaseRef = useRef<HTMLElement>(null);
@@ -123,6 +124,7 @@ export function HomeView() {
                 alt={t.home.showcase.photoAlt}
                 width={1200}
                 height={900}
+                loading="lazy"
                 decoding="async"
                 className="aspect-[4/3] w-full rounded-xl object-cover outline-1 -outline-offset-1 outline-black/10 dark:outline-white/15"
               />
@@ -384,7 +386,7 @@ export function HomeView() {
                 </Button>
                 <Link
                   href="/studio?persona=maya"
-                  className="inline-flex min-h-11 items-center rounded-lg border border-primary-foreground/45 px-4 font-bold transition-colors duration-150 hover:bg-primary-foreground/10"
+                  className="inline-flex min-h-11 items-center rounded-lg border border-primary-foreground/75 px-4 font-bold transition-colors duration-150 hover:bg-primary-foreground/10"
                 >
                   {t.home.closing.secondary}
                 </Link>

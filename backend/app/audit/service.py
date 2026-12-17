@@ -18,6 +18,7 @@ from app.audit.semantic_engine import (
     misstated,
     reversed_ideas,
     screen,
+    unsure_sentences,
     without,
 )
 from app.normalize.tokenizer import sentence_spans, tokenize
@@ -213,21 +214,26 @@ def audit_recall(
     pack: StudyPack, recall_text: str, channel: Channel, jol_confidence: int
 ) -> SemanticAuditReport:
     tokens = tokenize(recall_text)
-    marrow = grade(pack, recall_text, tokens, "marrow")
+    # "I do not know what glycolysis means" names a term and states nothing.
+    unsure = unsure_sentences(tokens)
+    said = [t for t in tokens if t.sentence not in unsure]
+    marrow = grade(pack, recall_text, said, "marrow")
     # A backwards idea earns nothing from either grader, so the comparison stays fair.
     # Before backwards ideas are blanked, so their key terms still count as written.
-    flags, cap = screen(pack, recall_text, tokens, any(g.covered for g in marrow.concepts))
-    backwards = reversed_ideas(marrow.concepts, tokens) | misstated(pack, tokens)
+    hits = [(h.start, h.end) for g in marrow.concepts for h in g.hits]
+    flags, cap = screen(pack, recall_text, tokens, hits)
+    backwards = reversed_ideas(marrow.concepts, said)
+    backwards |= misstated(pack, recall_text, said, marrow.concepts)
     backwards |= {g.concept.id for g in marrow.concepts if g.denied}
-    rigid = without(grade(pack, recall_text, tokens, "rigid"), backwards)
+    rigid = without(grade(pack, recall_text, said, "rigid"), backwards)
     marrow = without(marrow, backwards)
-    rigid_score = min(half_up(rigid.score), cap)
-    meaning = min(half_up(marrow.score), cap)
     copied = "copied_from_lesson" in flags
     if copied:
         # Pasted text proves nothing: no idea counts as recalled, so each one is reviewed again.
         everything = {c.id for c in pack.concepts}
         rigid, marrow = without(rigid, everything), without(marrow, everything)
+    rigid_score = min(half_up(rigid.score), cap)
+    meaning = min(half_up(marrow.score), cap)
 
     strict = {(g.concept.id, term) for g in rigid.concepts for term in g.covered}
     spans = sentence_spans(recall_text)

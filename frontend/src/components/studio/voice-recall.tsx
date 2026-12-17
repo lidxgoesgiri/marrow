@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Keyboard, Mic, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
@@ -13,9 +13,12 @@ const LANGS = [
 ];
 
 export function VoiceRecall({
+  active,
   onPhrase,
   onUseKeyboard,
 }: {
+  /** The voice tab is the one showing. */
+  active: boolean;
   onPhrase: (text: string) => void;
   onUseKeyboard: () => void;
 }) {
@@ -24,6 +27,11 @@ export function VoiceRecall({
   const [chosenLang, setChosenLang] = useState<string | null>(null);
   const lang = chosenLang ?? (uiLang === "id" ? "id-ID" : "en-US");
   const { supported, listening, interim, error, start, stop } = useDictation(onPhrase);
+
+  // Leaving the tab ends the dictation, so speech never lands in the box unseen.
+  useEffect(() => {
+    if (!active) stop();
+  }, [active, stop]);
 
   if (!supported) {
     return (
@@ -83,11 +91,9 @@ export function VoiceRecall({
           {interim}
         </p>
       )}
-      {error && (
-        <p role="alert" className="font-bold text-penalty">
-          {t.studio.voice.errors[error]}
-        </p>
-      )}
+      <p role="alert" className="font-bold text-penalty empty:sr-only">
+        {error && t.studio.voice.errors[error]}
+      </p>
     </div>
   );
 }

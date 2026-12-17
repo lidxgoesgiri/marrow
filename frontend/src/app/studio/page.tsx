@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { Studio } from "@/components/studio/studio";
+import { routeMetadata } from "../route-metadata";
 
-export const metadata: Metadata = {
-  title: "Study session",
-  description: "Read a lesson, recall it your way, and see what you understood.",
-};
+export const metadata: Metadata = routeMetadata(
+  "/studio",
+  "Study session · Marrow",
+  "Read a short lesson, recall it by typing, speaking, or a paper photo, and see which key ideas Marrow found in your words.",
+);
 
 export default function StudioPage() {
   return (

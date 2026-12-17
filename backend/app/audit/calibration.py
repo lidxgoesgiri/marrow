@@ -7,7 +7,7 @@ BAND_WIDTH = 12
 
 _ADVICE = {
     "overconfident": "You felt more sure than your recall showed. Start with the blind spots below.",
-    "underconfident": "You know more than you thought. Your recall covered the core ideas.",
+    "underconfident": "You know more than you thought. Trust what you remember.",
     "well_calibrated": "Your confidence matched your recall. Keep checking yourself this way.",
 }
 

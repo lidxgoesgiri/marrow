@@ -36,7 +36,13 @@
         "glucose left over",
         "oxygen left over",
         "breathe out oxygen",
-        "oxygen go out"
+        "oxygen go out",
+        "carbon dioxide into glucose",
+        "water into glucose",
+        "co2 into glucose",
+        "carbon dioxide into oxygen",
+        "water into oxygen",
+        "co2 into oxygen"
       ]
     },
     {
@@ -56,7 +62,11 @@
       "micro_check": {
         "prompt": "Where in the cell is most of the energy released?",
         "plain_hint": "In the mitochondria, often called the powerhouse of the cell."
-      }
+      },
+      "misconceptions": [
+        "energy released in cytoplasm",
+        "energy released inside cytoplasm"
+      ]
     },
     {
       "id": "atp-energy",
@@ -111,7 +121,15 @@
         "take in carbon dioxide",
         "breathe in carbon dioxide",
         "water go into",
-        "water goes into"
+        "water goes into",
+        "water go in",
+        "water goes in",
+        "co2 go in",
+        "co2 goes in",
+        "carbon dioxide into glucose",
+        "water into glucose",
+        "co2 into glucose",
+        "water into oxygen"
       ]
     },
     {
@@ -162,8 +180,6 @@
         "glycolysis create glucose",
         "glycolysis build glucose",
         "glycolysis join glucose",
-        "glycolysis in the mitochondria",
-        "glycolysis happen in mitochondria",
         "glycolysis need oxygen",
         "pyruvate into glucose",
         "pyruvate to glucose",
@@ -172,7 +188,9 @@
         "split into oxygen",
         "split into water",
         "split into carbon dioxide",
-        "split into atp"
+        "split into atp",
+        "glycolysis in mitochondria",
+        "glycolysis inside mitochondria"
       ],
       "counts": [
         2

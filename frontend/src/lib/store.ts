@@ -14,6 +14,8 @@ export interface SavedSession {
   savedAt: string;
   packId?: string;
   packTitle: string;
+  /** Synthetic sample learner, shown in the learner's language when the list is read. */
+  sampleName?: string;
   rigidScore: number;
   meaningScore: number;
   updatedScore: number | null;
@@ -31,13 +33,48 @@ const EMPTY: DeviceData = { profile: GUEST, profiles: {} };
 let cache: DeviceData | null = null;
 const listeners = new Set<() => void>();
 
+const isRecord = (v: unknown): v is Record<string, unknown> =>
+  typeof v === "object" && v !== null && !Array.isArray(v);
+
+function isReview(r: unknown): r is SavedReview {
+  return (
+    isRecord(r) &&
+    typeof r.concept_id === "string" &&
+    typeof r.label === "string" &&
+    typeof r.prompt === "string" &&
+    typeof r.interval_days === "number" &&
+    typeof r.due_date === "string" &&
+    /^\d{4}-\d{2}-\d{2}$/.test(r.due_date) &&
+    typeof r.done === "boolean"
+  );
+}
+
+function isSession(s: unknown): s is SavedSession {
+  return (
+    isRecord(s) &&
+    typeof s.id === "string" &&
+    typeof s.savedAt === "string" &&
+    !Number.isNaN(Date.parse(s.savedAt)) &&
+    typeof s.packTitle === "string" &&
+    typeof s.rigidScore === "number" &&
+    typeof s.meaningScore === "number" &&
+    Array.isArray(s.reviews) &&
+    s.reviews.every(isReview)
+  );
+}
+
+// The stored data is checked entry by entry: one damaged session is dropped instead of
+// breaking every page or taking the intact ones with it.
 function read(): DeviceData {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return EMPTY;
-    const data = JSON.parse(raw) as DeviceData;
-    if (typeof data.profile !== "string" || typeof data.profiles !== "object") return EMPTY;
-    return data;
+    const data: unknown = JSON.parse(localStorage.getItem(KEY) ?? "null");
+    if (!isRecord(data) || !isRecord(data.profiles)) return EMPTY;
+    const profiles: DeviceData["profiles"] = Object.fromEntries(
+      Object.entries(data.profiles).flatMap(([name, list]) =>
+        Array.isArray(list) ? [[name, list.filter(isSession)]] : [],
+      ),
+    );
+    return { profile: typeof data.profile === "string" ? data.profile : GUEST, profiles };
   } catch {
     return EMPTY;
   }

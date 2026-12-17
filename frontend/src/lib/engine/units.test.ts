@@ -223,7 +223,7 @@ describe("audit", () => {
       "keyword_list_without_explanation",
     );
     const copy = run(tiny.source_text);
-    expect(copy.meaning_score).toBe(15);
+    expect([copy.meaning_score, copy.rigid_baseline.score]).toEqual([0, 0]);
     expect(copy.anti_gaming_flags).toContain("copied_from_lesson");
   });
 
@@ -274,6 +274,35 @@ describe("extractStudyPack", () => {
     "and carbon dioxide into glucose, which stores energy. Oxygen is released as a waste product, " +
     "so plants give us the oxygen we breathe.";
 
+  const CLOZE_NOTES = NOTES.replace(
+    "Oxygen is released as a waste product, so plants give us the oxygen we breathe.",
+    "Oxygen is released into the air as a by-product.",
+  );
+  const clozeIdea = (pack: StudyPack) => pack.concepts.find((c) => c.micro_check.prompt.includes("by-[blank]"))!;
+
+  it("gives a fill-in question a hint that does not give the answer away", () => {
+    const idea = clozeIdea(extractStudyPack("Photosynthesis", CLOZE_NOTES).pack);
+    expect(idea.micro_check.prompt.endsWith("“[blank] is released into the air as a by-[blank].”")).toBe(true);
+    expect(idea.micro_check.plain_hint).toBe("The missing words start with “o” and “p”.");
+  });
+
+  it("lets a fill-in answer repeat the words around the blanks", () => {
+    const { pack } = extractStudyPack("Photosynthesis", CLOZE_NOTES);
+    const report = auditRecall(pack, "Plants make their own food from sunlight.", "keyboard", 50);
+    const sealed = {
+      pack,
+      lesson_source: "learner_notes" as const,
+      report,
+      repair: { covered: {}, updated_score: null, score_gain: 0, repaired_ids: [] },
+    };
+    const idea = clozeIdea(pack);
+    const practice = (text: string) => applyRepairs(sealed, [{ concept_id: idea.id, answer_text: text }]).outcomes[0];
+    expect(practice("Oxygen is released into the air as a by-product.").status_after).toBe("mastered");
+    const wrong = practice("Carbon dioxide is released into the air.");
+    expect(wrong.status_after).not.toBe("mastered");
+    expect(wrong.feedback).not.toContain("by-product");
+  });
+
   it("builds the same pack as the backend", () => {
     const { pack, warnings } = extractStudyPack("Photosynthesis", NOTES);
     expect(pack.id).toBe("notes-photosynthesis-263b4156");
@@ -294,8 +323,9 @@ describe("extractStudyPack", () => {
         { term: "food", aliases: [] },
       ],
       micro_check: {
-        prompt: "What do your notes say about photosynthesis and food?",
-        plain_hint: "Photosynthesis is how plants make their own food.",
+        prompt: "What is missing here? Answer in your own words: “[blank] is how plants make their own [blank].”",
+        // The hint helps without handing over the answer the question asks for.
+        plain_hint: "The missing words start with “p” and “f”.",
       },
     });
     expect(pack.causal_links?.map((l) => l.id)).toEqual([
@@ -352,10 +382,30 @@ describe("honest feedback", () => {
     repair: { covered: {}, updated_score: null, score_gain: 0, repaired_ids: [] },
   });
 
+  it("neither praises a paste nor claims ideas that were missed in the confidence check", () => {
+    expect(auditRecall(biology, biology.source_text, "keyboard", 20).calibration.band).toBe("overconfident");
+    const text = "The mitochondria are the powerhouse that releases energy for the cell.";
+    const calibration = auditRecall(biology, text, "keyboard", 5).calibration;
+    expect(calibration.band).toBe("underconfident");
+    expect(calibration.plain_advice).not.toContain("core ideas");
+  });
+
+  it("does not call a short Indonesian sentence with a verb a keyword list", () => {
+    const text = "DPR membuat undang-undang dan presiden menjalankan undang-undang.";
+    expect(audit(findPack("civics-checks-balances")!, text).anti_gaming_flags).toEqual([]);
+  });
+
+  it("needs the cause first for a causal link unless the sentence says from or by", () => {
+    expect(audit(biology, "ATP turns into glucose and oxygen.").causal_links_matched).toEqual([]);
+    for (const text of ["Glucose and oxygen turn into ATP.", "ATP is made from glucose and oxygen."]) {
+      expect(audit(biology, text).causal_links_matched).toEqual(["fuel-makes-atp"]);
+    }
+  });
+
   it("masters nothing from a pasted lesson and reviews every idea", () => {
     const sealed = sealedFor(biology, biology.source_text);
     const report = sealed.report;
-    expect([report.anti_gaming_flags, report.meaning_score]).toEqual([["copied_from_lesson"], 15]);
+    expect([report.anti_gaming_flags, report.meaning_score]).toEqual([["copied_from_lesson"], 0]);
     expect(new Set(report.concept_results.map((c) => c.status))).toEqual(new Set(["blind_spot"]));
     expect(report.rescued_tokens).toEqual([]);
     expect(report.concept_results[0].plain_feedback).toBe(

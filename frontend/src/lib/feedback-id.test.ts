@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { auditRecall, findPack } from "@/lib/engine";
-import { feedbackId } from "@/lib/feedback-id";
+import { clozeHintId, feedbackId } from "@/lib/feedback-id";
 import { tidyReading } from "@/lib/ocr";
 
 describe("Indonesian feedback", () => {
@@ -12,6 +12,7 @@ describe("Indonesian feedback", () => {
     "Resistance and current are linked in a circuit.",
     "Voltige is the push that drives the curent. Curent is a flow of charge.",
     "I like pizza and football and long walks by the sea.",
+    physics.source_text,
   ];
 
   it("translates every sentence the engine writes for an idea", () => {
@@ -39,6 +40,8 @@ describe("Indonesian feedback", () => {
       "Your answer matches the lesson check.",
       "Closer. Part of this idea is still missing. Hint: Look again.",
       "Not yet. Hint: Look again.",
+      "Write a few words about this idea, then check again.",
+      "That matches the hint word for word. Try saying it in your own words.",
     ]) {
       expect(feedbackId(text)[0]).not.toBe("");
     }
@@ -50,5 +53,15 @@ describe("on-device photo transcript", () => {
     expect(tidyReading("| mitokndria = pwrhouse of the sel. } -\ngluksa + Oxygen —> atp + co2 + watr. \\\n~\nthe sel can gro. NN")).toBe(
       "mitokndria = pwrhouse of the sel.\ngluksa + Oxygen —> atp + co2 + watr.\nthe sel can gro. NN",
     );
+  });
+});
+
+describe("fill-in hint from the learner's notes", () => {
+  it("reads in Indonesian for one or several missing words", () => {
+    expect(clozeHintId("The missing word starts with “o”.")).toBe("Kata yang hilang diawali huruf “o”.");
+    expect(clozeHintId("The missing words start with “o”, “x” and “p”.")).toBe(
+      "Kata yang hilang diawali huruf “o”, “x” dan “p”.",
+    );
+    expect(clozeHintId("Glucose splits into two pyruvate.")).toBeNull();
   });
 });

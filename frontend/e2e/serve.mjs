@@ -58,7 +58,11 @@ createServer(async (req, res) => {
     req.pipe(upstream);
     return;
   }
-  const found = await file(url.pathname === "/" ? "/index.html" : url.pathname);
+  // Next asks for /studio/__next.studio.__PAGE__.txt but writes __next.studio/__PAGE__.txt;
+  // Vercel maps one to the other, so this server does too.
+  const found =
+    (await file(url.pathname === "/" ? "/index.html" : url.pathname)) ??
+    (url.pathname.endsWith(".__PAGE__.txt") ? await file(url.pathname.replace(/\.(__PAGE__\.txt)$/, "/$1")) : null);
   const path = found ?? join(OUT, "404.html");
   res.writeHead(found ? 200 : 404, {
     ...SITE_HEADERS,
