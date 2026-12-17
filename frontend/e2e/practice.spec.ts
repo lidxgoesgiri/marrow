@@ -61,7 +61,7 @@ test("an open idea asks its question first, and a denied answer does not close i
 
 test("the review queue shows the question and keeps the answer behind a disclosure", async ({ page }) => {
   await page.goto("/studio?persona=maya");
-  await expect(page.getByRole("heading", { name: "Two grades for the same answer" })).toBeVisible();
+  await page.getByRole("button", { name: "Save to my review queue" }).click();
   await page.goto("/review");
   await expect(page.getByRole("heading", { name: QUESTION }).first()).toBeVisible();
   await expect(page.getByText(ANSWER).first()).toBeHidden();

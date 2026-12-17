@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useState } from "react";
+import Link from "next/link";
 import { Keyboard, Mic, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
@@ -47,7 +48,12 @@ export function VoiceRecall({
 
   return (
     <div className="grid gap-4 rounded-xl border bg-card p-5">
-      <p className="max-w-[65ch] text-muted-foreground">{t.studio.voice.intro}</p>
+      <p className="max-w-[65ch] text-muted-foreground">
+        {t.studio.voice.intro}{" "}
+        <Link href="/privacy" className="font-bold text-link underline underline-offset-4">
+          {t.privacyLink}
+        </Link>
+      </p>
       <div className="grid w-fit gap-2">
         <label htmlFor={`${id}-lang`} className="font-bold">
           {t.studio.voice.langLabel}

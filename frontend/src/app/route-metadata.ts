@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://marrow-one-alpha.vercel.app";
 
-export const ROUTES = ["/", "/studio", "/review", "/limits"] as const;
+export const ROUTES = ["/", "/studio", "/review", "/limits", "/privacy"] as const;
+
+// The review queue shows only what one browser saved, so search engines skip it and the sitemap leaves it out.
+export const NOINDEX: readonly (typeof ROUTES)[number][] = ["/review"];
 
 // The social card in app/ (opengraph-image.png). Its alt text repeats opengraph-image.alt.txt,
 // which covers the home and 404 pages; a page with its own openGraph loses the file-based image.
@@ -22,6 +25,7 @@ export function routeMetadata(path: (typeof ROUTES)[number], title: string, desc
     title: { absolute: title },
     description,
     alternates: { canonical: path },
+    robots: NOINDEX.includes(path) ? { index: false } : undefined,
     openGraph: { type: "website", siteName: "Marrow", locale: "en_US", url: path, title, description, images: [CARD] },
     twitter: { card: "summary_large_image", title, description, images: [CARD] },
   };

@@ -6,7 +6,7 @@ import benchmark from "@/lib/evidence/benchmark.json";
 import { useT } from "@/lib/i18n";
 
 export function LimitsView() {
-  const { t } = useT();
+  const { t, formatNumber } = useT();
   const { summary, suites } = benchmark;
 
   return (
@@ -56,11 +56,11 @@ export function LimitsView() {
                     </div>
                     <div>
                       <dt className="text-muted-foreground">{t.limits.colStrictShort}</dt>
-                      <dd className="tabular-nums font-bold">{s.mean_rigid}%</dd>
+                      <dd className="tabular-nums font-bold">{formatNumber(s.mean_rigid)}%</dd>
                     </div>
                     <div>
                       <dt className="text-muted-foreground">{t.limits.colMarrow}</dt>
-                      <dd className="tabular-nums font-extrabold text-primary">{s.mean_meaning}%</dd>
+                      <dd className="tabular-nums font-extrabold text-primary">{formatNumber(s.mean_meaning)}%</dd>
                     </div>
                   </dl>
                 </li>
@@ -91,8 +91,8 @@ export function LimitsView() {
                         {t.limits.suiteLabels[s.suite] ?? s.label}
                       </th>
                       <td className="tabular-nums px-4 py-3 text-right">{s.cases}</td>
-                      <td className="tabular-nums px-4 py-3 text-right">{s.mean_rigid}%</td>
-                      <td className="tabular-nums px-4 py-3 text-right font-bold">{s.mean_meaning}%</td>
+                      <td className="tabular-nums px-4 py-3 text-right">{formatNumber(s.mean_rigid)}%</td>
+                      <td className="tabular-nums px-4 py-3 text-right font-bold">{formatNumber(s.mean_meaning)}%</td>
                     </tr>
                   ))}
                 </tbody>

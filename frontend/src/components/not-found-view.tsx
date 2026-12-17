@@ -6,6 +6,8 @@ import { useDocumentTitle } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { useT } from "@/lib/i18n";
 
+const LINK = "inline-flex min-h-11 items-center font-bold text-link underline underline-offset-4";
+
 export function NotFoundView() {
   const { t } = useT();
   // Any address can be missing, so the header's per-route titles cannot name this page.
@@ -18,6 +20,26 @@ export function NotFoundView() {
       <Button asChild>
         <Link href="/">{t.notFound.cta}</Link>
       </Button>
+      <div className="grid gap-1">
+        <p>{t.notFound.more}</p>
+        <ul className="flex flex-wrap gap-x-5 gap-y-2">
+          <li>
+            <Link href="/studio" className={LINK}>
+              {t.nav.studio}
+            </Link>
+          </li>
+          <li>
+            <Link href="/review" className={LINK}>
+              {t.nav.review}
+            </Link>
+          </li>
+          <li>
+            <Link href="/limits" className={LINK}>
+              {t.nav.limits}
+            </Link>
+          </li>
+        </ul>
+      </div>
     </div>
   );
 }

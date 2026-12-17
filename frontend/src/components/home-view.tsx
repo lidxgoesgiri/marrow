@@ -350,7 +350,10 @@ export function HomeView() {
                       className={`h-44 w-full rounded-none bg-transparent object-contain outline-0 sm:h-52 ${ZOOM}`}
                     />
                   </ScrubParallaxImage>
-                  <figcaption className="flex-1 p-5 text-muted-foreground">{tile.caption}</figcaption>
+                  <figcaption className="flex-1 p-5">
+                    <h3 className="text-lg font-bold">{t.home.bentoTitle[tile.kind]}</h3>
+                    <p className="mt-1 text-muted-foreground">{tile.caption}</p>
+                  </figcaption>
                 </figure>
               </ScrubBlock>
             ))}

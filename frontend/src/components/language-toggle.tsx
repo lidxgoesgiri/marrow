@@ -22,7 +22,7 @@ export function LanguageToggle({ className }: { className?: string }) {
   const label = isEn
     ? "EN, switch language to Bahasa Indonesia"
     : "ID, ganti bahasa ke English";
-  const hint = isEn ? "Switch to Bahasa Indonesia" : "Switch to English";
+  const hint = isEn ? "Switch to Bahasa Indonesia" : "Ganti bahasa ke English";
   const animate = turns > 0 && !reduced;
 
   return (

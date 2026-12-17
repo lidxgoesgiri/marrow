@@ -14,7 +14,7 @@ async function contrastMode(page: Page) {
   await page.evaluate(() => localStorage.setItem("marrow.prefs", JSON.stringify({ theme: "contrast", text: "130" })));
 }
 
-const ROUTES = ["/", "/studio", "/studio?persona=maya", "/review", "/limits", "/nowhere"];
+const ROUTES = ["/", "/studio", "/studio?persona=maya", "/review", "/limits", "/privacy", "/nowhere"];
 
 for (const theme of ["paper", "contrast"] as const) {
   for (const lang of ["en", "id"] as const) {

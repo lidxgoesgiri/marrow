@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api, ApiProblem, ApiUnreachable } from "@/lib/api/client";
 import type { AuditResponse, SealedAudit } from "@/lib/api/types";
+import { setServerState } from "@/lib/connection";
 import { auditRecall, findPack } from "@/lib/engine";
 import { buildLesson, gradeRecall } from "./grading";
 
@@ -31,6 +32,14 @@ describe("a lesson built on this device", () => {
   ])("refuses a file %s, as the server does", async (_, bytes, message) => {
     network(false);
     await expect(buildLesson({ title: "Notes", file: new File([bytes], "notes.txt") })).rejects.toThrow(message);
+  });
+
+  it("blames a slow server, not the connection, when an online PDF goes unread", async () => {
+    network(true);
+    setServerState("reachable");
+    vi.spyOn(api, "extract").mockRejectedValue(new ApiUnreachable("The server did not answer.", false));
+    const pdf = new File([new TextEncoder().encode("%PDF-1.7 notes")], "notes.pdf");
+    await expect(buildLesson({ title: "Notes", file: pdf })).rejects.toMatchObject({ code: "pdf_server_busy" });
   });
 
   it("reads any UTF-8 file as the server does, byte order mark included", async () => {

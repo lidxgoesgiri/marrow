@@ -1,10 +1,24 @@
 "use client";
 
-import { CheckCircle2, XCircle } from "lucide-react";
+import { CheckCircle2, CircleEqual, XCircle } from "lucide-react";
 import { motion } from "motion/react";
 import { AnimatedNumber } from "@/components/motion-primitives";
 import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+
+// The mark follows the numbers, not the card: red only where the strict check cost points,
+// green only where Marrow gave more, and the same plain look on both when they agree.
+const TONE = {
+  penalty: { Icon: XCircle, box: "border-penalty/30 bg-penalty-surface", text: "text-penalty", track: "bg-penalty/15", bar: "bg-penalty" },
+  rescued: { Icon: CheckCircle2, box: "border-rescued/30 bg-rescued-surface", text: "text-rescued", track: "bg-rescued/15", bar: "bg-rescued" },
+  same: {
+    Icon: CircleEqual,
+    box: "border-border-strong/40 bg-secondary",
+    text: "text-foreground",
+    track: "bg-muted-foreground/15",
+    bar: "bg-muted-foreground",
+  },
+};
 
 /** The before/after pair: a strict spelling grader next to Marrow's reading for meaning. */
 export function ScoreDuel({
@@ -12,7 +26,7 @@ export function ScoreDuel({
   meaning,
   penalized,
   repaired,
-  headingLevel: H = "h3",
+  headingLevel = "h3",
   className,
 }: {
   rigid: number;
@@ -26,64 +40,73 @@ export function ScoreDuel({
   const delta = meaning - rigid;
   const shownMeaning = repaired ?? meaning;
 
+  // Each card is a subgrid of the same four rows, so the titles share one height and the numbers line up.
   return (
     <div className={cn("grid gap-3 sm:grid-cols-2", className)}>
-      <section
-        data-status
-        className="grid grid-rows-[minmax(3rem,auto)_auto_auto_1fr] rounded-xl border border-penalty/30 bg-penalty-surface p-4"
-      >
-        <H className="flex items-start gap-2 leading-snug font-bold text-penalty">
-          <XCircle aria-hidden className="mt-0.5 size-5 shrink-0" />
-          <span>{t.scoreDuel.rigidTitle}</span>
-        </H>
-        <p className="tabular-nums mt-1 text-5xl font-extrabold">
-          <AnimatedNumber value={rigid} />%
-        </p>
-        <div
-          aria-hidden="true"
-          className="mt-3 h-2 w-full overflow-hidden rounded-full bg-penalty/15"
-        >
-          <motion.div
-            initial={false}
-            animate={{ scaleX: Math.max(0.02, Math.min(1, rigid / 100)) }}
-            transition={{ duration: 0.4, ease: [0.2, 0, 0, 1] }}
-            className="h-full origin-left rounded-full bg-penalty"
-          />
-        </div>
-        <p className="mt-2.5 text-muted-foreground">
-          {penalized === 0 ? t.scoreDuel.noPenalty : t.scoreDuel.penalized(penalized)}
-        </p>
-      </section>
-      <section
-        data-status
-        className="grid grid-rows-[minmax(3rem,auto)_auto_auto_1fr] rounded-xl border border-rescued/30 bg-rescued-surface p-4"
-      >
-        <H className="flex items-start gap-2 leading-snug font-bold text-rescued">
-          <CheckCircle2 aria-hidden className="mt-0.5 size-5 shrink-0" />
-          <span>{t.scoreDuel.marrowTitle}</span>
-        </H>
-        <p className="tabular-nums mt-1 text-5xl font-extrabold">
-          <AnimatedNumber value={shownMeaning} />%
-        </p>
-        <div
-          aria-hidden="true"
-          className="mt-3 h-2 w-full overflow-hidden rounded-full bg-rescued/15"
-        >
-          <motion.div
-            initial={false}
-            animate={{ scaleX: Math.max(0.02, Math.min(1, shownMeaning / 100)) }}
-            transition={{ duration: 0.45, ease: [0.2, 0, 0, 1] }}
-            className="h-full origin-left rounded-full bg-rescued"
-          />
-        </div>
-        <p className="mt-2.5 text-muted-foreground">
-          {repaired != null && repaired !== meaning
+      <ScoreCard
+        heading={headingLevel}
+        tone={rigid < meaning ? "penalty" : "same"}
+        title={t.scoreDuel.rigidTitle}
+        score={rigid}
+        note={
+          penalized > 0
+            ? t.scoreDuel.penalized(penalized)
+            : rigid === 0
+              ? t.studio.results.duelNoKeyTerms
+              : t.scoreDuel.noPenalty
+        }
+      />
+      <ScoreCard
+        heading={headingLevel}
+        tone={shownMeaning > rigid ? "rescued" : "same"}
+        title={t.scoreDuel.marrowTitle}
+        score={shownMeaning}
+        note={
+          repaired != null && repaired !== meaning
             ? t.scoreDuel.repairedFrom(meaning)
             : delta > 0
               ? t.scoreDuel.fairer(delta)
-              : t.scoreDuel.sameScore}
-        </p>
-      </section>
+              : meaning === 0
+                ? t.studio.results.duelBothEmpty
+                : t.scoreDuel.sameScore
+        }
+      />
     </div>
+  );
+}
+
+function ScoreCard({
+  heading: H,
+  tone,
+  title,
+  score,
+  note,
+}: {
+  heading: "h2" | "h3" | "h4";
+  tone: keyof typeof TONE;
+  title: string;
+  score: number;
+  note: string;
+}) {
+  const { Icon, box, text, track, bar } = TONE[tone];
+  return (
+    <section data-status className={cn("row-span-4 grid grid-rows-subgrid gap-y-0 rounded-xl border p-4", box)}>
+      <H className={cn("flex items-start gap-2 leading-snug font-bold", text)}>
+        <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
+        <span>{title}</span>
+      </H>
+      <p className="tabular-nums mt-1 text-5xl font-extrabold">
+        <AnimatedNumber value={score} />%
+      </p>
+      <div aria-hidden="true" className={cn("mt-3 h-2 w-full overflow-hidden rounded-full", track)}>
+        <motion.div
+          initial={false}
+          animate={{ scaleX: Math.max(0.02, Math.min(1, score / 100)) }}
+          transition={{ duration: 0.4, ease: [0.2, 0, 0, 1] }}
+          className={cn("h-full origin-left rounded-full", bar)}
+        />
+      </div>
+      <p className="mt-2.5 text-muted-foreground">{note}</p>
+    </section>
   );
 }

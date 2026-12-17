@@ -35,7 +35,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     title: "Marrow | Practice recall with spelling support",
     description:
-      "Recall lessons by paper, keyboard, or voice. Marrow explains every rescued word, works offline, and needs no login.",
+      "Recall lessons by paper, keyboard, or voice. Marrow explains every rescued word, works offline after one visit, and needs no login.",
   },
   twitter: {
     card: "summary_large_image",

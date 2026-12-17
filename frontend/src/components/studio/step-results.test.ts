@@ -7,7 +7,7 @@ vi.mock("@/lib/prefs", async (original) => ({
   usePrefs: () => ({ theme: "paper", text: "100", font: "atkinson", lang: "id" }),
 }));
 
-const { Feedback } = await import("@/components/studio/step-results");
+const { Feedback } = await import("@/components/results/feedback");
 
 // Engine wording that has no Indonesian translation comes back from feedbackId with no lead.
 const UNTRANSLATED = "An engine sentence with no translation yet.";

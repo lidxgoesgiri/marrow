@@ -1,13 +1,15 @@
 "use client";
 
-import { BookOpenText, Square, Volume2 } from "lucide-react";
+import { BookOpenText, Square, Volume2, XIcon } from "lucide-react";
 import { ChoiceGroup } from "@/components/choice-group";
 import { ConnectionBadge } from "@/components/connection-badge";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
+  SheetClose,
   SheetContent,
   SheetDescription,
+  SheetFooter,
   SheetHeader,
   SheetTitle,
   SheetTrigger,
@@ -32,15 +34,25 @@ export function ReadingComfort() {
           <span className="sr-only sm:not-sr-only">{t.comfort.trigger}</span>
         </Button>
       </SheetTrigger>
-      <SheetContent className="overflow-y-auto overscroll-contain text-base data-[side=right]:w-full data-[side=right]:sm:max-w-md">
-        <SheetHeader className="px-5 pt-5">
+      {/* Only the middle scrolls, so both ways to close stay on screen at every text size. */}
+      <SheetContent
+        showCloseButton={false}
+        className="gap-0 text-base data-[side=right]:w-full data-[side=right]:sm:max-w-md"
+      >
+        <SheetHeader className="flex-row items-center justify-between gap-3 border-b py-2 pr-3 pl-5">
           <SheetTitle className="text-xl font-bold">{t.comfort.title}</SheetTitle>
+          <SheetClose asChild>
+            <Button variant="ghost" size="icon">
+              <XIcon aria-hidden />
+              <span className="sr-only">{t.close}</span>
+            </Button>
+          </SheetClose>
+        </SheetHeader>
+
+        <div className="grid min-h-0 flex-1 content-start gap-7 overflow-y-auto overscroll-contain px-5 pt-4 pb-8">
           <SheetDescription className="text-base text-muted-foreground">
             {t.comfort.description}
           </SheetDescription>
-        </SheetHeader>
-
-        <div className="grid gap-7 px-5 pb-8">
           <ChoiceGroup
             label={t.comfort.language}
             value={prefs.lang}
@@ -119,6 +131,12 @@ export function ReadingComfort() {
             <WipeDeviceButton />
           </section>
         </div>
+
+        <SheetFooter className="border-t px-5 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+          <SheetClose asChild>
+            <Button>{t.close}</Button>
+          </SheetClose>
+        </SheetFooter>
       </SheetContent>
     </Sheet>
   );
