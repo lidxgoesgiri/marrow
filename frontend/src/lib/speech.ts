@@ -8,13 +8,20 @@ const noop = () => () => {};
 // ---------- Read aloud (speechSynthesis) ----------
 
 let speakingId: string | null = null;
+/** The reader whose last try found no voice to read with. */
+let voicelessId: string | null = null;
 const speakListeners = new Set<() => void>();
 const notify = () => speakListeners.forEach((l) => l());
 
-function setSpeaking(id: string | null) {
+function setSpeaking(id: string | null, voiceless: string | null = null) {
   speakingId = id;
+  voicelessId = voiceless;
   notify();
 }
+
+// A device without a voice for the language either reports one of these or never starts.
+const NO_VOICE = new Set(["synthesis-unavailable", "language-unavailable", "voice-unavailable", "synthesis-failed"]);
+const START_TIMEOUT_MS = 5000;
 
 /** Short chunks: some engines stop reading long utterances after about 15 seconds. */
 function chunks(text: string): string[] {
@@ -37,12 +44,29 @@ export function speak(id: string, text: string, lang = "en-US") {
   synth.cancel();
   const parts = chunks(text);
   setSpeaking(id);
+  let started = false;
+  const noStart = setTimeout(() => {
+    if (started || speakingId !== id) return;
+    synth.cancel();
+    setSpeaking(null, id);
+  }, START_TIMEOUT_MS);
   parts.forEach((part, i) => {
     const u = new SpeechSynthesisUtterance(part);
     u.lang = lang;
     u.rate = 0.95;
-    if (i === parts.length - 1) u.onend = () => speakingId === id && setSpeaking(null);
-    u.onerror = () => speakingId === id && setSpeaking(null);
+    u.onstart = () => {
+      started = true;
+    };
+    if (i === parts.length - 1) {
+      u.onend = () => {
+        clearTimeout(noStart);
+        if (speakingId === id) setSpeaking(null);
+      };
+    }
+    u.onerror = (e) => {
+      clearTimeout(noStart);
+      if (speakingId === id) setSpeaking(null, NO_VOICE.has(e.error) ? id : null);
+    };
     synth.speak(u);
   });
 }
@@ -59,20 +83,18 @@ export function useSpeech(id: string) {
     () => "speechSynthesis" in window,
     () => false,
   );
-  const active = useSyncExternalStore(
-    (l) => {
-      speakListeners.add(l);
-      return () => speakListeners.delete(l);
-    },
-    () => speakingId === id,
-    () => false,
-  );
+  const subscribe = useCallback((l: () => void) => {
+    speakListeners.add(l);
+    return () => speakListeners.delete(l);
+  }, []);
+  const active = useSyncExternalStore(subscribe, () => speakingId === id, () => false);
+  const voiceless = useSyncExternalStore(subscribe, () => voicelessId === id, () => false);
   // What is read aloud belongs to the page: stop when the reader goes away or the route
   // changes under a reader that stays, like "Read this page aloud" in the header.
   useEffect(() => () => {
     if (speakingId === id) stopSpeaking();
   }, [id, pathname]);
-  return { supported, speaking: active };
+  return { supported, speaking: active, voiceless };
 }
 
 // ---------- Dictation (Web Speech recognition) ----------
@@ -107,13 +129,17 @@ function recognitionCtor(): RecognitionCtor | null {
 
 export type DictationError = "not-allowed" | "no-speech" | "network" | "other";
 
-/** Appends finished phrases through onFinal; shows the phrase in progress as `interim`. */
-export function useDictation(onFinal: (text: string) => void) {
-  const supported = useSyncExternalStore(
+export function useDictationSupported() {
+  return useSyncExternalStore(
     noop,
     () => recognitionCtor() !== null,
     () => false,
   );
+}
+
+/** Appends finished phrases through onFinal; shows the phrase in progress as `interim`. */
+export function useDictation(onFinal: (text: string) => void) {
+  const supported = useDictationSupported();
   const [listening, setListening] = useState(false);
   const [interim, setInterim] = useState("");
   const [error, setError] = useState<DictationError | null>(null);

@@ -1,10 +1,22 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useState, type RefObject } from "react";
+import Link from "next/link";
 import { EyeOff } from "lucide-react";
 import { PhotoRecall } from "@/components/studio/photo-recall";
 import type { Lesson, Method } from "@/components/studio/types";
 import { VoiceRecall } from "@/components/studio/voice-recall";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -12,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { personas } from "@/lib/engine";
 import { contentTokens, cpLen, tokenize } from "@/lib/engine/normalize";
 import { useT } from "@/lib/i18n";
+import { useDictationSupported } from "@/lib/speech";
 
 export const MAX_RECALL = 3000;
 
@@ -32,8 +45,10 @@ export function StepRecall({
   onMethod,
   hideSpelling,
   onHideSpelling,
-  error,
+  tooShort,
   textRef,
+  photoReading,
+  onPhotoReading,
 }: {
   lesson: Lesson;
   text: string;
@@ -42,14 +57,32 @@ export function StepRecall({
   onMethod: (method: Method) => void;
   hideSpelling: boolean;
   onHideSpelling: (on: boolean) => void;
-  error: string | null;
+  /** The recall was too short to go on. */
+  tooShort: boolean;
   textRef: RefObject<HTMLTextAreaElement | null>;
+  photoReading: boolean;
+  onPhotoReading: (reading: boolean) => void;
 }) {
   const { t, formatNumber } = useT();
   const sample = personas().find((p) => p.study_pack_id === lesson.pack.id);
+  const voiceSupported = useDictationSupported();
+  const [confirmSample, setConfirmSample] = useState(false);
   const append = (phrase: string) =>
     onText(((text.trim() ? `${text.trim()} ` : "") + phrase).slice(0, MAX_RECALL));
   const hasText = text.trim().length > 0;
+  // Each tab names a control it really has.
+  const short = t.studio.recall.tooShort;
+  const error = !tooShort
+    ? null
+    : method === "paper_photo"
+      ? short.photo
+      : method === "voice"
+        ? voiceSupported
+          ? short.voice
+          : short.voiceUnsupported
+        : sample
+          ? short.keyboardSample
+          : short.keyboard;
 
   return (
     <div className="grid gap-6">
@@ -57,7 +90,7 @@ export function StepRecall({
         <EyeOff aria-hidden className="mt-1 size-5 shrink-0 text-primary" />
         <span>
           {t.studio.recall.hiddenPrefix}
-          <strong>{lesson.pack.title}</strong>
+          <strong lang={lesson.source === "bundled" ? "en" : undefined}>{lesson.pack.title}</strong>
           {t.studio.recall.hiddenSuffix}
         </span>
       </p>
@@ -81,9 +114,36 @@ export function StepRecall({
               {t.studio.recall.showSpelling}
             </label>
             {sample && (
-              <Button type="button" variant="outline" onClick={() => onText(sample.recall_text)}>
-                {t.studio.recall.loadSample(sample.name)}
-              </Button>
+              // Asks first only when the box holds other words; the dialog returns focus to this button.
+              <AlertDialog open={confirmSample} onOpenChange={setConfirmSample}>
+                <AlertDialogTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={(e) => {
+                      if (hasText && text !== sample.recall_text) return;
+                      e.preventDefault();
+                      onText(sample.recall_text);
+                    }}
+                  >
+                    {t.studio.recall.loadSample(sample.name)}
+                  </Button>
+                </AlertDialogTrigger>
+                <AlertDialogContent>
+                  <AlertDialogHeader>
+                    <AlertDialogTitle className="text-lg font-bold">{t.studio.recall.replaceTitle}</AlertDialogTitle>
+                    <AlertDialogDescription className="text-base text-muted-foreground">
+                      {t.studio.recall.replaceBody(sample.name)}
+                    </AlertDialogDescription>
+                  </AlertDialogHeader>
+                  <AlertDialogFooter>
+                    <AlertDialogCancel>{t.studio.recall.replaceCancel}</AlertDialogCancel>
+                    <AlertDialogAction variant="destructive" onClick={() => onText(sample.recall_text)}>
+                      {t.studio.recall.replaceConfirm}
+                    </AlertDialogAction>
+                  </AlertDialogFooter>
+                </AlertDialogContent>
+              </AlertDialog>
             )}
           </div>
         </TabsContent>
@@ -92,6 +152,8 @@ export function StepRecall({
             active={method === "paper_photo"}
             onTranscript={(tr) => onText(tr.slice(0, MAX_RECALL))}
             hasText={hasText}
+            lesson={lesson}
+            onReading={onPhotoReading}
           />
         </TabsContent>
         <TabsContent value="voice" forceMount className="pt-4 data-[state=inactive]:hidden">
@@ -117,12 +179,18 @@ export function StepRecall({
           onChange={(e) => onText(e.target.value)}
           aria-invalid={error ? true : undefined}
           aria-describedby={`recall-hint recall-count${error ? " recall-error" : ""}`}
+          aria-busy={photoReading || undefined}
           className="ruled min-h-48 text-lg"
         />
         <p id="recall-count" className="tabular-nums text-sm text-muted-foreground">
           {t.studio.recall.counter(wordCount(text), formatNumber(text.length), formatNumber(MAX_RECALL))}
         </p>
-        <p className="max-w-[65ch] text-sm text-muted-foreground">{t.studio.recall.dataNote}</p>
+        <p className="max-w-[65ch] text-sm text-muted-foreground">
+          {t.studio.recall.dataNote}{" "}
+          <Link href="/privacy" className="font-bold text-link underline underline-offset-4">
+            {t.privacyLink}
+          </Link>
+        </p>
         <p id="recall-error" role="alert" className="font-bold text-penalty empty:sr-only">
           {error}
         </p>

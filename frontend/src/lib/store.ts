@@ -4,6 +4,7 @@
 // No recall text is kept: only lesson titles, scores, and the review schedule.
 import { useSyncExternalStore } from "react";
 import type { SpacedReviewItem } from "@/lib/api/types";
+import { clearDraft } from "@/lib/draft";
 import { resetPrefs } from "@/lib/prefs";
 
 export interface SavedReview extends SpacedReviewItem {
@@ -162,7 +163,7 @@ export function dueReviews(data: DeviceData, today: string) {
   );
 }
 
-/** Erase every Marrow key in this browser: sessions, profiles, and reading settings. */
+/** Erase every Marrow key in this browser: sessions, profiles, reading settings, and this tab's draft. */
 export function wipeDevice() {
   try {
     Object.keys(localStorage)
@@ -173,6 +174,7 @@ export function wipeDevice() {
   }
   cache = EMPTY;
   listeners.forEach((l) => l());
+  clearDraft();
   resetPrefs();
 }
 

@@ -16,10 +16,12 @@ test("after one visit, Marrow opens, grades, and repairs with no connection", as
   await page.getByLabel("What do the courts do with the laws?").fill("The courts decide if laws follow the constitution.");
   await page.getByRole("button", { name: "Check my answer" }).first().click();
   await expect(page.getByText(/^The score is now \d+%\.$/)).toBeAttached();
+  await page.getByRole("button", { name: "Save to my review queue" }).click();
 
   await page.goto("/review");
   await expect(page.getByRole("heading", { name: "Review queue" })).toBeVisible();
-  await expect(page.getByText(/Checks and balances.*\(sample: Sam\)/).first()).toBeVisible();
+  // Saved while offline, the sample shows in the review queue.
+  await expect(page.getByText(/Checks and balances/).first()).toBeVisible();
 });
 
 for (const width of [320, 375]) {

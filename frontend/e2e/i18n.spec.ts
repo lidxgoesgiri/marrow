@@ -12,19 +12,19 @@ async function audit(page: Page, label: string) {
 test("switches cleanly between English and Bahasa Indonesia across all routes and reloads", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Grade understanding, not spelling or neatness.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Grade the ideas, not the spelling.");
 
   // Switch to Bahasa Indonesia via the compact navbar flip toggle.
   await page.getByRole("button", { name: /^EN, switch language/ }).click();
   await expect(page.getByRole("button", { name: /^ID, ganti bahasa/ })).toBeVisible();
   await expect(page.locator("html")).toHaveAttribute("lang", "id");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nilai pemahaman, bukan ejaan atau kerapian.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nilai gagasannya, bukan ejaannya.");
   await expect(page.getByRole("link", { name: "Mulai sesi belajar" })).toBeVisible();
 
   // Persists across reloads and pages.
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("lang", "id");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nilai pemahaman, bukan ejaan atau kerapian.");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Nilai gagasannya, bukan ejaannya.");
 
   // Studio (including Maya's results view) renders in Bahasa Indonesia.
   await page.goto("/studio?persona=maya");

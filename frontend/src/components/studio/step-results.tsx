@@ -5,6 +5,7 @@ import Link from "next/link";
 import {
   AlertTriangle,
   Award,
+  BookmarkPlus,
   CalendarPlus,
   CheckCircle2,
   CircleDashed,
@@ -16,6 +17,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { AnnotatedText } from "@/components/results/annotated-text";
+import { Feedback } from "@/components/results/feedback";
 import { RescueList } from "@/components/results/rescue-list";
 import { ScoreDuel } from "@/components/results/score-duel";
 import { SpeakButton } from "@/components/speak-button";
@@ -42,9 +44,8 @@ import type {
   SpacedReviewItem,
 } from "@/lib/api/types";
 import { proofHtml, reviewIcs, saveFile, type Graded } from "@/lib/grading";
+import { draftAnswer, draftProofName, saveDraftAnswer, saveDraftProofName } from "@/lib/draft";
 import { useT } from "@/lib/i18n";
-import { clozeHintId } from "@/lib/feedback-id";
-import { practiceId } from "@/lib/practice-id";
 import { stopSpeaking } from "@/lib/speech";
 import { todayIso } from "@/lib/store";
 import { cn } from "@/lib/utils";
@@ -67,6 +68,7 @@ export function StepResults({
   onRepair,
   onEditRecall,
   onRemoveSaved,
+  onSave,
 }: {
   graded: Graded;
   recallSource: RecallSource;
@@ -79,6 +81,8 @@ export function StepResults({
   onRepair: (conceptId: string, answer: string) => Promise<string | null>;
   onEditRecall: () => void;
   onRemoveSaved: () => void;
+  /** Offered while the session is not saved: a sample is kept only when the learner asks. */
+  onSave?: () => void;
 }) {
   const { t, lang, question } = useT();
   const { report, pack, repair } = graded.sealed;
@@ -91,12 +95,19 @@ export function StepResults({
   const hasOpenGaps = report.concept_results.some(
     (item) => item.status !== "mastered" && !outcomes[item.concept_id]?.repaired,
   );
-  const reachedFullMastery = repair.updated_score === 100 && repair.score_gain > 0;
+  // The score after practice, once an answer raised it: every summary below reads this one value.
+  const practiced = repair.score_gain > 0 ? repair.updated_score : null;
+  const reachedFullMastery = practiced === 100;
   const openIdeas = copied
     ? []
     : report.concept_results.filter(
         (item) => item.status !== "mastered" && !outcomes[item.concept_id]?.repaired,
       );
+  const total = report.concept_results.length;
+  const found = total - openIdeas.length;
+  const blindSpotLeft = openIdeas.some(
+    (item) => (outcomes[item.concept_id]?.status_after ?? item.status) === "blind_spot",
+  );
 
   // What is read aloud follows the result as it stands now: the latest score, then the question
   // of the next open idea. The lesson's answer is never part of it.
@@ -106,7 +117,9 @@ export function StepResults({
   const speakIndonesian = lang === "id" && (!next || !!translatedPrompt);
   const spoken = speakIndonesian ? [
     `Skor awal Marrow ${report.meaning_score} persen. Pemeriksa ketat memberi ${report.rigid_baseline.score} persen.`,
-    repair.updated_score != null && repair.score_gain > 0 ? `Setelah latihan, skormu ${repair.updated_score} persen.` : "",
+    practiced != null
+      ? `Setelah latihan, skormu ${practiced} persen. Istilah kunci kini ditemukan untuk ${found} dari ${total} gagasan.`
+      : "",
     flags.length
       ? t.labels.flagAdvice[flags[0]]
       : translatedPrompt
@@ -116,8 +129,8 @@ export function StepResults({
           : "",
   ].filter(Boolean).join(" ") : [
     report.tts_summary.replace(/ Next, (practice this idea|answer this question): .*$/, ""),
-    repair.updated_score != null && repair.score_gain > 0
-      ? `After your practice answers, the score is ${repair.updated_score} percent.`
+    practiced != null
+      ? `After your practice answers, the score is ${practiced} percent, with key terms found for ${found} of ${total} ideas.`
       : "",
     flags.length ? "" : next ? `Next, answer this question: ${next}` : attempted ? "No idea is left open." : "",
   ]
@@ -154,11 +167,11 @@ export function StepResults({
         )}
       >
         <div className={cn(reachedFullMastery && "flex items-start gap-3")}>
-          {reachedFullMastery && <Award aria-hidden className="mt-0.5 size-6 shrink-0 text-rescued" />}
+          {reachedFullMastery && <Award aria-hidden className="mt-0.5 size-5 shrink-0 text-rescued" />}
           <div>
             {reachedFullMastery && <p className="font-bold text-rescued">{t.studio.results.masteryTitle}</p>}
             <p id="res-summary" tabIndex={-1} className="tabular-nums rounded-md text-lg font-bold">
-              {t.studio.results.summaryLine(report.rigid_baseline.score, repair.updated_score ?? report.meaning_score)}
+              {t.studio.results.summaryLine(report.rigid_baseline.score, practiced ?? report.meaning_score)}
             </p>
             {reachedFullMastery && <p className="mt-0.5">{t.studio.results.masteryBody(report.meaning_score)}</p>}
           </div>
@@ -193,12 +206,13 @@ export function StepResults({
           rigid={report.rigid_baseline.score}
           meaning={report.meaning_score}
           penalized={report.rigid_baseline.penalized_tokens.length}
-          repaired={repair.updated_score}
+          repaired={practiced}
           headingLevel="h4"
         />
+        {/* Mounted empty and filled only when an answer changes the score. */}
         <p role="status" className="sr-only">
-          {reachedFullMastery ? `${t.studio.results.masteryTitle}. ` : ""}
-          {repair.updated_score != null ? t.studio.results.masteryAnnounced(repair.updated_score) : ""}
+          {practiced != null &&
+            `${reachedFullMastery ? `${t.studio.results.masteryTitle}. ` : ""}${t.studio.results.masteryAnnounced(practiced)}`}
         </p>
         <div className="flex items-start gap-3 rounded-xl border bg-card p-4">
           <Gauge aria-hidden className="mt-1 size-5 shrink-0 text-primary" />
@@ -210,9 +224,12 @@ export function StepResults({
                 t.labels.band[cal.band],
               )}
             </p>
-            <p className="mt-1 text-muted-foreground">
-              {t.labels.calibrationAdvice[cal.band] ?? cal.plain_advice}
-            </p>
+            {/* This advice sends the learner to the blind spots below; with none left it points nowhere. */}
+            {(cal.band !== "overconfident" || blindSpotLeft) && (
+              <p className="mt-1 text-muted-foreground">
+                {t.labels.calibrationAdvice[cal.band] ?? cal.plain_advice}
+              </p>
+            )}
           </div>
         </div>
         {flags.length > 0 && (
@@ -279,6 +296,7 @@ export function StepResults({
         copied={copied}
         hasOpenGaps={hasOpenGaps}
         onRemoveSaved={onRemoveSaved}
+        onSave={onSave}
       />
     </div>
   );
@@ -304,7 +322,7 @@ function ConceptCard({
   const status = copied ? "partial" : (outcome?.status_after ?? item.status);
   const style = STATUS_STYLE[status];
   const Icon = style.icon;
-  const [answer, setAnswer] = useState("");
+  const [answer, setAnswer] = useState(() => draftAnswer(item.concept_id));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const answerRef = useRef<HTMLTextAreaElement>(null);
@@ -370,7 +388,7 @@ function ConceptCard({
       {needsRepair && concept && (
         <form
           noValidate
-          className="grid gap-2 rounded-lg border bg-card p-4"
+          className="grid gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             void submit();
@@ -387,6 +405,7 @@ function ConceptCard({
             value={answer}
             onChange={(e) => {
               setAnswer(e.target.value);
+              saveDraftAnswer(item.concept_id, e.target.value);
               if (error) setError(null);
             }}
             aria-invalid={error ? true : undefined}
@@ -416,6 +435,7 @@ function Exports({
   copied,
   hasOpenGaps,
   onRemoveSaved,
+  onSave,
 }: {
   graded: Graded;
   recallSource: RecallSource;
@@ -425,14 +445,24 @@ function Exports({
   copied: boolean;
   hasOpenGaps: boolean;
   onRemoveSaved: () => void;
+  onSave?: () => void;
 }) {
   const id = useId();
   const { t, formatDay, displayProfile } = useT();
-  const [alias, setAlias] = useState("");
+  const [alias, setAlias] = useState(draftProofName);
   const [busy, setBusy] = useState<"proof" | "ics" | null>(null);
   const [status, setStatus] = useState("");
   const today = todayIso();
   const due = [...new Set(reviews.map((r) => r.due_date))];
+  const queueLink = useRef<HTMLAnchorElement>(null);
+  const saveButton = useRef<HTMLButtonElement>(null);
+  const wasSaved = useRef(saved);
+  // Saving or removing replaces the button just pressed: keep keyboard focus on what replaced it.
+  useEffect(() => {
+    if (saved === wasSaved.current) return;
+    wasSaved.current = saved;
+    (saved ? queueLink : saveButton).current?.focus();
+  }, [saved]);
 
   async function download(kind: "proof" | "ics") {
     setBusy(kind);
@@ -470,7 +500,10 @@ function Exports({
               maxLength={40}
               autoComplete="off"
               placeholder={t.studio.results.proofNamePlaceholder}
-              onChange={(e) => setAlias(e.target.value)}
+              onChange={(e) => {
+                setAlias(e.target.value);
+                saveDraftProofName(e.target.value);
+              }}
             />
           </div>
           <Button
@@ -515,14 +548,21 @@ function Exports({
       </div>
 
       <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
-        {saved ? (
-          <>
-            <span>
+        {/* Mounted empty, so the saved line is announced when an explicit save fills it. */}
+        <p role="status" className="empty:sr-only">
+          {saved && (
+            <>
               {t.studio.results.savedFor}
               <strong className="text-foreground">{displayProfile(profile)}</strong>.
-            </span>
+            </>
+          )}
+        </p>
+        {saved ? (
+          <>
             <Button asChild variant="outline" size="sm" className="min-h-11">
-              <Link href="/review">{t.studio.results.openQueue}</Link>
+              <Link ref={queueLink} href="/review">
+                {t.studio.results.openQueue}
+              </Link>
             </Button>
             <AlertDialog>
               <AlertDialogTrigger asChild>
@@ -549,72 +589,21 @@ function Exports({
               </AlertDialogContent>
             </AlertDialog>
           </>
+        ) : onSave ? (
+          <>
+            <Button ref={saveButton} type="button" variant="outline" size="sm" className="min-h-11" onClick={onSave}>
+              <BookmarkPlus aria-hidden />
+              {t.studio.results.saveToQueue}
+            </Button>
+            <p className="max-w-[65ch]">{t.studio.results.saveWhat}</p>
+          </>
         ) : (
-          <span>{t.studio.results.notSaved}</span>
+          <p>{t.studio.results.notSaved}</p>
         )}
       </div>
       <p role="status" className="font-bold">
         {status}
       </p>
     </section>
-  );
-}
-
-/** An engine sentence in the interface language; the part quoted from the lesson stays as written. */
-export function Feedback({
-  text,
-  className,
-  question = null,
-  hint,
-  bundled,
-}: {
-  text: string;
-  className?: string;
-  question?: string | null;
-  hint?: string;
-  bundled: boolean;
-}) {
-  const { t, lang } = useT();
-  const [lead, lesson] = t.studio.results.feedback(text);
-  // On the Indonesian page, mark what is still English: engine wording with no translation yet
-  // (it comes back whole, with no lead), and text quoted from a sample lesson. A learner's own
-  // notes keep the page language.
-  const english = (fromLesson: boolean) => (lang === "id" && (!fromLesson || bundled) ? "en" : undefined);
-  // While an idea is still open, the lesson's own answer waits behind a hint the learner asks for.
-  // When the lesson part is the question itself, the card already shows it; the hint is then
-  // the lesson's own, so every open idea has one to ask for.
-  if (question) {
-    const sentence = !lead ? text : lesson ? lead.replace(/\s*[^.!?]*:$/, "") : lead;
-    const translated = lang === "id" ? practiceId.get(question) : undefined;
-    const raw = translated?.hint ?? (lead && lesson && lesson !== question ? lesson : hint);
-    // A fill-in hint from the learner's own notes is engine wording, so it follows the page.
-    const cloze = lang === "id" && raw ? clozeHintId(raw) : null;
-    const reveal = cloze ?? raw;
-    return (
-      <div className="grid gap-1">
-        {sentence && (
-          <p className={className} lang={lead ? undefined : english(false)}>
-            {sentence}
-          </p>
-        )}
-        {reveal && (
-          <details className="w-fit">
-            <summary className="min-h-11 cursor-pointer content-center font-bold text-primary underline-offset-4 hover:underline">
-              {t.studio.results.showHint}
-            </summary>
-            <p className="mt-1" lang={translated || cloze ? undefined : english(true)}>
-              {reveal}
-            </p>
-          </details>
-        )}
-      </div>
-    );
-  }
-  return (
-    <p className={className}>
-      {lead}
-      {lead && lesson ? " " : ""}
-      {lesson && <span lang={english(Boolean(lead))}>{lesson}</span>}
-    </p>
   );
 }

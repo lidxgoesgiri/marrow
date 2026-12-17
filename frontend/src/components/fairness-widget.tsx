@@ -146,7 +146,8 @@ export function FairnessWidget() {
       {report.rescued_tokens.length > 0 && (
         <details className="group mt-4">
           <summary className="flex min-h-11 cursor-pointer items-center rounded-md font-bold text-link underline underline-offset-4">
-            {t.fairness.seeRescued(report.rescued_tokens.length)}
+            <span className="group-open:hidden">{t.fairness.seeRescued(report.rescued_tokens.length)}</span>
+            <span className="hidden group-open:inline">{t.fairness.hideRescued(report.rescued_tokens.length)}</span>
           </summary>
           <div className="mt-3">
             <RescueList

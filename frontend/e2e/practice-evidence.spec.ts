@@ -73,6 +73,7 @@ test("large Indonesian text keeps the practice shortcut in reach and hints priva
   await expect(hint).toBeHidden();
   await page.getByText("Tampilkan petunjuk dari pelajaran").first().click();
   await expect(hint).toBeVisible();
+  await page.getByRole("button", { name: "Simpan ke antrean ulasanku" }).click();
   await page.goto("/review");
   await expect(page.getByRole("heading", { name: /Apa yang terjadi pada glukosa/ }).first()).toBeVisible();
 });

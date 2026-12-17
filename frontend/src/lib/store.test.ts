@@ -71,3 +71,30 @@ describe("saved device data", () => {
     expect(store.dueReviews(saved, today)).toHaveLength(1);
   });
 });
+
+/** A Storage stand-in whose saved keys are its own enumerable keys, as in a browser. */
+function fakeStorage(entries: Record<string, string>) {
+  const items: Record<string, string> = { ...entries };
+  Object.defineProperties(items, {
+    getItem: { value: (key: string) => (key in items ? items[key] : null) },
+    setItem: { value: (key: string, value: string) => (items[key] = value) },
+    removeItem: { value: (key: string) => delete items[key] },
+  });
+  return items;
+}
+
+describe("erasing the device", () => {
+  it("also drops this tab's unfinished session", async () => {
+    vi.resetModules();
+    vi.doMock("@/lib/prefs", () => ({ resetPrefs: () => {} }));
+    const local = fakeStorage({ "marrow.device": "{}", "marrow.prefs": "{}", other: "kept" });
+    const tab = fakeStorage({ "marrow.draft": "{}" });
+    vi.stubGlobal("localStorage", local);
+    vi.stubGlobal("sessionStorage", tab);
+    const { wipeDevice } = await import("@/lib/store");
+    wipeDevice();
+    expect(Object.keys(local)).toEqual(["other"]);
+    expect(Object.keys(tab)).toEqual([]);
+    vi.doUnmock("@/lib/prefs");
+  });
+});

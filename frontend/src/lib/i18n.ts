@@ -13,25 +13,29 @@ export const MESSAGES = {
     close: "Close",
     ttsLang: "en-US",
     skipToMain: "Skip to main content",
+    privacyLink: "How Marrow handles your data",
     pageTitles: {
       "/": "Marrow | Practice recall with spelling support",
       "/studio": "Study session · Marrow",
       "/review": "Review queue · Marrow",
       "/limits": "Accessibility & limits · Marrow",
+      "/privacy": "Privacy & data · Marrow",
     },
     nav: {
       ariaLabel: "Main",
       studio: "Studio",
       review: "Review",
       limits: "Accessibility & limits",
-      limitsShort: "Limits",
+      menu: "Menu",
       dueTodaySr: (n: number) => `, ${n} due today`,
       languageLabel: "Interface language",
     },
     footer: {
-      note: "Every learner shown in Marrow is a synthetic sample. No login, no tracking, no ads.",
+      status: "Marrow is an alpha prototype, a student project for AccessED Hacks. Every learner shown is a synthetic sample.",
+      note: "No login, no ads, no analytics. While you are online, your text also goes to Marrow’s server for grading and is not stored in a database.",
+      privacy: "Privacy & data",
       limits: "Accessibility & limits",
-      source: "Source code",
+      source: "Source code (GitHub)",
     },
     connection: {
       online: "Connected",
@@ -62,7 +66,7 @@ export const MESSAGES = {
       stopReading: "Stop reading",
       noTts: "Read aloud is not available in this browser.",
       connection: "Connection",
-      connectionHint: "Grading, fixing gaps, and downloads keep working without internet.",
+      connectionHint: "After your first online visit, grading, practice, and downloads keep working without internet.",
       sharedDevice: "Shared device",
       sharedDeviceHint: "Using a school or family computer? Erase what Marrow saved before you leave.",
     },
@@ -77,8 +81,8 @@ export const MESSAGES = {
       done: "Marrow data was erased from this browser.",
     },
     home: {
-      h1: "Grade understanding, not spelling or neatness.",
-      lead: "Recall a lesson on paper, by keyboard, or by voice. Marrow checks the ideas you remembered and shows every word it read for meaning. Free, offline, and no login.",
+      h1: "Grade the ideas, not the spelling.",
+      lead: "Recall a lesson on paper, by keyboard, or by voice. Marrow checks which key ideas your recall covers and shows every word it read for meaning. Free, no login, and it keeps working offline after your first visit.",
       startCta: "Start a study session",
       mayaCta: "Try Maya’s sample",
       personasTitle: "Try a synthetic learner",
@@ -107,7 +111,7 @@ export const MESSAGES = {
         },
         {
           step: 4 as const,
-          title: "See results and fix gaps",
+          title: "See results and practice",
           body: "Compare both grades, then practice the ideas you missed.",
         },
       ],
@@ -115,8 +119,8 @@ export const MESSAGES = {
       proofs: [
         {
           id: "offline" as const,
-          title: "Works offline",
-          body: "Grading, gap practice, and downloads run in your browser when the connection drops.",
+          title: "Works offline after one visit",
+          body: "Grading, practice, and downloads keep running in your browser when the connection drops.",
         },
         {
           id: "privacy" as const,
@@ -139,7 +143,7 @@ export const MESSAGES = {
         "Switch freely between paper photos, voice dictation, and keyboard. Every channel feeds the same fair audit.",
       showcase: {
         title: "From a paper note to proof of understanding",
-        lead: "Photograph a handwritten recall. Marrow reads it on your device, keeps the learner’s own words, and shows why each one counted.",
+        lead: "Photograph a handwritten recall. Marrow reads it on your device after a one-time download of about 7 MB, keeps the learner’s own words, and shows why each one counted.",
         photoAlt:
           "Synthetic photo of a ruled notebook page with three handwritten lines about cell respiration, spelled by sound",
         photoCaption: "Synthetic sample photo. Location data is removed in the browser.",
@@ -151,8 +155,14 @@ export const MESSAGES = {
       },
       strictVsMarrow: (rigid: number, meaning: number) => `Strict ${rigid}% · Marrow ${meaning}%`,
       sureVsScore: (sure: number, score: number) => `${sure}% sure · ${score}% score`,
+      bentoTitle: {
+        multimodal: "One check for every channel",
+        offline: "Ready for airplane mode",
+        review: "Spaced review",
+        calibration: "Confidence before grades",
+      },
       bento: {
-        offline: "Keeps working in airplane mode and on a shared device.",
+        offline: "After one online visit, it keeps working in airplane mode and on a shared device.",
         review: "Reminders on day 3 and day 7 help the ideas stick.",
         calibration: "Rate your confidence first, then see how close it was.",
       },
@@ -171,7 +181,8 @@ export const MESSAGES = {
       doneEditing: "Done editing",
       restore: (name: string) => `Restore ${name}’s text`,
       seeRescued: (n: number) => `See the ${n} ${n === 1 ? "word" : "words"} Marrow read for meaning`,
-      announced: (rigid: number, meaning: number) => `Strict grader ${rigid}%. Marrow ${meaning}%.`,
+      hideRescued: (n: number) => `Hide the ${n} ${n === 1 ? "word" : "words"} Marrow read for meaning`,
+      announced: (rigid: number, meaning: number) => `Strict spelling grader ${rigid}%. Marrow ${meaning}%.`,
     },
     personas: {
       maya: {
@@ -278,7 +289,7 @@ export const MESSAGES = {
       instructions: {
         1: "Pick a lesson and read it carefully. When you are ready, hide it and start recalling.",
         2: "Choose how you want to answer, then explain everything you remember.",
-        3: "Choose before you see any grade. Comparing your guess with your score shows how well you judge your own memory.",
+        3: "Choose before you see any grade. Comparing this estimate of your confidence with your score shows how well you judge your own memory.",
         4: "Compare both grades, then fix any idea Marrow marked as a gap.",
       } as Record<1 | 2 | 3 | 4, string>,
       back: "Back",
@@ -287,12 +298,30 @@ export const MESSAGES = {
       nextStep3: "Check my understanding",
       nextStep3Busy: "Checking your understanding…",
       checkingRecall: "Checking your recall…",
+      waitForReading: "Wait for the reading to finish",
       localResult: "This result was calculated on this device.",
       offlineNotice: "Unable to reach the server. Marrow switched to offline mode so you can keep studying.",
       errLesson: "Choose a lesson, or build one from your notes.",
-      errRecall: "Write a little more: at least four words that carry meaning. Or choose Load a sample recall.",
+      errLessonNotes: "Build your lesson first: give it a title and your notes, then select Build my lesson.",
       errGrade: "Grading did not work. Select Check my understanding to try again.",
       errRepair: "Marrow could not check this answer. Select Check my answer to try again.",
+      unknownLink: "This link does not match any sample in Marrow. Choose a lesson below to start your own session.",
+      resume: {
+        title: "Continue your last session?",
+        savedAt: (time: string) => `Last change: ${time}.`,
+        noLesson: "No lesson chosen yet",
+        note: "Start new clears the unfinished text in this browser tab.",
+        continue: "Continue my session",
+        startNew: "Start new",
+      },
+      busy: {
+        elapsed: (seconds: number) => `${seconds} ${seconds === 1 ? "second" : "seconds"} so far`,
+        slow: "This is taking longer than usual. You can keep waiting or cancel.",
+      },
+      speak: {
+        playing: "Reading aloud…",
+        noVoice: "This device has no voice for reading aloud. The text stays on the screen.",
+      },
       resetDialog: {
         title: "Start a new study session?",
         body: "This clears your current recall text and results from this screen. Sessions already saved to your review queue stay on this device.",
@@ -304,6 +333,10 @@ export const MESSAGES = {
         samplesTab: "Sample lessons",
         notesTab: "Your own notes",
         chooseLesson: "Choose a lesson",
+        samplesHelp: "These sample lessons are written in English. For material in another language, use the Your own notes tab.",
+        englishBadge: "In English",
+        activeLesson: "Active lesson:",
+        activeSample: "sample lesson in English",
         fromYourNotes: "from your notes",
         syntheticLesson: "synthetic sample lesson",
         keyIdeas: "Key ideas to remember",
@@ -316,19 +349,36 @@ export const MESSAGES = {
         titlePlaceholder: "e.g. Photosynthesis",
         notesLabel: "Your notes",
         notesHint:
-          "Paste plain sentences. Marrow picks up to 5 key ideas to check. When connected, your notes go to Marrow’s own server to build the questions and are not saved there.",
+          "Paste at least three full sentences about the lesson. Marrow picks up to 5 key ideas to check. When connected, your notes go to Marrow’s own server to build the questions and are not saved there.",
         notesPlaceholder: "Paste a few paragraphs from your class notes…",
+        notesCount: (chars: string, max: string) => `${chars} of ${max} characters`,
         chooseFile: "Or choose a PDF or text file",
         chosenFile: (name: string) => `Chosen: ${name}`,
         removeFile: "Remove file",
-        fileHint: "Up to 4 MB. Scanned PDFs without text cannot be read.",
+        fileHint: "PDF or .txt file, up to 4 MB. Scanned PDFs without text cannot be read.",
         buildBtn: "Build my lesson",
+        rebuildBtn: "Rebuild my lesson",
         buildingBtn: "Building your lesson…",
+        cancelBuild: "Cancel building",
+        stoppedBuild: "Building stopped. Your notes are still here.",
+        built: (title: string, ideas: number) =>
+          `Lesson ready: ${title}, with ${ideas} key ${ideas === 1 ? "idea" : "ideas"}. Read it below.`,
+        changedHint: "You changed your notes after building this lesson. Select Rebuild my lesson to use the changes.",
         errTitle: "Give the lesson a short title, for example “Photosynthesis”.",
         errEmptyNotes: "Paste your notes, or choose a PDF or text file.",
         errBothNotesAndFile: "Paste your notes or choose one file, not both. Clear one to continue.",
         errBuild: "Marrow could not build a lesson from these notes. Add a few full sentences about the topic, or choose a sample lesson.",
+        errNotEnough:
+          "These notes are too short to build a check. Paste at least three full sentences about the lesson, or choose a sample lesson.",
+        errEncryptedPdf: "This PDF is password-protected. Paste your notes as text instead.",
+        errScannedPdf: "This PDF looks scanned as images. Paste your notes as text instead, or choose a sample lesson.",
+        errUnreadablePdf: "This PDF could not be read. Paste your notes as text instead.",
+        errPdfTooComplex: "This PDF is too heavy to read here. Paste the key pages as text instead.",
         errPdfOffline: "Reading a PDF needs a connection. Paste the text instead, or choose a sample lesson.",
+        errPdfServerBusy:
+          "The server did not answer in time, and a PDF can only be read there. Try again in a minute, or paste the text instead.",
+        warnCut: (chars: string) => `Only the first ${chars} characters were used.`,
+        warnFew: (ideas: number) => `Only ${ideas} key ideas were found. Add more notes for a fuller check.`,
       },
       recall: {
         hiddenPrefix: "Notes are hidden. Share what you remember about ",
@@ -339,6 +389,20 @@ export const MESSAGES = {
         tabVoice: "Voice",
         showSpelling: "Show red spellcheck lines",
         loadSample: (name: string) => `Load a sample recall (${name}, synthetic)`,
+        replaceTitle: "Replace your recall with the sample?",
+        replaceBody: (name: string) =>
+          `The text in Your recall will be replaced with ${name}’s synthetic sample. Your own text will be gone.`,
+        replaceCancel: "Keep my text",
+        replaceConfirm: "Replace my text",
+        tooShort: {
+          keyboard: "Write a little more: at least four words that carry meaning.",
+          keyboardSample: "Write a little more: at least four words that carry meaning. Or choose Load a sample recall.",
+          photo:
+            "Your recall needs at least four words that carry meaning. Choose Upload a photo and read it, or type in Your recall.",
+          voice: "Your recall needs at least four words that carry meaning. Select Start speaking, or type in Your recall.",
+          voiceUnsupported:
+            "Your recall needs at least four words that carry meaning. Type in Your recall, or select Switch to Keyboard.",
+        },
         textareaLabel: "Your recall",
         textareaHint:
           "Explain the ideas in your own words. English, plus Indonesian or Spanish terms in sample lessons, are recognized.",
@@ -355,6 +419,11 @@ export const MESSAGES = {
         uploadAnother: "Upload a different photo",
         take: "Take a photo",
         trySample: "Try Maya’s sample photo",
+        sampleFor: { before: "Maya’s sample photo goes with the lesson ", after: "." },
+        sampleMismatch: {
+          before: "Maya’s sample photo goes with the lesson ",
+          after: ", not the one you chose, so its words will not match.",
+        },
         loadingSample: "Loading sample…",
         dropHint: "PNG, JPEG, or WebP. You can also drag and drop or paste an image here.",
         previewAlt: "The photo you chose",
@@ -362,13 +431,16 @@ export const MESSAGES = {
         readOnline: "Read handwriting online",
         readOnlineHint: "Best with messy handwriting. Asks for permission before sending the photo.",
         readDevice: "Read it on this device",
-        readDeviceHintBoth: "Private and works offline. Less accurate with messy handwriting.",
+        readDeviceHintBoth:
+          "Stays on this device. Works offline once the reader (about 7 MB) is downloaded. Less accurate with messy handwriting.",
         readDeviceHintOnly:
-          "Runs privately in this browser and works offline. Always review the text below before continuing.",
+          "Stays on this device and works offline once the reader (about 7 MB) is downloaded. Always review the text below before continuing.",
         reading: "Reading your photo…",
         readingDeviceMsg: "Reading your photo on this device…",
         readingOnlineMsg: "Reading your photo online…",
         fallbackMsg: "The online reader was not available, so Marrow is reading the photo on this device…",
+        cancelRead: "Cancel reading",
+        stoppedRead: "Reading stopped. Your photo is still here.",
         progressAria: "Photo reading progress",
         confidenceLevels: { High: "High", Medium: "Medium", Low: "Low" },
         doneMsg: (level: string, pct: number) =>
@@ -422,13 +494,18 @@ export const MESSAGES = {
       confidence: {
         label: "My confidence",
         valueText: (n: number) => `${n} percent`,
+        notChosen: "Not chosen yet",
         quickPrompt: "Or choose a value",
+        unsure: "I don’t know (50%)",
+        errChoose: "Choose how sure you feel first: move the slider, pick a value, or select I don’t know (50%).",
       },
       results: {
         masteryTitle: "Key terms found for every idea (100%)",
         masteryBody: (before: number) =>
           `Your score went from ${before}% to 100%. Try recalling these ideas again on days 3 and 7.`,
         twoGrades: "Two grades for the same answer",
+        duelNoKeyTerms: "No key terms found.",
+        duelBothEmpty: "Same score: neither grader found a key term yet.",
         readFeedback: "Read feedback aloud",
         feedbackLanguageNote: "",
         feedback: feedbackEn,
@@ -460,7 +537,9 @@ export const MESSAGES = {
         copiedScheduleNote:
           "Rewrite the recall in your own words first to schedule spaced review reminders.",
         practiceAgain: (ideas: number, dates: string) =>
-          `Practice ${ideas} ${ideas === 1 ? "idea" : "ideas"} again on ${dates}.`,
+          ideas === 1
+            ? `The idea you missed at first comes back for review on ${dates}.`
+            : `The ${ideas} ideas you missed at first come back for review on ${dates}.`,
         addCalendar: "Add review reminders to my calendar",
         calendarHint: "Spacing practice 3 and 7 days apart helps memories last.",
         nothingToSchedule: "Nothing to schedule: key terms were found for every idea.",
@@ -468,6 +547,9 @@ export const MESSAGES = {
         openQueue: "Open your review queue",
         removeSession: "Remove this session",
         notSaved: "This session is not saved on this device.",
+        saveToQueue: "Save to my review queue",
+        saveWhat:
+          "Saves the lesson title, your scores and the review questions on this device. Your recall text is not saved.",
         removeDialogTitle: "Remove this saved session from this browser?",
         removeDialogBody:
           "This deletes its saved score and spaced review reminders from this device. Your results stay visible on this screen until you leave.",
@@ -488,7 +570,14 @@ export const MESSAGES = {
       dueEmpty: "Nothing is due today.",
       comingUp: (n: number) => `Coming up (${n})`,
       comingEmpty: "Nothing else is scheduled.",
-      practiced: (n: number) => `Practiced (${n})`,
+      done: (n: number) => `Done (${n})`,
+      doneEmpty: "Nothing is marked done yet.",
+      nextReview: (when: string) => `Next review: ${when}.`,
+      nextToday: "today",
+      allDone: "Every review is done. Nothing else is scheduled.",
+      filterLabel: "Show",
+      filterAll: (n: number) => `All (${n})`,
+      showMore: (n: number) => `Show more (${n} left)`,
       guestProfile: "Guest learner",
       profileHeading: (name: string) => `Learner on this device: ${name}`,
       profileDesc:
@@ -497,13 +586,29 @@ export const MESSAGES = {
       compare: "Compare with the lesson",
       switchLabel: "Switch learner profile",
       nicknamePlaceholder: "e.g. Alex",
+      errEmptyName: "Type a nickname first, for example Alex.",
       useProfile: "Use this profile",
       dayReview: (days: number) => `Day ${days} review`,
       dueTodayBadge: "due today",
       fromSession: (title: string) => `From ${title}`,
       sampleTitle: (title: string, name: string) => `${title} (sample: ${name})`,
-      markPracticed: "I practiced this from memory",
-      markUnpracticed: "Mark as not practiced",
+      alsoIn: (n: number) => `Also saved in ${n} other ${n === 1 ? "session" : "sessions"}.`,
+      sampleBadge: "Sample",
+      markDone: "Mark done",
+      markNotDone: "Mark not done",
+      markedDone: (question: string) => `Marked done: ${question}`,
+      markedNotDone: (question: string) => `Back in the queue: ${question}`,
+      practiceEarly: "Practice early",
+      earlyTitle: "Practice this idea early?",
+      earlyBody: (date: string) =>
+        `It is planned for ${date}. Waiting until then helps the idea last longer, but you can practice it now.`,
+      earlyCancel: "Wait until then",
+      earlyConfirm: "Practice now",
+      answerPlaceholder: "Answer from memory in a short sentence…",
+      notesSelfCheck:
+        "Marrow does not keep your notes, so it cannot check an answer here. Answer from memory, then compare with the lesson.",
+      checkUnavailable:
+        "This lesson is no longer in Marrow, so this answer cannot be checked. Compare with the lesson instead.",
       practiceInStudio: "Practice lesson in Studio",
       practiceNotesInStudio: "Paste your notes in Studio again",
       savedSessions: (n: number) => `Saved sessions (${n})`,
@@ -515,6 +620,10 @@ export const MESSAGES = {
         `This deletes the saved score and ${reminders} ${reminders === 1 ? "review reminder" : "review reminders"} for this session from this browser. It cannot be undone.`,
       removeCancel: "Cancel",
       removeConfirm: "Remove session",
+      removeReminderTitle: "Remove this reminder?",
+      removeReminderBody: (date: string) => `It will not come back on ${date}. This cannot be undone.`,
+      removeReminderConfirm: "Remove reminder",
+      reminderRemoved: (question: string) => `Reminder removed: ${question}`,
       sharedTitle: "Shared device",
       sharedBody:
         "The sessions listed here are saved only in this browser: lesson titles, scores and review questions. Erase them before you hand the device to someone else.",
@@ -566,7 +675,7 @@ export const MESSAGES = {
         `Benchmark comparison of strict spelling grader versus Marrow across ${cases} synthetic recalls`,
       colGroup: "Group of recalls",
       colCases: "Cases",
-      colStrict: "Strict grader",
+      colStrict: "Strict spelling grader",
       colStrictShort: "Strict",
       colMarrow: "Marrow",
       q5Evidence: [
@@ -587,11 +696,121 @@ export const MESSAGES = {
       tryStudio: "Try it in the Studio",
       suiteLabels: {} as Record<string, string>,
     },
+    privacy: {
+      h1: "Privacy & data",
+      lead: "Marrow has no accounts and no database. Most of the work happens in your browser. When something leaves your device, this page says where it goes and how long it is kept.",
+      effective: "Effective 17 December 2026.",
+      operatorTitle: "Who runs Marrow",
+      operator: "Marrow is an alpha prototype, a student project for AccessED Hacks.",
+      contact: {
+        before: "To ask about your data or report a problem, ",
+        link: "open an issue on GitHub",
+        after: ". Issues are public, so leave out personal details.",
+      },
+      summaryTitle: "Summary",
+      summary: [
+        "Offline, nothing leaves your device. After one online visit, Marrow grades, runs practice, and builds downloads in your browser.",
+        "Online, your text also goes to Marrow’s own server for grading. The server keeps no copy.",
+        "A photo goes to Google Gemini only if you choose online reading and agree first.",
+        "Marrow uses no cookies, ads, or analytics.",
+      ],
+      flowsTitle: "What each feature sends",
+      cols: {
+        feature: "Feature",
+        sent: "What is sent",
+        to: "Who receives it",
+        kept: "How long it is kept",
+        remove: "How to delete it",
+      },
+      rows: [
+        {
+          feature: "Recall and practice answers",
+          sent: "The text in your recall box, your confidence rating, and your practice answers.",
+          to: "Marrow’s server, while you are online.",
+          kept: "Not stored. Your browser holds the signed result, valid for 24 hours, while the page is open.",
+          remove: "Nothing is stored on the server.",
+        },
+        {
+          feature: "Your own notes (pasted or a text file)",
+          sent: "The lesson title and your notes.",
+          to: "Marrow’s server, while you are online. Offline, your browser builds the lesson.",
+          kept: "Not stored on the server. Review questions built from your notes are saved on this device.",
+          remove: "Erase device data, below.",
+        },
+        {
+          feature: "PDF notes",
+          sent: "The PDF file.",
+          to: "Marrow’s server. Reading a PDF needs a connection.",
+          kept: "Read once to build the lesson, then discarded.",
+          remove: "Nothing is stored on the server.",
+        },
+        {
+          feature: "Photo read on this device (default)",
+          sent: "Nothing. The photo stays in your browser.",
+          to: "No one. The photo reader itself, about 7 MB, downloads once from Marrow’s site the first time you open the Paper photo tab online.",
+          kept: "The photo is not saved. Its text goes into your recall box.",
+          remove: "Remove the photo or close the page.",
+        },
+        {
+          feature: "Photo read online (optional)",
+          sent: "A copy of the photo without location or camera details.",
+          to: "Marrow’s server, then Google Gemini. Only after you agree in the dialog.",
+          kept: "Marrow keeps nothing. Google’s free service may use what it receives to improve its products.",
+          remove: "Marrow cannot delete what Google received, so use a photo without your name, face, or school.",
+        },
+        {
+          feature: "Voice dictation",
+          sent: "Your voice.",
+          to: "Your browser’s speech service. Some browsers, like Chrome, send the audio to their own servers. Marrow receives only the text.",
+          kept: "Set by your browser maker’s policy.",
+          remove: "See your browser’s privacy settings.",
+        },
+        {
+          feature: "Read aloud",
+          sent: "The text being read.",
+          to: "The voices in your browser. Online voices send the text to the browser maker; voices installed on the device do not.",
+          kept: "Set by your browser maker’s policy.",
+          remove: "See your browser’s privacy settings.",
+        },
+        {
+          feature: "Study proof (HTML file)",
+          sent: "The signed result, and the name for the proof if you add one.",
+          to: "Marrow’s server builds the file while you are online. Offline, your browser builds it.",
+          kept: "Not stored. The file is saved to your device.",
+          remove: "Delete the downloaded file.",
+        },
+        {
+          feature: "Calendar file (.ics)",
+          sent: "The signed result.",
+          to: "Marrow’s server builds the file while you are online. Offline, your browser builds it.",
+          kept: "Not stored. The file is saved to your device.",
+          remove: "Delete the file, or the reminders in your calendar.",
+        },
+      ],
+      deviceTitle: "What stays on this device",
+      device:
+        "Marrow saves lesson titles, scores, review questions, learner nicknames, and reading settings in this browser. It does not save your recall text. Everything stays until you erase it.",
+      deviceErase:
+        "To remove one session, choose Remove next to it on the Review page. To erase everything Marrow saved in this browser:",
+      hostingTitle: "Hosting and other services",
+      hosting:
+        "Vercel hosts Marrow’s website and server. Like any web host, it processes request details such as IP addresses and the pages requested, and keeps logs under its own privacy policy.",
+      hostingLink: "Read Vercel’s privacy policy",
+      errorLogs: "Marrow’s own code logs only errors, and those logs leave out the text you sent.",
+      gemini: "Online photo reading follows Google’s terms for the Gemini API.",
+      geminiLink: "Read the Gemini API terms",
+      childrenTitle: "Children and schools",
+      children:
+        "Marrow needs no name, email, or age, and has no accounts. Learners should not type their full name, contact details, or other private information into Marrow.",
+      schools:
+        "To keep everything on the device, use Marrow offline after one visit. Teachers and parents should check their school’s rules before learners use online photo reading or voice dictation.",
+    },
     notFound: {
       title: "Page not found · Marrow",
       h1: "This page does not exist",
       body: "The link may be old or mistyped. Your saved reviews are still safely stored on this device.",
       cta: "Go to the home page",
+      more: "Or open another page:",
     },
     photoTabShort: "Photo",
     fileChecks: {
@@ -605,25 +824,29 @@ export const MESSAGES = {
     close: "Tutup",
     ttsLang: "id-ID",
     skipToMain: "Lompat ke konten utama",
+    privacyLink: "Cara Marrow menangani datamu",
     pageTitles: {
       "/": "Marrow | Latihan mengingat dengan bantuan ejaan",
       "/studio": "Sesi belajar · Marrow",
       "/review": "Antrean ulasan · Marrow",
-      "/limits": "Aksesibilitas & batas · Marrow",
+      "/limits": "Aksesibilitas & batasan · Marrow",
+      "/privacy": "Privasi & data · Marrow",
     },
     nav: {
       ariaLabel: "Navigasi utama",
       studio: "Studio",
       review: "Ulasan",
-      limits: "Aksesibilitas & batas",
-      limitsShort: "Batas",
+      limits: "Aksesibilitas & batasan",
+      menu: "Menu",
       dueTodaySr: (n: number) => `, ${n} jatuh tempo hari ini`,
       languageLabel: "Bahasa antarmuka",
     },
     footer: {
-      note: "Semua pelajar di Marrow adalah sampel sintetis. Tanpa login, tanpa pelacakan, tanpa iklan.",
-      limits: "Aksesibilitas & batas",
-      source: "Kode sumber",
+      status: "Marrow adalah prototipe alfa, proyek pelajar untuk AccessED Hacks. Semua pelajar yang ditampilkan adalah sampel sintetis.",
+      note: "Tanpa login, tanpa iklan, tanpa analitik. Saat kamu online, teksmu juga dikirim ke server Marrow untuk dinilai dan tidak disimpan di basis data.",
+      privacy: "Privasi & data",
+      limits: "Aksesibilitas & batasan",
+      source: "Kode sumber (GitHub)",
     },
     connection: {
       online: "Terhubung",
@@ -654,7 +877,7 @@ export const MESSAGES = {
       stopReading: "Berhenti membacakan",
       noTts: "Fitur baca suara tidak tersedia di browser ini.",
       connection: "Koneksi",
-      connectionHint: "Penilaian, perbaikan konsep, dan unduhan tetap jalan tanpa internet.",
+      connectionHint: "Setelah kunjungan online pertama, penilaian, latihan, dan unduhan tetap jalan tanpa internet.",
       sharedDevice: "Perangkat bersama",
       sharedDeviceHint: "Memakai komputer sekolah atau keluarga? Hapus data Marrow sebelum selesai.",
     },
@@ -668,8 +891,8 @@ export const MESSAGES = {
       done: "Data Marrow telah dihapus dari browser ini.",
     },
     home: {
-      h1: "Nilai pemahaman, bukan ejaan atau kerapian.",
-      lead: "Ingat kembali pelajaran lewat kertas, ketikan, atau suara. Marrow memeriksa gagasan yang kamu pahami dan menunjukkan setiap kata yang dibaca maknanya. Gratis, bisa offline, tanpa login.",
+      h1: "Nilai gagasannya, bukan ejaannya.",
+      lead: "Ingat kembali pelajaran lewat kertas, ketikan, atau suara. Marrow memeriksa gagasan utama mana yang ada dalam ingatanmu dan menunjukkan setiap kata yang dibaca maknanya. Gratis, tanpa login, dan tetap jalan offline setelah kunjungan pertama.",
       startCta: "Mulai sesi belajar",
       mayaCta: "Coba sampel Maya",
       personasTitle: "Coba pelajar sintetis",
@@ -698,16 +921,16 @@ export const MESSAGES = {
         },
         {
           step: 4 as const,
-          title: "Lihat hasil & perbaiki",
-          body: "Bandingkan kedua nilai, lalu latih gagasan yang masih terlewat.",
+          title: "Lihat hasil dan berlatih",
+          body: "Bandingkan kedua nilai, lalu latih gagasan yang terlewat.",
         },
       ],
       constraintsTitle: "Dirancang untuk kondisi nyata",
       proofs: [
         {
           id: "offline" as const,
-          title: "Tetap jalan offline",
-          body: "Penilaian, perbaikan konsep, dan unduhan berjalan langsung di browser saat sinyal putus.",
+          title: "Jalan offline setelah satu kunjungan",
+          body: "Penilaian, latihan, dan unduhan tetap berjalan di browser saat sinyal putus.",
         },
         {
           id: "privacy" as const,
@@ -730,7 +953,7 @@ export const MESSAGES = {
         "Berpindah bebas antara foto kertas, dikte suara, dan keyboard. Semua jalur masuk ke penilaian adil yang sama.",
       showcase: {
         title: "Dari catatan kertas ke bukti pemahaman",
-        lead: "Foto catatan tulisan tangan. Marrow membacanya di perangkatmu, mempertahankan kata-kata asli pelajar, dan menunjukkan alasan tiap kata dihitung.",
+        lead: "Foto catatan tulisan tangan. Marrow membacanya di perangkatmu setelah unduhan sekali sekitar 7 MB, mempertahankan kata-kata asli pelajar, dan menunjukkan alasan tiap kata dihitung.",
         photoAlt:
           "Foto sintetis halaman buku bergaris dengan tiga baris tulisan tangan tentang respirasi sel, dieja sesuai bunyi",
         photoCaption: "Foto sampel sintetis. Data lokasi dihapus di browser.",
@@ -742,8 +965,14 @@ export const MESSAGES = {
       },
       strictVsMarrow: (rigid: number, meaning: number) => `Ketat ${rigid}% · Marrow ${meaning}%`,
       sureVsScore: (sure: number, score: number) => `${sure}% yakin · skor ${score}%`,
+      bentoTitle: {
+        multimodal: "Satu pemeriksaan untuk semua cara",
+        offline: "Siap untuk mode pesawat",
+        review: "Ulasan berjarak",
+        calibration: "Keyakinan sebelum nilai",
+      },
       bento: {
-        offline: "Tetap jalan dalam mode pesawat dan di perangkat bersama.",
+        offline: "Setelah satu kunjungan online, tetap jalan dalam mode pesawat dan di perangkat bersama.",
         review: "Pengingat hari ke-3 dan ke-7 membantu gagasan melekat.",
         calibration: "Ukur keyakinanmu dulu, lalu lihat seberapa tepat.",
       },
@@ -762,7 +991,8 @@ export const MESSAGES = {
       doneEditing: "Selesai mengedit",
       restore: (name: string) => `Kembalikan teks ${name}`,
       seeRescued: (n: number) => `Lihat ${n} kata yang dibaca maknanya oleh Marrow`,
-      announced: (rigid: number, meaning: number) => `Penilai ketat ${rigid}%. Marrow ${meaning}%.`,
+      hideRescued: (n: number) => `Sembunyikan ${n} kata yang dibaca maknanya oleh Marrow`,
+      announced: (rigid: number, meaning: number) => `Penilai ejaan ketat ${rigid}%. Marrow ${meaning}%.`,
     },
     personas: {
       maya: {
@@ -868,7 +1098,7 @@ export const MESSAGES = {
       instructions: {
         1: "Pilih satu pelajaran dan baca dengan tenang. Jika sudah siap, sembunyikan catatan lalu mulai mengingat.",
         2: "Pilih cara menjawab yang paling nyaman, lalu jelaskan semua yang kamu ingat.",
-        3: "Pilih sebelum melihat nilai. Membandingkan tebakan dengan skor melatih ketepatan menilai ingatan sendiri.",
+        3: "Pilih sebelum melihat nilai. Membandingkan perkiraan keyakinanmu dengan skor melatih ketepatan menilai ingatan sendiri.",
         4: "Bandingkan kedua nilai, lalu perbaiki gagasan yang masih ditandai sebagai titik buta.",
       } as Record<1 | 2 | 3 | 4, string>,
       back: "Kembali",
@@ -877,12 +1107,31 @@ export const MESSAGES = {
       nextStep3: "Periksa pemahamanku",
       nextStep3Busy: "Memeriksa pemahamanmu…",
       checkingRecall: "Memeriksa ingatanmu…",
+      waitForReading: "Tunggu pembacaan foto selesai",
       localResult: "Hasil ini dihitung di perangkat ini.",
       offlineNotice: "Server tidak terjangkau. Marrow beralih ke mode offline agar kamu tetap bisa belajar.",
       errLesson: "Pilih satu pelajaran, atau buat pelajaran dari catatanmu sendiri.",
-      errRecall: "Tulis sedikit lagi: minimal empat kata yang bermakna. Atau pilih Muat contoh ingatan.",
+      errLessonNotes: "Buat pelajaranmu dulu: isi judul dan catatanmu, lalu pilih Buat pelajaranku.",
       errGrade: "Penilaian gagal dijalankan. Pilih Periksa pemahamanku untuk mencoba lagi.",
       errRepair: "Marrow belum bisa memeriksa jawaban ini. Pilih Periksa jawabanku untuk mencoba lagi.",
+      unknownLink:
+        "Tautan ini tidak cocok dengan sampel mana pun di Marrow. Pilih pelajaran di bawah untuk memulai sesimu sendiri.",
+      resume: {
+        title: "Lanjutkan sesi terakhirmu?",
+        savedAt: (time: string) => `Perubahan terakhir: ${time}.`,
+        noLesson: "Belum ada pelajaran yang dipilih",
+        note: "Mulai baru menghapus teks yang belum selesai di tab browser ini.",
+        continue: "Lanjutkan sesiku",
+        startNew: "Mulai baru",
+      },
+      busy: {
+        elapsed: (seconds: number) => `Sudah ${seconds} detik`,
+        slow: "Ini lebih lama dari biasanya. Kamu bisa menunggu atau membatalkan.",
+      },
+      speak: {
+        playing: "Sedang membacakan…",
+        noVoice: "Perangkat ini tidak punya suara untuk membacakan teks. Teksnya tetap ada di layar.",
+      },
       resetDialog: {
         title: "Mulai sesi belajar baru?",
         body: "Teks ingatan dan hasil di layar ini akan dibersihkan. Sesi yang sudah tersimpan di antrean ulasan tetap aman di perangkat ini.",
@@ -894,6 +1143,10 @@ export const MESSAGES = {
         samplesTab: "Pelajaran contoh",
         notesTab: "Catatan sendiri",
         chooseLesson: "Pilih pelajaran",
+        samplesHelp: "Pelajaran contoh ini berbahasa Inggris. Untuk materi berbahasa Indonesia, pakai tab Catatan sendiri.",
+        englishBadge: "Berbahasa Inggris",
+        activeLesson: "Pelajaran aktif:",
+        activeSample: "pelajaran contoh berbahasa Inggris",
         fromYourNotes: "dari catatanmu",
         syntheticLesson: "pelajaran contoh sintetis",
         keyIdeas: "Gagasan utama yang perlu diingat",
@@ -907,20 +1160,39 @@ export const MESSAGES = {
         titlePlaceholder: "mis. Fotosintesis",
         notesLabel: "Catatanmu",
         notesHint:
-          "Tempel kalimat sederhana. Marrow mengambil hingga 5 gagasan utama untuk diuji. Saat terhubung, catatanmu dikirim ke server Marrow sendiri untuk membuat pertanyaan dan tidak disimpan di sana.",
+          "Tempel minimal tiga kalimat lengkap tentang pelajarannya. Marrow mengambil hingga 5 gagasan utama untuk diuji. Saat terhubung, catatanmu dikirim ke server Marrow sendiri untuk membuat pertanyaan dan tidak disimpan di sana.",
         notesPlaceholder: "Tempel beberapa paragraf catatan kelasmu di sini…",
+        notesCount: (chars: string, max: string) => `${chars} dari ${max} karakter`,
         chooseFile: "Atau pilih file PDF / teks",
         chosenFile: (name: string) => `Terpilih: ${name}`,
         removeFile: "Hapus file",
-        fileHint: "Maksimal 4 MB. PDF hasil pindai gambar tanpa teks belum bisa dibaca.",
+        fileHint: "File PDF atau .txt, maksimal 4 MB. PDF hasil pindai gambar tanpa teks belum bisa dibaca.",
         buildBtn: "Buat pelajaranku",
+        rebuildBtn: "Buat ulang pelajaranku",
         buildingBtn: "Menyusun pelajaranmu…",
+        cancelBuild: "Batal menyusun",
+        stoppedBuild: "Penyusunan dihentikan. Catatanmu masih ada di sini.",
+        built: (title: string, ideas: number) =>
+          `Pelajaran siap: ${title}, dengan ${ideas} gagasan utama. Bacalah di bawah.`,
+        changedHint:
+          "Catatanmu berubah setelah pelajaran ini dibuat. Pilih Buat ulang pelajaranku untuk memakai perubahannya.",
         errTitle: "Beri judul singkat untuk pelajaran ini, misalnya “Fotosintesis”.",
         errEmptyNotes: "Tempel catatanmu, atau pilih file PDF atau teks.",
         errBothNotesAndFile: "Pilih salah satu: tempel catatan atau unggah file, jangan keduanya. Hapus salah satu dulu.",
         errBuild:
           "Marrow belum bisa menyusun pelajaran dari catatan ini. Tambahkan beberapa kalimat lengkap tentang topiknya, atau pilih pelajaran contoh.",
+        errNotEnough:
+          "Catatan ini terlalu pendek untuk membuat pemeriksaan. Tempel minimal tiga kalimat lengkap tentang pelajarannya, atau pilih pelajaran contoh.",
+        errEncryptedPdf: "PDF ini dilindungi kata sandi. Tempel catatanmu sebagai teks saja.",
+        errScannedPdf: "PDF ini tampaknya hasil pindai gambar. Tempel catatanmu sebagai teks, atau pilih pelajaran contoh.",
+        errUnreadablePdf: "PDF ini tidak bisa dibaca. Tempel catatanmu sebagai teks saja.",
+        errPdfTooComplex: "PDF ini terlalu berat untuk dibaca di sini. Tempel halaman pentingnya sebagai teks saja.",
         errPdfOffline: "Membaca PDF memerlukan koneksi internet. Tempel teksnya saja, atau pilih pelajaran contoh.",
+        errPdfServerBusy:
+          "Server belum menjawab tepat waktu, dan PDF hanya bisa dibaca di sana. Coba lagi sebentar lagi, atau tempel teksnya saja.",
+        warnCut: (chars: string) => `Hanya ${chars} karakter pertama yang dipakai.`,
+        warnFew: (ideas: number) =>
+          `Hanya ${ideas} gagasan utama yang ditemukan. Tambahkan catatan agar pemeriksaannya lebih lengkap.`,
       },
       recall: {
         hiddenPrefix: "Catatan disembunyikan. Ceritakan apa yang kamu ingat tentang ",
@@ -931,6 +1203,20 @@ export const MESSAGES = {
         tabVoice: "Suara",
         showSpelling: "Tampilkan garis merah ejaan",
         loadSample: (name: string) => `Muat contoh ingatan (${name}, sintetis)`,
+        replaceTitle: "Ganti ingatanmu dengan contoh?",
+        replaceBody: (name: string) =>
+          `Teks di kotak Ingatanmu akan diganti dengan sampel sintetis ${name}. Teksmu sendiri akan hilang.`,
+        replaceCancel: "Simpan teksku",
+        replaceConfirm: "Ganti teksku",
+        tooShort: {
+          keyboard: "Tulis sedikit lagi: minimal empat kata yang bermakna.",
+          keyboardSample: "Tulis sedikit lagi: minimal empat kata yang bermakna. Atau pilih Muat contoh ingatan.",
+          photo:
+            "Ingatanmu perlu minimal empat kata yang bermakna. Pilih Unggah foto lalu baca fotonya, atau ketik di kotak Ingatanmu.",
+          voice: "Ingatanmu perlu minimal empat kata yang bermakna. Pilih Mulai bicara, atau ketik di kotak Ingatanmu.",
+          voiceUnsupported:
+            "Ingatanmu perlu minimal empat kata yang bermakna. Ketik di kotak Ingatanmu, atau pilih Pindah ke Ketik.",
+        },
         textareaLabel: "Ingatanmu",
         textareaHint:
           "Jelaskan gagasan dengan bahasamu sendiri. Bahasa Inggris, serta istilah bahasa Indonesia atau Spanyol pada pelajaran contoh, dikenali otomatis.",
@@ -946,6 +1232,11 @@ export const MESSAGES = {
         uploadAnother: "Unggah foto lain",
         take: "Ambil foto",
         trySample: "Coba foto sampel Maya",
+        sampleFor: { before: "Foto sampel Maya untuk pelajaran ", after: "." },
+        sampleMismatch: {
+          before: "Foto sampel Maya untuk pelajaran ",
+          after: ", bukan pelajaran yang kamu pilih, jadi kata-katanya tidak akan cocok.",
+        },
         loadingSample: "Memuat sampel…",
         dropHint: "PNG, JPEG, atau WebP. Kamu juga bisa tarik-lepas atau tempel (paste) gambar di sini.",
         previewAlt: "Foto yang kamu pilih",
@@ -953,13 +1244,16 @@ export const MESSAGES = {
         readOnline: "Baca tulisan tangan online",
         readOnlineHint: "Terbaik untuk tulisan tangan sambung. Meminta izin terlebih dahulu sebelum mengirim foto.",
         readDevice: "Baca di perangkat ini",
-        readDeviceHintBoth: "Privat dan jalan offline. Kurang akurat untuk tulisan yang sangat berantakan.",
+        readDeviceHintBoth:
+          "Tetap di perangkat ini. Bisa offline setelah pembaca (sekitar 7 MB) terunduh. Kurang akurat untuk tulisan yang sangat berantakan.",
         readDeviceHintOnly:
-          "Berjalan privat di browser ini dan bisa offline. Selalu periksa hasil teks di bawah sebelum lanjut.",
+          "Tetap di perangkat ini dan bisa offline setelah pembaca (sekitar 7 MB) terunduh. Selalu periksa hasil teks di bawah sebelum lanjut.",
         reading: "Membaca fotomu…",
         readingDeviceMsg: "Membaca fotomu di perangkat ini…",
         readingOnlineMsg: "Membaca fotomu secara online…",
         fallbackMsg: "Pembaca online tidak tersedia, jadi Marrow membaca foto langsung di perangkat ini…",
+        cancelRead: "Batal membaca",
+        stoppedRead: "Pembacaan dihentikan. Fotomu masih ada di sini.",
         progressAria: "Progres pembacaan foto",
         confidenceLevels: { High: "Tinggi", Medium: "Sedang", Low: "Rendah" },
         doneMsg: (level: string, pct: number) =>
@@ -1012,13 +1306,18 @@ export const MESSAGES = {
       confidence: {
         label: "Keyakinanku",
         valueText: (n: number) => `${n} persen`,
+        notChosen: "Belum dipilih",
         quickPrompt: "Atau pilih nilai cepat",
+        unsure: "Aku tidak tahu (50%)",
+        errChoose: "Pilih dulu seberapa yakin kamu: geser penggeser, pilih nilai, atau pilih Aku tidak tahu (50%).",
       },
       results: {
         masteryTitle: "Istilah kunci semua gagasan ditemukan (100%)",
         masteryBody: (before: number) =>
           `Skormu naik dari ${before}% ke 100%. Coba ingat kembali gagasan ini pada hari ke-3 dan ke-7.`,
         twoGrades: "Dua nilai untuk jawaban yang sama",
+        duelNoKeyTerms: "Tidak ada istilah kunci yang ditemukan.",
+        duelBothEmpty: "Skor sama: kedua penilai belum menemukan istilah kunci.",
         readFeedback: "Bacakan umpan balik",
         feedbackLanguageNote:
           "Judul gagasan dan kutipan materi contoh tetap dalam bahasa Inggris.",
@@ -1051,7 +1350,9 @@ export const MESSAGES = {
         copiedScheduleNote:
           "Tulis ulang ingatanmu dengan kata-kata sendiri terlebih dahulu untuk menjadwalkan pengingat ulasan.",
         practiceAgain: (ideas: number, dates: string) =>
-          `Latih lagi ${ideas} gagasan pada ${dates}.`,
+          ideas === 1
+            ? `Gagasan yang terlewat di awal kembali untuk diulas pada ${dates}.`
+            : `${ideas} gagasan yang terlewat di awal kembali untuk diulas pada ${dates}.`,
         addCalendar: "Tambahkan pengingat ulasan ke kalender",
         calendarHint: "Mengulang latihan pada hari ke-3 dan ke-7 membantu ingatan bertahan lebih lama.",
         nothingToSchedule: "Tidak ada yang perlu dijadwalkan: istilah kunci semua gagasan sudah ditemukan.",
@@ -1059,6 +1360,9 @@ export const MESSAGES = {
         openQueue: "Buka antrean ulasan",
         removeSession: "Hapus sesi ini",
         notSaved: "Sesi ini tidak tersimpan di perangkat ini.",
+        saveToQueue: "Simpan ke antrean ulasanku",
+        saveWhat:
+          "Menyimpan judul pelajaran, skormu, dan pertanyaan ulasan di perangkat ini. Teks ingatanmu tidak disimpan.",
         removeDialogTitle: "Hapus sesi tersimpan ini dari browser?",
         removeDialogBody:
           "Skor tersimpan dan pengingat ulasan berjarak untuk sesi ini akan dihapus dari perangkat. Hasil tetap terlihat di layar ini sampai kamu keluar.",
@@ -1079,7 +1383,14 @@ export const MESSAGES = {
       dueEmpty: "Tidak ada yang jatuh tempo hari ini.",
       comingUp: (n: number) => `Akan datang (${n})`,
       comingEmpty: "Belum ada jadwal ulasan lainnya.",
-      practiced: (n: number) => `Sudah dilatih (${n})`,
+      done: (n: number) => `Selesai (${n})`,
+      doneEmpty: "Belum ada yang ditandai selesai.",
+      nextReview: (when: string) => `Ulasan berikutnya: ${when}.`,
+      nextToday: "hari ini",
+      allDone: "Semua ulasan sudah selesai. Tidak ada jadwal lain.",
+      filterLabel: "Tampilkan",
+      filterAll: (n: number) => `Semua (${n})`,
+      showMore: (n: number) => `Tampilkan lagi (${n} tersisa)`,
       guestProfile: "Pelajar tamu",
       profileHeading: (name: string) => `Pelajar di perangkat ini: ${name}`,
       profileDesc:
@@ -1088,13 +1399,29 @@ export const MESSAGES = {
       compare: "Bandingkan dengan pelajaran",
       switchLabel: "Ganti profil pelajar",
       nicknamePlaceholder: "mis. Budi",
+      errEmptyName: "Ketik nama panggilan dulu, misalnya Budi.",
       useProfile: "Pakai profil ini",
       dayReview: (days: number) => `Ulasan hari ke-${days}`,
       dueTodayBadge: "jatuh tempo hari ini",
       fromSession: (title: string) => `Dari ${title}`,
       sampleTitle: (title: string, name: string) => `${title} (contoh: ${name})`,
-      markPracticed: "Aku sudah melatih ini dari ingatan",
-      markUnpracticed: "Tandai belum dilatih",
+      alsoIn: (n: number) => `Juga tersimpan di ${n} sesi lain.`,
+      sampleBadge: "Contoh",
+      markDone: "Tandai selesai",
+      markNotDone: "Tandai belum selesai",
+      markedDone: (question: string) => `Ditandai selesai: ${question}`,
+      markedNotDone: (question: string) => `Kembali ke antrean: ${question}`,
+      practiceEarly: "Latih lebih awal",
+      earlyTitle: "Latih gagasan ini lebih awal?",
+      earlyBody: (date: string) =>
+        `Jadwalnya ${date}. Menunggu sampai hari itu membantu gagasan lebih melekat, tetapi kamu bisa melatihnya sekarang.`,
+      earlyCancel: "Tunggu sampai hari itu",
+      earlyConfirm: "Latih sekarang",
+      answerPlaceholder: "Jawab dari ingatan dalam satu kalimat singkat…",
+      notesSelfCheck:
+        "Marrow tidak menyimpan catatanmu, jadi tidak bisa memeriksa jawaban di sini. Jawab dari ingatan, lalu bandingkan dengan pelajaran.",
+      checkUnavailable:
+        "Pelajaran ini sudah tidak ada di Marrow, jadi jawaban ini tidak bisa diperiksa. Bandingkan dengan pelajaran saja.",
       practiceInStudio: "Latih pelajaran di Studio",
       practiceNotesInStudio: "Tempel lagi catatanmu di Studio",
       savedSessions: (n: number) => `Sesi tersimpan (${n})`,
@@ -1106,12 +1433,17 @@ export const MESSAGES = {
         `Skor tersimpan dan ${reminders} pengingat ulasan untuk sesi ini akan dihapus dari browser. Tindakan ini tidak bisa dibatalkan.`,
       removeCancel: "Batal",
       removeConfirm: "Hapus sesi",
+      removeReminderTitle: "Hapus pengingat ini?",
+      removeReminderBody: (date: string) =>
+        `Pengingat ini tidak akan muncul lagi pada ${date}. Tindakan ini tidak bisa dibatalkan.`,
+      removeReminderConfirm: "Hapus pengingat",
+      reminderRemoved: (question: string) => `Pengingat dihapus: ${question}`,
       sharedTitle: "Perangkat bersama",
       sharedBody:
         "Sesi di daftar ini hanya tersimpan di browser ini: judul pelajaran, skor, dan pertanyaan ulasan. Hapus sebelum meminjamkan perangkat ke orang lain.",
     },
     limits: {
-      h1: "Aksesibilitas & batas",
+      h1: "Aksesibilitas & batasan",
       lead: "AccessED Hacks menanyakan lima hal pada setiap proyek. Berikut jawaban Marrow, bukti pengujiannya, dan hal yang belum bisa dilakukan Marrow.",
       questions: [
         {
@@ -1149,7 +1481,7 @@ export const MESSAGES = {
       ],
       q5Title: "Apa bukti bahwa pelajar benar-benar belajar?",
       q5Body: (cases: number) =>
-        `Marrow dibangun di atas dua metode belajar dengan bukti terkuat, latihan mengingat (practice testing) dan pengulangan berjarak (Dunlosky dkk., 2013). Keadilan diukur, bukan diasumsikan: tolok ukur berisi ${cases} ingatan sintetis membandingkan penilai ejaan ketat dengan Marrow memakai kunci gagasan yang sama.`,
+        `Marrow dibangun di atas dua metode belajar dengan bukti terkuat, latihan mengingat (practice testing) dan pengulangan berjarak (Dunlosky dkk., 2013). Keadilan diukur, bukan diasumsikan: tolok ukur berisi ${cases} ingatan sintetis membandingkan penilai ejaan ketat dengan Marrow memakai kunci jawaban yang sama.`,
       benchSummary: (passed: number, cases: number, falsePasses: number) =>
         `${passed} dari ${cases} kasus sintetis sesuai hasil yang diharapkan. Kasus anti-curang yang melewati batas skornya: ${falsePasses}.`,
       benchRegionAria: "Skor tolok ukur per kelompok ingatan",
@@ -1157,7 +1489,7 @@ export const MESSAGES = {
         `Perbandingan penilai ejaan ketat dengan Marrow pada ${cases} ingatan sintetis`,
       colGroup: "Kelompok ingatan",
       colCases: "Kasus",
-      colStrict: "Penilai ketat",
+      colStrict: "Penilai ejaan ketat",
       colStrictShort: "Ketat",
       colMarrow: "Marrow",
       q5Evidence: [
@@ -1184,11 +1516,121 @@ export const MESSAGES = {
         anti_gaming: "Jawaban yang wajib gagal",
       } as Record<string, string>,
     },
+    privacy: {
+      h1: "Privasi & data",
+      lead: "Marrow tidak memakai akun dan tidak punya basis data. Sebagian besar proses berjalan di browsermu. Jika ada data yang keluar dari perangkatmu, halaman ini menjelaskan ke mana data itu pergi dan berapa lama disimpan.",
+      effective: "Berlaku sejak 17 Desember 2026.",
+      operatorTitle: "Siapa yang menjalankan Marrow",
+      operator: "Marrow adalah prototipe alfa, proyek pelajar untuk AccessED Hacks.",
+      contact: {
+        before: "Untuk bertanya soal datamu atau melaporkan masalah, ",
+        link: "buka issue di GitHub",
+        after: ". Issue bersifat publik, jadi jangan sertakan data pribadi.",
+      },
+      summaryTitle: "Ringkasan",
+      summary: [
+        "Saat offline, tidak ada data yang keluar dari perangkatmu. Setelah satu kunjungan online, Marrow menilai, menjalankan latihan, dan membuat unduhan di browser.",
+        "Saat online, teksmu juga dikirim ke server Marrow sendiri untuk dinilai. Server tidak menyimpan salinannya.",
+        "Foto dikirim ke Google Gemini hanya jika kamu memilih baca online dan menyetujuinya lebih dulu.",
+        "Marrow tidak memakai cookie, iklan, atau analitik.",
+      ],
+      flowsTitle: "Data yang dikirim tiap fitur",
+      cols: {
+        feature: "Fitur",
+        sent: "Yang dikirim",
+        to: "Penerima",
+        kept: "Lama disimpan",
+        remove: "Cara menghapus",
+      },
+      rows: [
+        {
+          feature: "Ingatan dan jawaban latihan",
+          sent: "Teks di kotak ingatan, tingkat keyakinanmu, dan jawaban latihanmu.",
+          to: "Server Marrow, saat kamu online.",
+          kept: "Tidak disimpan. Browsermu memegang hasil bertanda tangan, yang berlaku 24 jam, selama halaman terbuka.",
+          remove: "Tidak ada yang tersimpan di server.",
+        },
+        {
+          feature: "Catatanmu sendiri (ditempel atau file teks)",
+          sent: "Judul pelajaran dan catatanmu.",
+          to: "Server Marrow, saat kamu online. Saat offline, browsermu yang membuat pelajarannya.",
+          kept: "Tidak disimpan di server. Pertanyaan ulasan dari catatanmu disimpan di perangkat ini.",
+          remove: "Hapus data perangkat, di bawah.",
+        },
+        {
+          feature: "Catatan PDF",
+          sent: "File PDF.",
+          to: "Server Marrow. Membaca PDF perlu koneksi.",
+          kept: "Dibaca sekali untuk membuat pelajaran, lalu dibuang.",
+          remove: "Tidak ada yang tersimpan di server.",
+        },
+        {
+          feature: "Foto dibaca di perangkat ini (bawaan)",
+          sent: "Tidak ada. Foto tetap di browsermu.",
+          to: "Tidak ada. Pembaca fotonya sendiri, sekitar 7 MB, diunduh sekali dari situs Marrow saat kamu pertama kali membuka tab Foto kertas secara online.",
+          kept: "Foto tidak disimpan. Teksnya masuk ke kotak ingatanmu.",
+          remove: "Hapus foto atau tutup halaman.",
+        },
+        {
+          feature: "Foto dibaca online (opsional)",
+          sent: "Salinan foto tanpa data lokasi dan kamera.",
+          to: "Server Marrow, lalu Google Gemini. Hanya setelah kamu setuju di dialog.",
+          kept: "Marrow tidak menyimpan apa pun. Layanan gratis Google dapat memakai data yang diterimanya untuk meningkatkan produknya.",
+          remove: "Marrow tidak bisa menghapus data yang sudah diterima Google, jadi pakai foto tanpa nama, wajah, atau sekolahmu.",
+        },
+        {
+          feature: "Dikte suara",
+          sent: "Suaramu.",
+          to: "Layanan suara browsermu. Beberapa browser, seperti Chrome, mengirim audio ke server mereka. Marrow hanya menerima teksnya.",
+          kept: "Mengikuti kebijakan pembuat browsermu.",
+          remove: "Lihat pengaturan privasi browsermu.",
+        },
+        {
+          feature: "Bacakan teks",
+          sent: "Teks yang dibacakan.",
+          to: "Suara yang tersedia di browsermu. Suara online mengirim teks ke pembuat browser, sedangkan suara yang terpasang di perangkat tidak.",
+          kept: "Mengikuti kebijakan pembuat browsermu.",
+          remove: "Lihat pengaturan privasi browsermu.",
+        },
+        {
+          feature: "Bukti belajar (file HTML)",
+          sent: "Hasil bertanda tangan, dan nama untuk bukti jika kamu mengisinya.",
+          to: "Server Marrow membuat file saat kamu online. Saat offline, browsermu yang membuatnya.",
+          kept: "Tidak disimpan. File tersimpan di perangkatmu.",
+          remove: "Hapus file yang diunduh.",
+        },
+        {
+          feature: "File kalender (.ics)",
+          sent: "Hasil bertanda tangan.",
+          to: "Server Marrow membuat file saat kamu online. Saat offline, browsermu yang membuatnya.",
+          kept: "Tidak disimpan. File tersimpan di perangkatmu.",
+          remove: "Hapus file, atau pengingat di kalendermu.",
+        },
+      ],
+      deviceTitle: "Yang tersimpan di perangkat ini",
+      device:
+        "Marrow menyimpan judul pelajaran, skor, pertanyaan ulasan, nama panggilan pelajar, dan pengaturan baca di browser ini. Teks ingatanmu tidak disimpan. Semuanya tetap ada sampai kamu menghapusnya.",
+      deviceErase:
+        "Untuk menghapus satu sesi, pilih Hapus di sebelahnya pada halaman Ulasan. Untuk menghapus semua data Marrow di browser ini:",
+      hostingTitle: "Hosting dan layanan lain",
+      hosting:
+        "Vercel menjadi hosting situs dan server Marrow. Seperti host web lainnya, Vercel memproses detail permintaan seperti alamat IP dan halaman yang dibuka, lalu menyimpan log sesuai kebijakan privasinya.",
+      hostingLink: "Baca kebijakan privasi Vercel",
+      errorLogs: "Kode Marrow sendiri hanya mencatat error, dan catatan itu tidak memuat teks yang kamu kirim.",
+      gemini: "Baca foto online mengikuti ketentuan Google untuk Gemini API.",
+      geminiLink: "Baca ketentuan Gemini API",
+      childrenTitle: "Anak dan sekolah",
+      children:
+        "Marrow tidak memerlukan nama, email, atau usia, dan tidak memakai akun. Pelajar sebaiknya tidak mengetik nama lengkap, kontak, atau informasi pribadi lain di Marrow.",
+      schools:
+        "Agar semuanya tetap di perangkat, pakai Marrow secara offline setelah satu kunjungan. Guru dan orang tua sebaiknya memeriksa aturan sekolah sebelum pelajar memakai baca foto online atau dikte suara.",
+    },
     notFound: {
       title: "Halaman tidak ditemukan · Marrow",
       h1: "Halaman ini tidak ditemukan",
       body: "Tautan mungkin sudah lama atau keliru ketik. Antrean ulasan tersimpanmu tetap aman di perangkat ini.",
       cta: "Kembali ke beranda",
+      more: "Atau buka halaman lain:",
     },
     photoTabShort: "Foto",
     fileChecks: {

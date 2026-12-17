@@ -15,7 +15,7 @@ import type {
   SpacedReviewItem,
   StudyPack,
 } from "@/lib/api/types";
-import { setServerState } from "@/lib/connection";
+import { isOffline, setServerState } from "@/lib/connection";
 import * as engine from "@/lib/engine";
 
 // The server's upload limit and wording (backend/app/study/handler.py and ingest.py).
@@ -176,11 +176,14 @@ export async function buildLesson(fields: {
     }
     const bytes = new Uint8Array(await fields.file.arrayBuffer());
     if (String.fromCharCode(...bytes.subarray(0, 5)) === "%PDF-") {
-      throw new ApiProblem(
-        422,
-        "pdf_needs_connection",
-        "Reading a PDF needs a connection. Paste the text instead, or pick a sample lesson.",
-      );
+      // Online, the server was only slow or failing: say that, not that the learner is offline.
+      throw isOffline()
+        ? new ApiProblem(
+            422,
+            "pdf_needs_connection",
+            "Reading a PDF needs a connection. Paste the text instead, or pick a sample lesson.",
+          )
+        : new ApiProblem(503, "pdf_server_busy", "The server did not answer in time. Try again, or paste the text.");
     }
     try {
       // Keeps a byte order mark, as Python's bytes.decode("utf-8") does.

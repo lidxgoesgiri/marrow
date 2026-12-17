@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Camera,
   FileImage,
@@ -33,8 +34,11 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
+import { BusyStatus, untilAborted } from "@/components/studio/busy-status";
+import type { Lesson } from "@/components/studio/types";
 import { ApiProblem } from "@/lib/api/client";
 import { useConnection, useVisionProvider } from "@/lib/connection";
+import { findPack, personas } from "@/lib/engine";
 import { useT } from "@/lib/i18n";
 import { confidenceLabel, prepareImage, readOnDevice, readOnServer, warmReader } from "@/lib/ocr";
 import { cn } from "@/lib/utils";
@@ -43,27 +47,38 @@ type Phase = "idle" | "ready" | "reading" | "done" | "error";
 
 const ACCEPTED = new Set(["image/png", "image/jpeg", "image/webp"]);
 const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
+// The sample photo is Maya's handwritten recall of her lesson.
+const SAMPLE_PACK = findPack(personas().find((p) => p.id === "maya")?.study_pack_id ?? "");
 
 /** Photo of a handwritten recall -> editable text. Supports live camera capture, file upload, and a 1-click sample note. */
 export function PhotoRecall({
   active,
   onTranscript,
   hasText = false,
+  lesson,
+  onReading,
 }: {
   /** The photo tab is the one showing. */
   active: boolean;
   onTranscript: (text: string) => void;
   hasText?: boolean;
+  /** The active lesson, to say whether the sample photo belongs to it. */
+  lesson: Lesson;
+  /** A photo is being read: the step waits for its words. */
+  onReading: (reading: boolean) => void;
 }) {
   const id = useId();
   const { t, formatNumber } = useT();
   const online = useConnection() !== "offline";
   const visionProvider = useVisionProvider();
   const serverOcrReady = online && visionProvider === "gemini";
+  const sampleMismatch = SAMPLE_PACK !== undefined && SAMPLE_PACK.id !== lesson.pack.id;
+  const sampleNote = sampleMismatch ? t.studio.photo.sampleMismatch : t.studio.photo.sampleFor;
 
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [phase, setPhase] = useState<Phase>("idle");
+  const [readingSince, setReadingSince] = useState<number | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -77,6 +92,9 @@ export function PhotoRecall({
   const [facingMode, setFacingMode] = useState<"environment" | "user">("environment");
 
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const readDeviceRef = useRef<HTMLButtonElement>(null);
+  const reading = useRef<AbortController | null>(null);
+  const refocusAfterCancel = useRef(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const photoTextRef = useRef(t.studio.photo);
@@ -174,6 +192,8 @@ export function PhotoRecall({
         setMessage(problem);
         return;
       }
+      // A new photo replaces the one being read: its words must not arrive later.
+      reading.current?.abort();
       setFile(chosen);
       setPreview(URL.createObjectURL(chosen));
       setPhase("ready");
@@ -229,18 +249,23 @@ export function PhotoRecall({
     if (active && navigator.onLine) warmReader().catch(() => {});
   }, [active]);
 
-  // Aborted when the recall step closes, so a reading that finishes later changes nothing.
-  const mounted = useRef<AbortSignal | null>(null);
+  // One reading at a time; Cancel or leaving the recall step aborts it, so a reading that
+  // finishes later changes nothing.
+  useEffect(() => () => reading.current?.abort(), []);
+
+  // The step's Next button waits while a photo is read, also when the learner is on another tab.
   useEffect(() => {
-    const controller = new AbortController();
-    mounted.current = controller.signal;
-    return () => controller.abort();
-  }, []);
+    onReading(phase === "reading");
+  }, [phase, onReading]);
+  useEffect(() => () => onReading(false), [onReading]);
 
   async function read(where: "server" | "device") {
     if (!file) return;
-    const signal = mounted.current ?? undefined;
+    const controller = new AbortController();
+    reading.current = controller;
+    const { signal } = controller;
     setPhase("reading");
+    setReadingSince(Date.now());
     setProgress(where === "device" ? 0 : null);
     setMessage(where === "device" ? t.studio.photo.readingDeviceMsg : t.studio.photo.readingOnlineMsg);
     try {
@@ -248,8 +273,9 @@ export function PhotoRecall({
       let result = null;
       if (where === "server") {
         try {
-          result = await readOnServer(image);
+          result = await untilAborted(readOnServer(image), signal);
         } catch (err) {
+          if (signal.aborted) return;
           if (err instanceof ApiProblem) {
             setPhase("error");
             setMessage(err.detail);
@@ -264,24 +290,44 @@ export function PhotoRecall({
       try {
         result ??= await readOnDevice(image, setProgress, signal);
       } catch (err) {
+        if (signal.aborted) return;
         // Offline before the reader was ever downloaded: say so, the photo is not the problem.
         if (navigator.onLine) throw err;
         setPhase("error");
         setMessage(t.studio.photo.errReaderOffline);
         return;
       }
+      if (signal.aborted) return;
       if (!result.text) throw new Error("empty");
-      if (signal?.aborted) return;
       onTranscript(result.text);
       const rawLevel = confidenceLabel(result.confidence);
       const level = t.studio.photo.confidenceLevels[rawLevel];
       setPhase("done");
       setMessage(t.studio.photo.doneMsg(level, Math.round(result.confidence * 100)));
     } catch {
+      if (signal.aborted) return;
       setPhase("error");
       setMessage(t.studio.photo.errUnreadable);
+    } finally {
+      if (reading.current === controller) reading.current = null;
     }
   }
+
+  function cancelReading() {
+    reading.current?.abort();
+    reading.current = null;
+    refocusAfterCancel.current = true;
+    setPhase("ready");
+    setProgress(null);
+    setMessage(t.studio.photo.stoppedRead);
+  }
+
+  // The Cancel button goes away with the reading: the keyboard lands on the way to read again.
+  useEffect(() => {
+    if (phase !== "ready" || !refocusAfterCancel.current) return;
+    refocusAfterCancel.current = false;
+    readDeviceRef.current?.focus();
+  }, [phase]);
 
   return (
     <div
@@ -335,7 +381,13 @@ export function PhotoRecall({
           </Button>
 
           {!file && (
-            <Button type="button" variant="ghost" onClick={() => void loadSamplePhoto()} disabled={loadingSample}>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => void loadSamplePhoto()}
+              disabled={loadingSample}
+              aria-describedby={SAMPLE_PACK ? `${id}-sample` : undefined}
+            >
               {loadingSample ? (
                 <LoaderCircle aria-hidden className="motion-safe:animate-spin" />
               ) : (
@@ -345,6 +397,17 @@ export function PhotoRecall({
             </Button>
           )}
         </div>
+
+        {!file && SAMPLE_PACK && (
+          <p
+            id={`${id}-sample`}
+            className={cn("text-sm", sampleMismatch ? "font-bold text-blindspot" : "text-muted-foreground")}
+          >
+            {sampleNote.before}
+            <span lang="en">{SAMPLE_PACK.title}</span>
+            {sampleNote.after}
+          </p>
+        )}
 
         {!file && <p className="text-sm text-muted-foreground">{t.studio.photo.dropHint}</p>}
 
@@ -398,6 +461,7 @@ export function PhotoRecall({
           )}
           <div className="grid content-start gap-2 rounded-xl border bg-card p-4">
             <Button
+              ref={readDeviceRef}
               type="button"
               variant={serverOcrReady || hasText ? "outline" : "default"}
               onClick={() => void read("device")}
@@ -413,7 +477,7 @@ export function PhotoRecall({
       )}
 
       {phase === "reading" && (
-        <div className="grid gap-2 rounded-xl border bg-card p-4">
+        <div className="grid gap-3 rounded-xl border bg-card p-4">
           <p className="flex items-center gap-2 font-bold">
             <LoaderCircle aria-hidden className="size-5 motion-safe:animate-spin" />
             {t.studio.photo.reading}
@@ -421,12 +485,17 @@ export function PhotoRecall({
           {progress !== null && (
             <Progress value={Math.round(progress * 100)} aria-label={t.studio.photo.progressAria} />
           )}
+          {readingSince !== null && (
+            <BusyStatus since={readingSince} cancelLabel={t.studio.photo.cancelRead} onCancel={cancelReading} />
+          )}
         </div>
       )}
 
       <p
         role="status"
-        className={phase === "error" ? "font-bold text-penalty" : phase === "done" ? "font-bold" : "sr-only"}
+        className={
+          phase === "error" ? "font-bold text-penalty" : phase === "reading" ? "sr-only" : "font-bold empty:sr-only"
+        }
       >
         {message}
       </p>
@@ -498,7 +567,12 @@ export function PhotoRecall({
             <AlertDialogDescription asChild>
               <div className="grid gap-2 text-left text-base text-muted-foreground">
                 <p>{t.studio.photo.consentP1}</p>
-                <p>{t.studio.photo.consentP2}</p>
+                <p>
+                  {t.studio.photo.consentP2}{" "}
+                  <Link href="/privacy" className="font-bold text-link underline underline-offset-4">
+                    {t.privacyLink}
+                  </Link>
+                </p>
               </div>
             </AlertDialogDescription>
           </AlertDialogHeader>
