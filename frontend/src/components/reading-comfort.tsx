@@ -63,7 +63,8 @@ export function ReadingComfort() {
             label={t.comfort.textSize}
             value={prefs.text}
             onChange={(text) => setPrefs({ text })}
-            className="grid-cols-3"
+            // Three pills need about 20.5rem; with less room (large text on a phone) they stack.
+            className="@min-[20.5rem]:grid-cols-3"
             options={[
               { value: "100", label: "100%" },
               { value: "115", label: "115%" },

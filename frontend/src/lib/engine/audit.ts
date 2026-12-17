@@ -17,10 +17,11 @@ import {
   misstated,
   reversedIdeas,
   screen,
+  unsureSentences,
   without,
 } from "./semantic";
 
-export const RULES_VERSION = "marrow-v1.6";
+export const RULES_VERSION = "marrow-v1.7";
 
 const QUOTE_LIMIT = 160;
 const MAX_RESCUES = 30;
@@ -37,7 +38,7 @@ const FLAG_ADVICE: Record<AntiGamingFlag, string> = {
 
 const CALIBRATION_ADVICE: Record<CalibrationInsight["band"], string> = {
   overconfident: "You felt more sure than your recall showed. Start with the blind spots below.",
-  underconfident: "You know more than you thought. Your recall covered the core ideas.",
+  underconfident: "You know more than you thought. Trust what you remember.",
   well_calibrated: "Your confidence matched your recall. Keep checking yourself this way.",
 };
 
@@ -239,17 +240,19 @@ export function auditRecall(
   jolConfidence: number,
 ): SemanticAuditReport {
   const tokens = tokenize(recallText);
-  let marrow = grade(pack, recallText, tokens, "marrow");
+  // "I do not know what glycolysis means" names a term and states nothing.
+  const unsure = unsureSentences(tokens);
+  const said = tokens.filter((t) => !unsure.has(t.sentence));
+  let marrow = grade(pack, recallText, said, "marrow");
   // A backwards idea earns nothing from either grader, so the comparison stays fair.
   // Before backwards ideas are blanked, so their key terms still count as written.
-  const { flags, cap } = screen(pack, recallText, tokens, marrow.concepts.some((g) => g.covered.length > 0));
-  const backwards = reversedIdeas(marrow.concepts, tokens);
-  for (const id of misstated(pack, tokens)) backwards.add(id);
+  const hits = marrow.concepts.flatMap((g) => g.hits.map((h): [number, number] => [h.start, h.end]));
+  const { flags, cap } = screen(pack, recallText, tokens, hits);
+  const backwards = reversedIdeas(marrow.concepts, said);
+  for (const id of misstated(pack, recallText, said, marrow.concepts)) backwards.add(id);
   for (const g of marrow.concepts) if (g.denied) backwards.add(g.concept.id);
-  let rigid = without(grade(pack, recallText, tokens, "rigid"), backwards);
+  let rigid = without(grade(pack, recallText, said, "rigid"), backwards);
   marrow = without(marrow, backwards);
-  const rigidScore = Math.min(halfUp(rigid.score), cap);
-  const meaning = Math.min(halfUp(marrow.score), cap);
   const copied = flags.includes("copied_from_lesson");
   if (copied) {
     // Pasted text proves nothing: no idea counts as recalled, so each one is reviewed again.
@@ -257,6 +260,8 @@ export function auditRecall(
     rigid = without(rigid, everything);
     marrow = without(marrow, everything);
   }
+  const rigidScore = Math.min(halfUp(rigid.score), cap);
+  const meaning = Math.min(halfUp(marrow.score), cap);
 
   const strict = new Set(
     rigid.concepts.flatMap((g) => g.covered.map((term) => `${g.concept.id}\0${term}`)),

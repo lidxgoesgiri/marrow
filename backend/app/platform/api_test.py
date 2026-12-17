@@ -7,6 +7,7 @@ import pytest
 from PIL import Image
 
 PROBLEM = "application/problem+json"
+CONSENT = {"consent": "true"}
 
 
 def maya(client):
@@ -30,7 +31,7 @@ def test_health_reports_rules_and_offline_support(client):
     response = client.get("/api/v1/health")
     body = response.json()
     assert response.status_code == 200
-    assert body["status"] == "ok" and body["rules_version"] == "marrow-v1.6"
+    assert body["status"] == "ok" and body["rules_version"] == "marrow-v1.7"
     assert body["vision_provider"] == "none" and body["offline_mirror_supported"] is True
     assert response.headers["x-content-type-options"] == "nosniff"
     assert response.headers["x-request-id"]
@@ -149,7 +150,9 @@ def png_bytes() -> bytes:
 
 def test_photo_upload_is_cleaned_and_handed_to_browser_ocr(client):
     response = client.post(
-        "/api/v1/ocr/transcribe", files={"image": ("note.png", png_bytes(), "image/png")}
+        "/api/v1/ocr/transcribe",
+        files={"image": ("note.png", png_bytes(), "image/png")},
+        data=CONSENT,
     )
     assert response.status_code == 200
     assert response.json()["fallback_to_browser_ocr"] is True
@@ -158,7 +161,9 @@ def test_photo_upload_is_cleaned_and_handed_to_browser_ocr(client):
 
 def test_non_image_upload_is_415(client):
     response = client.post(
-        "/api/v1/ocr/transcribe", files={"image": ("note.txt", b"just text", "image/png")}
+        "/api/v1/ocr/transcribe",
+        files={"image": ("note.txt", b"just text", "image/png")},
+        data=CONSENT,
     )
     assert response.status_code == 415
     assert response.headers["content-type"].startswith(PROBLEM)
@@ -174,7 +179,9 @@ def test_ocr_rate_limit_returns_429_with_retry_after(client):
     image = png_bytes()
     statuses = [
         client.post(
-            "/api/v1/ocr/transcribe", files={"image": ("n.png", image, "image/png")}
+            "/api/v1/ocr/transcribe",
+            files={"image": ("n.png", image, "image/png")},
+            data=CONSENT,
         ).status_code
         for _ in range(11)
     ]
@@ -236,6 +243,7 @@ def test_forwarded_ip_header_is_ignored_off_vercel(client):
         client.post(
             "/api/v1/ocr/transcribe",
             files={"image": ("n.png", image, "image/png")},
+            data=CONSENT,
             headers={"x-real-ip": f"10.0.0.{n}"},
         ).status_code
         for n in range(11)

@@ -1,0 +1,1079 @@
+[
+  {
+    "name": "photosynthesis",
+    "title": "Photosynthesis",
+    "raw_text": "Photosynthesis is how plants make their own food. Plants take in sunlight, water, and carbon dioxide. Chlorophyll in the leaves captures the sunlight. The plant turns the water and carbon dioxide into glucose, which stores energy. Oxygen is released as a waste product, so plants give us the oxygen we breathe.",
+    "expected": {
+      "id": "notes-photosynthesis-263b4156",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "photosynthesis",
+          [
+            "photosynthesis",
+            "food"
+          ],
+          "What is missing here? Answer in your own words: “[blank] is how plants make their own [blank].”",
+          "The missing words start with “p” and “f”."
+        ],
+        [
+          "carbon-dioxide",
+          [
+            "carbon dioxide",
+            "sunlight"
+          ],
+          "What is missing here? Answer in your own words: “Plants take in [blank], water, and [blank].”",
+          "The missing words start with “s” and “c”."
+        ],
+        [
+          "chlorophyll",
+          [
+            "chlorophyll",
+            "leaves"
+          ],
+          "What is missing here? Answer in your own words: “[blank] in the [blank] captures the sunlight.”",
+          "The missing words start with “c” and “l”."
+        ],
+        [
+          "plants",
+          [
+            "plants",
+            "water"
+          ],
+          "What is missing here? Answer in your own words: “The [blank] turns the [blank] and carbon dioxide into glucose, which stores energy.”",
+          "The missing words start with “p” and “w”."
+        ],
+        [
+          "oxygen",
+          [
+            "oxygen",
+            "waste"
+          ],
+          "What is missing here? Answer in your own words: “[blank] is released as a [blank] product, so plants give us the [blank] we breathe.”",
+          "The missing words start with “o”, “w” and “o”."
+        ]
+      ],
+      "links": [
+        "photosynthesis-to-plants",
+        "carbon-dioxide-to-plants",
+        "plants-to-oxygen"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "name": "rocks",
+    "title": "Rocks",
+    "raw_text": "The zircon sits near the basalt, and the zircon glows. The basalt forms thick layers. A basalt cliff holds a basalt cave. Rivers carry fine sand downstream. Glaciers grind mountains into gravel. Volcanoes release molten lava. Wind shapes desert dunes slowly. Fossils record ancient life forms. Earthquakes shake tectonic plates often.",
+    "expected": {
+      "id": "notes-rocks-291e2044",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "basalt",
+          [
+            "basalt",
+            "zircon"
+          ],
+          "What is missing here? Answer in your own words: “The [blank] sits near the [blank], and the [blank] glows.”",
+          "The missing words start with “z”, “b” and “z”."
+        ],
+        [
+          "glaciers",
+          [
+            "glaciers",
+            "gravel"
+          ],
+          "What is missing here? Answer in your own words: “[blank] grind mountains into [blank].”",
+          "The missing words start with “g” and “g”."
+        ],
+        [
+          "volcanoes",
+          [
+            "volcanoes"
+          ],
+          "What is missing here? Answer in your own words: “[blank] release molten lava.”",
+          "The missing word starts with “v”."
+        ],
+        [
+          "fossils",
+          [
+            "fossils"
+          ],
+          "What is missing here? Answer in your own words: “[blank] record ancient life forms.”",
+          "The missing word starts with “f”."
+        ],
+        [
+          "earthquakes",
+          [
+            "earthquakes"
+          ],
+          "What is missing here? Answer in your own words: “[blank] shake tectonic plates often.”",
+          "The missing word starts with “e”."
+        ]
+      ],
+      "links": [],
+      "warnings": []
+    }
+  },
+  {
+    "name": "water-cycle",
+    "title": "Water cycle",
+    "raw_text": "Evaporation turns liquid water into vapour when the sun heats oceans. Condensation forms clouds when the vapour cools. Precipitation brings water back down as rain or snow. Collection gathers the water in rivers, lakes and oceans.",
+    "expected": {
+      "id": "notes-water-cycle-9d5df15b",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "evaporation",
+          [
+            "evaporation"
+          ],
+          "What is missing here? Answer in your own words: “[blank] turns liquid water into vapour when the sun heats oceans.”",
+          "The missing word starts with “e”."
+        ],
+        [
+          "condensation",
+          [
+            "condensation",
+            "vapour"
+          ],
+          "What is missing here? Answer in your own words: “[blank] forms clouds when the [blank] cools.”",
+          "The missing words start with “c” and “v”."
+        ],
+        [
+          "precipitation",
+          [
+            "precipitation",
+            "rain"
+          ],
+          "What is missing here? Answer in your own words: “[blank] brings water back down as [blank] or snow.”",
+          "The missing words start with “p” and “r”."
+        ],
+        [
+          "collection",
+          [
+            "collection",
+            "oceans"
+          ],
+          "What is missing here? Answer in your own words: “[blank] gathers the water in rivers, lakes and [blank].”",
+          "The missing words start with “c” and “o”."
+        ]
+      ],
+      "links": [
+        "evaporation-to-condensation"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "name": "everyday-words",
+    "title": "Cells",
+    "raw_text": "The cell is the basic unit of life. This means every organism is made of cells. Cells always need energy to survive. Mitochondria sometimes divide inside the cell.",
+    "expected": {
+      "id": "notes-cells-68ab4278",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "basic",
+          [
+            "basic",
+            "life"
+          ],
+          "What is missing here? Answer in your own words: “The cell is the [blank] unit of [blank].”",
+          "The missing words start with “b” and “l”."
+        ],
+        [
+          "organism",
+          [
+            "organism"
+          ],
+          "What is missing here? Answer in your own words: “This means every [blank] is made of cells.”",
+          "The missing word starts with “o”."
+        ],
+        [
+          "mitochondria",
+          [
+            "mitochondria",
+            "cell"
+          ],
+          "What is missing here? Answer in your own words: “[blank] sometimes divide inside the [blank].”",
+          "The missing words start with “m” and “c”."
+        ]
+      ],
+      "links": [
+        "organism-to-mitochondria"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "name": "long-words",
+    "title": "Long words",
+    "raw_text": "The zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz is the main idea of this lesson. Every zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz needs water and light. A zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz grows in soil near rivers. Farmers protect each zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz from insects.",
+    "expected": {
+      "id": "notes-long-words-0d134c41",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "lesson",
+          [
+            "lesson"
+          ],
+          "What is missing here? Answer in your own words: “The zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz is the main idea of this [blank].”",
+          "The missing word starts with “l”."
+        ],
+        [
+          "light",
+          [
+            "light"
+          ],
+          "What is missing here? Answer in your own words: “Every zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz needs water and [blank].”",
+          "The missing word starts with “l”."
+        ],
+        [
+          "soil",
+          [
+            "soil"
+          ],
+          "What is missing here? Answer in your own words: “A zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz grows in [blank] near rivers.”",
+          "The missing word starts with “s”."
+        ],
+        [
+          "farmers",
+          [
+            "farmers",
+            "insects"
+          ],
+          "What is missing here? Answer in your own words: “[blank] protect each zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz from [blank].”",
+          "The missing words start with “f” and “i”."
+        ]
+      ],
+      "links": [],
+      "warnings": []
+    }
+  },
+  {
+    "name": "too-short",
+    "title": "Tiny",
+    "raw_text": "Plants grow.",
+    "expected": {
+      "error": "These notes are too short to build a check. Paste at least three full sentences about the lesson, or pick a sample lesson."
+    }
+  },
+  {
+    "name": "empty",
+    "title": "Empty",
+    "raw_text": "",
+    "expected": {
+      "error": "These notes are too short to build a check. Paste at least three full sentences about the lesson, or pick a sample lesson."
+    }
+  },
+  {
+    "name": "ohm-bullets",
+    "title": "Ohm's law",
+    "raw_text": "- V = I * R\n- Higher R -> lower I when voltage stays the same\n- Resistance slows the current in a wire\n- Voltage pushes the current around the circuit",
+    "expected": {
+      "id": "notes-ohm-s-law-7effd4f2",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "higher",
+          [
+            "higher"
+          ],
+          "What is missing here? Answer in your own words: “[blank] R -> lower I when voltage stays the same”",
+          "The missing word starts with “h”."
+        ],
+        [
+          "resistance",
+          [
+            "resistance",
+            "current"
+          ],
+          "What is missing here? Answer in your own words: “[blank] slows the [blank] in a wire”",
+          "The missing words start with “r” and “c”."
+        ],
+        [
+          "circuit",
+          [
+            "circuit",
+            "voltage"
+          ],
+          "What is missing here? Answer in your own words: “[blank] pushes the current around the [blank]”",
+          "The missing words start with “v” and “c”."
+        ]
+      ],
+      "links": [
+        "higher-to-circuit",
+        "resistance-to-circuit"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "name": "bullets-mixed-line-ends",
+    "title": "Respiration",
+    "raw_text": "Respiration\r\n\r\n* Cells take in glucose and O2\r\n•  Glycolysis splits glucose\tinto pyruvate in the cytoplasm – Mitochondria release most of the energy\u000b- Energy is stored as ATP\u001e—\tWaste: CO2 and H2O-not a bullet: pyruvate feeds the mitochondria \f",
+    "expected": {
+      "id": "notes-respiration-dcaa962f",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "glucose",
+          [
+            "glucose",
+            "cells"
+          ],
+          "What is missing here? Answer in your own words: “[blank] take in [blank] and O2”",
+          "The missing words start with “c” and “g”."
+        ],
+        [
+          "glycolysis",
+          [
+            "glycolysis",
+            "cytoplasm"
+          ],
+          "What is missing here? Answer in your own words: “[blank] splits glucose into pyruvate in the [blank]”",
+          "The missing words start with “g” and “c”."
+        ],
+        [
+          "energy",
+          [
+            "energy",
+            "atp"
+          ],
+          "What is missing here? Answer in your own words: “[blank] is stored as [blank]”",
+          "The missing words start with “e” and “a”."
+        ],
+        [
+          "waste",
+          [
+            "waste",
+            "co2"
+          ],
+          "What is missing here? Answer in your own words: “[blank]: [blank] and H2O”",
+          "The missing words start with “w” and “c”."
+        ],
+        [
+          "mitochondria",
+          [
+            "mitochondria",
+            "pyruvate"
+          ],
+          "What is missing here? Answer in your own words: “-not a bullet: [blank] feeds the [blank]”",
+          "The missing words start with “p” and “m”."
+        ]
+      ],
+      "links": [
+        "energy-to-mitochondria"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "name": "acronyms",
+    "title": "Short terms",
+    "raw_text": "ATP stores energy for cells. DNA carries genetic code. CO2 and H2O are waste from respiration. The pH of blood stays near seven.",
+    "expected": {
+      "id": "notes-short-terms-73d940db",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "cells",
+          [
+            "cells",
+            "atp"
+          ],
+          "What is missing here? Answer in your own words: “[blank] stores energy for [blank].”",
+          "The missing words start with “a” and “c”."
+        ],
+        [
+          "dna",
+          [
+            "dna"
+          ],
+          "What is missing here? Answer in your own words: “[blank] carries genetic code.”",
+          "The missing word starts with “d”."
+        ],
+        [
+          "respiration",
+          [
+            "respiration",
+            "co2"
+          ],
+          "What is missing here? Answer in your own words: “[blank] and H2O are waste from [blank].”",
+          "The missing words start with “c” and “r”."
+        ],
+        [
+          "blood",
+          [
+            "blood",
+            "ph"
+          ],
+          "What is missing here? Answer in your own words: “The [blank] of [blank] stays near seven.”",
+          "The missing words start with “p” and “b”."
+        ]
+      ],
+      "links": [],
+      "warnings": []
+    }
+  },
+  {
+    "name": "wrapped-at-page-width",
+    "title": "Photosynthesis",
+    "raw_text": "Photosynthesis is how plants make their own food. Plants take in\nsunlight, water, and carbon dioxide. Chlorophyll in the leaves captures\nthe sunlight. The plant turns the water and carbon dioxide into glucose,\nwhich stores energy. Oxygen is released as a waste product, so plants\ngive us the oxygen we breathe.",
+    "expected": {
+      "id": "notes-photosynthesis-263b4156",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "photosynthesis",
+          [
+            "photosynthesis",
+            "food"
+          ],
+          "What is missing here? Answer in your own words: “[blank] is how plants make their own [blank].”",
+          "The missing words start with “p” and “f”."
+        ],
+        [
+          "carbon-dioxide",
+          [
+            "carbon dioxide",
+            "sunlight"
+          ],
+          "What is missing here? Answer in your own words: “Plants take in [blank], water, and [blank].”",
+          "The missing words start with “s” and “c”."
+        ],
+        [
+          "chlorophyll",
+          [
+            "chlorophyll",
+            "leaves"
+          ],
+          "What is missing here? Answer in your own words: “[blank] in the [blank] captures the sunlight.”",
+          "The missing words start with “c” and “l”."
+        ],
+        [
+          "plants",
+          [
+            "plants",
+            "water"
+          ],
+          "What is missing here? Answer in your own words: “The [blank] turns the [blank] and carbon dioxide into glucose, which stores energy.”",
+          "The missing words start with “p” and “w”."
+        ],
+        [
+          "oxygen",
+          [
+            "oxygen",
+            "waste"
+          ],
+          "What is missing here? Answer in your own words: “[blank] is released as a [blank] product, so plants give us the [blank] we breathe.”",
+          "The missing words start with “o”, “w” and “o”."
+        ]
+      ],
+      "links": [
+        "photosynthesis-to-plants",
+        "carbon-dioxide-to-plants",
+        "plants-to-oxygen"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "name": "wrap-width-in-code-points",
+    "title": "Cells",
+    "raw_text": "😀 glucose and oxygen feed every working cell here\nmitochondria release energy from glucose in cells\nx😀 glucose and oxygen feed every working cell here\nthe cytoplasm holds glucose before the mitochondria\nGlycolysis splits glucose into pyruvate.",
+    "expected": {
+      "id": "notes-cells-cff7f948",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "oxygen-feed",
+          [
+            "oxygen feed",
+            "glucose"
+          ],
+          "What is missing here? Answer in your own words: “😀 [blank] and [blank] every working cell here”",
+          "The missing words start with “g” and “o”."
+        ],
+        [
+          "mitochondria",
+          [
+            "mitochondria",
+            "working cell"
+          ],
+          "What is missing here? Answer in your own words: “x😀 glucose and oxygen feed every [blank] here the cytoplasm holds glucose before the [blank]”",
+          "The missing words start with “w” and “m”."
+        ],
+        [
+          "glycolysis",
+          [
+            "glycolysis",
+            "pyruvate"
+          ],
+          "What is missing here? Answer in your own words: “[blank] splits glucose into [blank].”",
+          "The missing words start with “g” and “p”."
+        ]
+      ],
+      "links": [
+        "oxygen-feed-to-mitochondria"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "name": "indonesian-photosynthesis",
+    "title": "Fotosintesis",
+    "raw_text": "Fotosintesis adalah proses tumbuhan membuat makanan sendiri. Tumbuhan menyerap cahaya matahari, air, dan karbondioksida. Klorofil di daun menangkap cahaya matahari. Tumbuhan mengubah air dan karbondioksida menjadi glukosa yang menyimpan energi. Oksigen dilepaskan sebagai sisa, sehingga tumbuhan menghasilkan oksigen untuk kita.",
+    "expected": {
+      "id": "notes-fotosintesis-03e07b72",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "fotosintesis",
+          [
+            "fotosintesis",
+            "proses"
+          ],
+          "What is missing here? Answer in your own words: “[blank] adalah [blank] tumbuhan membuat makanan sendiri.”",
+          "The missing words start with “f” and “p”."
+        ],
+        [
+          "karbondioksida",
+          [
+            "karbondioksida",
+            "tumbuhan"
+          ],
+          "What is missing here? Answer in your own words: “[blank] menyerap cahaya matahari, air, dan [blank].”",
+          "The missing words start with “t” and “k”."
+        ],
+        [
+          "klorofil",
+          [
+            "klorofil",
+            "daun"
+          ],
+          "What is missing here? Answer in your own words: “[blank] di [blank] menangkap cahaya matahari.”",
+          "The missing words start with “k” and “d”."
+        ],
+        [
+          "glukosa",
+          [
+            "glukosa"
+          ],
+          "What is missing here? Answer in your own words: “Tumbuhan mengubah air dan karbondioksida menjadi [blank] yang menyimpan energi.”",
+          "The missing word starts with “g”."
+        ],
+        [
+          "oksigen",
+          [
+            "oksigen",
+            "sisa"
+          ],
+          "What is missing here? Answer in your own words: “[blank] dilepaskan sebagai [blank], sehingga tumbuhan menghasilkan [blank] untuk kita.”",
+          "The missing words start with “o”, “s” and “o”."
+        ]
+      ],
+      "links": [
+        "fotosintesis-to-karbondioksida",
+        "karbondioksida-to-oksigen"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "name": "indonesian-respiration",
+    "title": "Respirasi",
+    "raw_text": "Respirasi sel menghasilkan energi dari glukosa. Glikolisis terjadi di sitoplasma dan memecah glukosa menjadi piruvat. Piruvat masuk ke mitokondria. Di mitokondria, oksigen membantu melepaskan sebagian besar energi. Energi disimpan dalam molekul ATP. Karbondioksida dan air adalah zat sisa respirasi.",
+    "expected": {
+      "id": "notes-respirasi-b56d0e43",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "respirasi",
+          [
+            "respirasi",
+            "glukosa"
+          ],
+          "What is missing here? Answer in your own words: “[blank] sel menghasilkan energi dari [blank].”",
+          "The missing words start with “r” and “g”."
+        ],
+        [
+          "glikolisis",
+          [
+            "glikolisis",
+            "sitoplasma"
+          ],
+          "What is missing here? Answer in your own words: “[blank] terjadi di [blank] dan memecah glukosa menjadi piruvat.”",
+          "The missing words start with “g” and “s”."
+        ],
+        [
+          "mitokondria",
+          [
+            "mitokondria",
+            "piruvat"
+          ],
+          "What is missing here? Answer in your own words: “[blank] masuk ke [blank].”",
+          "The missing words start with “p” and “m”."
+        ],
+        [
+          "molekul",
+          [
+            "molekul",
+            "energi"
+          ],
+          "What is missing here? Answer in your own words: “[blank] disimpan dalam [blank] ATP.”",
+          "The missing words start with “e” and “m”."
+        ],
+        [
+          "karbondioksida",
+          [
+            "karbondioksida"
+          ],
+          "What is missing here? Answer in your own words: “[blank] dan air adalah zat sisa respirasi.”",
+          "The missing word starts with “k”."
+        ]
+      ],
+      "links": [
+        "respirasi-to-molekul"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "name": "indonesian-physics-bullets",
+    "title": "Listrik",
+    "raw_text": "- Arus listrik adalah aliran muatan dalam rangkaian\n- Tegangan mendorong arus melalui kawat\n- Hambatan memperlambat arus listrik\n- Jika hambatan naik, arus turun karena tegangan tetap\n- Kawat tipis memiliki hambatan yang lebih besar",
+    "expected": {
+      "id": "notes-listrik-c324eda4",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "rangkaian",
+          [
+            "rangkaian",
+            "aliran"
+          ],
+          "What is missing here? Answer in your own words: “Arus listrik adalah [blank] muatan dalam [blank]”",
+          "The missing words start with “a” and “r”."
+        ],
+        [
+          "tegangan",
+          [
+            "tegangan",
+            "kawat"
+          ],
+          "What is missing here? Answer in your own words: “[blank] mendorong arus melalui [blank]”",
+          "The missing words start with “t” and “k”."
+        ],
+        [
+          "hambatan",
+          [
+            "hambatan"
+          ],
+          "What is missing here? Answer in your own words: “[blank] memperlambat arus listrik”",
+          "The missing word starts with “h”."
+        ]
+      ],
+      "links": [
+        "tegangan-to-hambatan"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "name": "spanish-photosynthesis",
+    "title": "Fotosíntesis",
+    "raw_text": "La fotosíntesis es el proceso con el que las plantas hacen su alimento. Las plantas toman la luz del sol, el agua y el dióxido de carbono. La clorofila de las hojas captura la luz. La planta convierte el agua y el dióxido de carbono en glucosa. El oxígeno sale como desecho, porque la planta no lo necesita.",
+    "expected": {
+      "id": "notes-fotos-ntesis-c1c253f0",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "fotosintesis",
+          [
+            "fotosintesis",
+            "proceso"
+          ],
+          "What is missing here? Answer in your own words: “La [blank] es el [blank] con el que las plantas hacen su alimento.”",
+          "The missing words start with “f” and “p”."
+        ],
+        [
+          "carbono",
+          [
+            "carbono",
+            "dioxido"
+          ],
+          "What is missing here? Answer in your own words: “Las plantas toman la luz del sol, el agua y el [blank] de [blank].”",
+          "The missing words start with “d” and “c”."
+        ],
+        [
+          "clorofila",
+          [
+            "clorofila",
+            "hojas"
+          ],
+          "What is missing here? Answer in your own words: “La [blank] de las [blank] captura la luz.”",
+          "The missing words start with “c” and “h”."
+        ],
+        [
+          "glucosa",
+          [
+            "glucosa",
+            "agua"
+          ],
+          "What is missing here? Answer in your own words: “La planta convierte el [blank] y el dióxido de carbono en [blank].”",
+          "The missing words start with “a” and “g”."
+        ],
+        [
+          "oxigeno",
+          [
+            "oxigeno",
+            "plantas"
+          ],
+          "What is missing here? Answer in your own words: “El [blank] sale como desecho, porque la [blank] no lo necesita.”",
+          "The missing words start with “o” and “p”."
+        ]
+      ],
+      "links": [],
+      "warnings": []
+    }
+  },
+  {
+    "name": "pasted-biology-respiration",
+    "title": "Cellular respiration: how cells release energy",
+    "raw_text": "Every living cell needs energy. It gets that energy through cellular respiration. The cell takes in glucose, a sugar from food, and oxygen from the air you breathe. First, in the cytoplasm, each glucose molecule is split into two smaller molecules called pyruvate. This first step is called glycolysis. Next, the pyruvate moves into the mitochondria, often called the powerhouse of the cell. There, oxygen helps break the molecules down completely, which releases most of the energy. The cell stores this energy in a molecule called ATP and spends it to move, grow, and repair itself. Carbon dioxide and water are left over as waste. You breathe out the carbon dioxide.",
+    "subject": "Biology",
+    "expected": {
+      "id": "notes-cellular-respiration-how-cells-release-e-2dcbda2e",
+      "subject": "Biology",
+      "concepts": [
+        [
+          "glucose",
+          [
+            "glucose",
+            "oxygen"
+          ],
+          "What is missing here? Answer in your own words: “The cell takes in [blank], a sugar from food, and [blank] from the air you breathe.”",
+          "The missing words start with “g” and “o”."
+        ],
+        [
+          "glycolysis",
+          [
+            "glycolysis"
+          ],
+          "What is missing here? Answer in your own words: “This first step is called [blank].”",
+          "The missing word starts with “g”."
+        ],
+        [
+          "pyruvate",
+          [
+            "pyruvate",
+            "cell"
+          ],
+          "What is missing here? Answer in your own words: “Next, the [blank] moves into the mitochondria, often called the powerhouse of the [blank].”",
+          "The missing words start with “p” and “c”."
+        ],
+        [
+          "energy",
+          [
+            "energy",
+            "molecules"
+          ],
+          "What is missing here? Answer in your own words: “There, oxygen helps break the [blank] down completely, which releases most of the [blank].”",
+          "The missing words start with “m” and “e”."
+        ],
+        [
+          "carbon-dioxide",
+          [
+            "carbon dioxide",
+            "waste"
+          ],
+          "What is missing here? Answer in your own words: “[blank] and water are left over as [blank].”",
+          "The missing words start with “c” and “w”."
+        ]
+      ],
+      "links": [
+        "glucose-to-energy"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "name": "pasted-physics-ohms-law",
+    "title": "Ohm's law: voltage, current, and resistance",
+    "raw_text": "Electric current is the flow of electric charge through a circuit. The charge is carried by tiny particles called electrons. Current is measured in amperes. Voltage is the push that drives the current around the circuit. It is measured in volts. Resistance is how much a material slows the current down. It is measured in ohms. Ohm's law links all three: voltage equals current multiplied by resistance, written V = I × R. So if the voltage stays the same and the resistance goes up, the current goes down. Thin or long wires have more resistance than thick or short wires. A part made to add resistance is called a resistor.",
+    "expected": {
+      "id": "notes-ohm-s-law-voltage-current-and-resistance-1dc63688",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "electric",
+          [
+            "electric",
+            "circuit"
+          ],
+          "What is missing here? Answer in your own words: “[blank] current is the flow of [blank] charge through a [blank].”",
+          "The missing words start with “e”, “e” and “c”."
+        ],
+        [
+          "electrons",
+          [
+            "electrons",
+            "charge"
+          ],
+          "What is missing here? Answer in your own words: “The [blank] is carried by tiny particles called [blank].”",
+          "The missing words start with “c” and “e”."
+        ],
+        [
+          "current",
+          [
+            "current",
+            "material"
+          ],
+          "What is missing here? Answer in your own words: “Resistance is how much a [blank] slows the [blank] down.”",
+          "The missing words start with “m” and “c”."
+        ],
+        [
+          "resistance",
+          [
+            "resistance",
+            "voltage"
+          ],
+          "What is missing here? Answer in your own words: “Ohm's law links all three: [blank] equals current multiplied by [blank], written V = I × R.”",
+          "The missing words start with “v” and “r”."
+        ],
+        [
+          "short",
+          [
+            "short",
+            "thick"
+          ],
+          "What is missing here? Answer in your own words: “Thin or long wires have more resistance than [blank] or [blank] wires.”",
+          "The missing words start with “t” and “s”."
+        ]
+      ],
+      "links": [
+        "electric-to-current",
+        "current-to-resistance"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "name": "pasted-civics-checks-balances",
+    "title": "Checks and balances in a democracy",
+    "raw_text": "In many democracies, power is split into three branches. The legislative branch, such as a parliament or congress, makes the laws. The executive branch, led by a president or prime minister, carries out the laws. The judicial branch, made up of the courts, interprets the laws and decides whether they follow the constitution. Each branch can limit the others. This is called checks and balances. For example, a president can veto a law, the legislature can override a veto, and the courts can strike down a law that breaks the constitution. Checks and balances stop any one branch from becoming too powerful.",
+    "expected": {
+      "id": "notes-checks-and-balances-in-a-democracy-7b0f8c81",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "democracies",
+          [
+            "democracies",
+            "power"
+          ],
+          "What is missing here? Answer in your own words: “In many [blank], [blank] is split into three branches.”",
+          "The missing words start with “d” and “p”."
+        ],
+        [
+          "legislative",
+          [
+            "legislative",
+            "parliament"
+          ],
+          "What is missing here? Answer in your own words: “The [blank] branch, such as a [blank] or congress, makes the laws.”",
+          "The missing words start with “l” and “p”."
+        ],
+        [
+          "executive",
+          [
+            "executive",
+            "prime"
+          ],
+          "What is missing here? Answer in your own words: “The [blank] branch, led by a president or [blank] minister, carries out the laws.”",
+          "The missing words start with “e” and “p”."
+        ],
+        [
+          "courts",
+          [
+            "courts",
+            "laws"
+          ],
+          "What is missing here? Answer in your own words: “The judicial branch, made up of the [blank], interprets the [blank] and decides whether they follow the constitution.”",
+          "The missing words start with “c” and “l”."
+        ],
+        [
+          "constitution",
+          [
+            "constitution",
+            "president"
+          ],
+          "What is missing here? Answer in your own words: “For example, a [blank] can veto a law, the legislature can override a veto, and the courts can strike down a law that breaks the [blank].”",
+          "The missing words start with “p” and “c”."
+        ]
+      ],
+      "links": [
+        "legislative-to-courts",
+        "courts-to-constitution"
+      ],
+      "warnings": []
+    }
+  },
+  {
+    "name": "longer-than-8000",
+    "title": "Earth",
+    "raw_text": [
+      [
+        "Volcanoes pour out molten lava. Glaciers grind mountains into gravel. ",
+        120
+      ]
+    ],
+    "expected": {
+      "id": "notes-earth-acd30b41",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "volcanoes-pour",
+          [
+            "volcanoes pour"
+          ],
+          "What is missing here? Answer in your own words: “[blank] out molten lava.”",
+          "The missing word starts with “v”."
+        ],
+        [
+          "glaciers-grind",
+          [
+            "glaciers grind",
+            "gravel"
+          ],
+          "What is missing here? Answer in your own words: “[blank] mountains into [blank].”",
+          "The missing words start with “g” and “g”."
+        ]
+      ],
+      "links": [],
+      "warnings": [
+        "Only the first 8,000 characters were used.",
+        "Only 2 key ideas were found. Add more notes for a fuller check."
+      ]
+    }
+  },
+  {
+    "name": "past-the-paste-limit",
+    "title": "Long",
+    "raw_text": [
+      [
+        "Photosynthesis is how plants make their own food. Plants take in sunlight, water, and carbon dioxide. Chlorophyll in the leaves captures the sunlight. The plant turns the water and carbon dioxide into glucose, which stores energy. Oxygen is released as a waste product, so plants give us the oxygen we breathe.",
+        1
+      ],
+      [
+        " ",
+        20000
+      ],
+      [
+        "Volcanoes pour out molten lava. ",
+        20
+      ]
+    ],
+    "expected": {
+      "id": "notes-long-263b4156",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "photosynthesis",
+          [
+            "photosynthesis",
+            "food"
+          ],
+          "What is missing here? Answer in your own words: “[blank] is how plants make their own [blank].”",
+          "The missing words start with “p” and “f”."
+        ],
+        [
+          "carbon-dioxide",
+          [
+            "carbon dioxide",
+            "sunlight"
+          ],
+          "What is missing here? Answer in your own words: “Plants take in [blank], water, and [blank].”",
+          "The missing words start with “s” and “c”."
+        ],
+        [
+          "chlorophyll",
+          [
+            "chlorophyll",
+            "leaves"
+          ],
+          "What is missing here? Answer in your own words: “[blank] in the [blank] captures the sunlight.”",
+          "The missing words start with “c” and “l”."
+        ],
+        [
+          "plants",
+          [
+            "plants",
+            "water"
+          ],
+          "What is missing here? Answer in your own words: “The [blank] turns the [blank] and carbon dioxide into glucose, which stores energy.”",
+          "The missing words start with “p” and “w”."
+        ],
+        [
+          "oxygen",
+          [
+            "oxygen",
+            "waste"
+          ],
+          "What is missing here? Answer in your own words: “[blank] is released as a [blank] product, so plants give us the [blank] we breathe.”",
+          "The missing words start with “o”, “w” and “o”."
+        ]
+      ],
+      "links": [
+        "photosynthesis-to-plants",
+        "carbon-dioxide-to-plants",
+        "plants-to-oxygen"
+      ],
+      "warnings": [
+        "Only the first 8,000 characters were used."
+      ]
+    }
+  },
+  {
+    "name": "astral-characters-at-the-cuts",
+    "title": "Emoji",
+    "raw_text": [
+      [
+        "😀 Plants make food from light. Roots take up water. ",
+        400
+      ]
+    ],
+    "expected": {
+      "id": "notes-emoji-8107ea2c",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "plants",
+          [
+            "plants",
+            "light"
+          ],
+          "What is missing here? Answer in your own words: “😀 [blank] make food from [blank].”",
+          "The missing words start with “p” and “l”."
+        ],
+        [
+          "roots",
+          [
+            "roots"
+          ],
+          "What is missing here? Answer in your own words: “[blank] take up water.”",
+          "The missing word starts with “r”."
+        ]
+      ],
+      "links": [],
+      "warnings": [
+        "Only the first 8,000 characters were used.",
+        "Only 2 key ideas were found. Add more notes for a fuller check."
+      ]
+    }
+  }
+]

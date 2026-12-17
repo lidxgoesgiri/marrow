@@ -63,7 +63,14 @@ function fromQuery(personaId: string | null, packId: string | null) {
   };
 }
 
+/** Keyed by the query, so a new sample or lesson link starts its own session. */
 export function Studio() {
+  const query = useSearchParams().toString();
+  const [firstQuery] = useState(query);
+  return <Session key={query} focusOnMount={query !== firstQuery} />;
+}
+
+function Session({ focusOnMount }: { focusOnMount: boolean }) {
   const router = useRouter();
   const params = useSearchParams();
   const { t } = useT();
@@ -82,17 +89,38 @@ export function Studio() {
   const [offlineFallback, setOfflineFallback] = useState(false);
   const connection = useConnection();
   const [errors, setErrors] = useState<{ lesson?: string; recall?: string; grade?: string }>({});
-  const [savedId, setSavedId] = useState<string | null>(null);
+  const [savedId, setSavedIdState] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
   const [stepTransitions, setStepTransitions] = useState(0);
   const device = useDevice();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
-  const firstRender = useRef(true);
+  // A session that replaces another one (Start over on a sample link) takes focus like a step change.
+  const firstRender = useRef(!focusOnMount);
   const started = useRef(false);
-  const latest = useRef<Graded | null>(null);
   // One saved entry per study session: re-grading or opening the same sample again replaces it.
   const sessionId = useRef<string | null>(init.sampleId ? `sample-${init.sampleId}` : null);
+  // Replies that come back late read these instead of the state they started with.
+  const generation = useRef(0);
+  const shown = useRef<Graded | null>(null);
+  const savedRef = useRef<string | null>(null);
+  const repairs = useRef<Promise<unknown>>(Promise.resolve());
+
+  function show(g: Graded | null) {
+    shown.current = g;
+    setGraded(g);
+  }
+
+  function setSavedId(id: string | null) {
+    savedRef.current = id;
+    setSavedIdState(id);
+  }
+
+  /** A new grade or Start over: replies still on their way for the old session are dropped. */
+  function newSession() {
+    repairs.current = Promise.resolve();
+    return ++generation.current;
+  }
 
   function goToStep(nextStep: Step) {
     setStepTransitions((n) => n + 1);
@@ -106,7 +134,8 @@ export function Studio() {
       id,
       savedAt: new Date().toISOString(),
       packId: g.sealed.lesson_source === "bundled" ? g.sealed.pack.id : undefined,
-      packTitle: label ? `${rep.study_pack_title} (sample: ${label})` : rep.study_pack_title,
+      packTitle: rep.study_pack_title,
+      sampleName: label ?? undefined,
       rigidScore: rep.rigid_baseline.score,
       meaningScore: rep.meaning_score,
       updatedScore: g.sealed.repair.updated_score,
@@ -124,18 +153,18 @@ export function Studio() {
   async function finishGrade(l: Lesson, val: string, m: Method, j: number, label: string | null) {
     try {
       const { graded: g, signed } = gradeRecall({ pack: l.pack, lessonSource: l.source, recallText: val, channel: m, jol: j });
+      const mine = newSession();
       const r = reviewSchedule(g, todayIso());
-      setGraded(g);
+      show(g);
       setOutcomes({});
       setReviews(r);
       setOfflineFallback(false);
       persist(g, r, label);
       goToStep(4);
-      latest.current = g;
       void signed.then((server) => {
-        if (latest.current !== g) return; // the learner graded again since
+        if (generation.current !== mine) return; // graded again or started over since
         // Keep the device result if the learner already repaired it; the numbers are the same.
-        if (server) setGraded((current) => (current === g ? server : current));
+        if (server && shown.current === g) show(server);
         // The notice appears only when the network really failed, never for a slow server.
         setOfflineFallback(!server && isOffline());
         if (server) void checkServer();
@@ -175,19 +204,28 @@ export function Studio() {
     if (resultsReady) headingRef.current?.scrollIntoView({ block: "start" });
   }, [resultsReady]);
 
-  async function repair(conceptId: string, answer: string): Promise<string | null> {
-    if (!graded) return null;
-    try {
-      const res = await repairConcepts(graded, [{ concept_id: conceptId, answer_text: answer }], todayIso());
-      setGraded(res.graded);
-      setOutcomes((o) => ({ ...o, ...Object.fromEntries(res.outcomes.map((x) => [x.concept_id, x])) }));
-      setReviews(res.reviews);
-      if (savedId) persist(res.graded, res.reviews);
-      if (res.graded.source === "device" && graded.source === "server") setOfflineFallback(isOffline());
-      return null;
-    } catch (err) {
-      return err instanceof Error ? err.message : t.studio.errRepair;
-    }
+  // Answers are checked one after another, each on top of the last result, so a quick
+  // second answer cannot replace the first one's result.
+  function repair(conceptId: string, answer: string): Promise<string | null> {
+    const mine = generation.current;
+    const run = repairs.current.then(async () => {
+      const base = shown.current;
+      if (!base || generation.current !== mine) return null;
+      try {
+        const res = await repairConcepts(base, [{ concept_id: conceptId, answer_text: answer }], todayIso());
+        if (generation.current !== mine) return null; // started over or graded again meanwhile
+        show(res.graded);
+        setOutcomes((o) => ({ ...o, ...Object.fromEntries(res.outcomes.map((x) => [x.concept_id, x])) }));
+        setReviews(res.reviews);
+        if (savedRef.current) persist(res.graded, res.reviews);
+        if (res.graded.source === "device" && base.source === "server") setOfflineFallback(isOffline());
+        return null;
+      } catch (err) {
+        return err instanceof Error ? err.message : t.studio.errRepair;
+      }
+    });
+    repairs.current = run;
+    return run;
   }
 
   function next() {
@@ -209,6 +247,7 @@ export function Studio() {
   }
 
   function executeStartOver() {
+    newSession();
     setConfirmReset(false);
     goToStep(1);
     setLesson(null);
@@ -216,7 +255,7 @@ export function Studio() {
     setMethod("keyboard");
     setJol(50);
     setSample(null);
-    setGraded(null);
+    show(null);
     setOutcomes({});
     setReviews([]);
     setOfflineFallback(false);
@@ -391,11 +430,9 @@ export function Studio() {
             ))}
         </motion.div>
 
-        {(errors.lesson || errors.grade) && (
-          <p role="alert" className="font-bold text-penalty">
-            {errors.lesson ?? errors.grade}
-          </p>
-        )}
+        <p role="alert" className="font-bold text-penalty empty:sr-only">
+          {errors.lesson ?? errors.grade}
+        </p>
 
         {step < 4 && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-t pt-6">

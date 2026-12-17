@@ -97,7 +97,6 @@ export function ScrollProgressBar() {
 export function ScrubBlock({
   as = "div",
   progress,
-  offset = ["start 95%", "center 65%"],
   range = [0, 1],
   fromY = 24,
   toY = 0,
@@ -111,9 +110,8 @@ export function ScrubBlock({
   children,
 }: {
   as?: keyof typeof TAGS;
-  /** Optional shared section scroll progress; falls back to tracking this element itself. */
-  progress?: MotionValue<number>;
-  offset?: ScrollOffset;
+  /** The section's shared scroll progress (useScrubProgress), so blocks add no scroll listeners of their own. */
+  progress: MotionValue<number>;
   range?: [number, number];
   fromY?: number;
   toY?: number;
@@ -126,16 +124,11 @@ export function ScrubBlock({
   className?: string;
   children: ReactNode;
 }) {
-  const reduced = useReducedMotion();
-  const localRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: localRef, offset });
-  const localSmooth = useSpring(scrollYProgress, SCRUB_SPRING);
-  const active = progress ?? localSmooth;
-
-  const y = useTransform(active, range, [fromY, toY]);
-  const x = useTransform(active, range, [fromX, toX]);
-  const scale = useTransform(active, range, [fromScale, toScale]);
-  const rotate = useTransform(active, range, [fromRotate, toRotate]);
+  const reduced = useReducedMotionHydrated();
+  const y = useTransform(progress, range, [fromY, toY]);
+  const x = useTransform(progress, range, [fromX, toX]);
+  const scale = useTransform(progress, range, [fromScale, toScale]);
+  const rotate = useTransform(progress, range, [fromRotate, toRotate]);
 
   const Tag = TAGS[as];
   const style = reduced
@@ -148,11 +141,7 @@ export function ScrubBlock({
       };
 
   return (
-    <Tag
-      ref={progress ? undefined : (localRef as RefObject<never>)}
-      style={style}
-      className={className}
-    >
+    <Tag style={style} className={className}>
       {children}
     </Tag>
   );
@@ -168,7 +157,7 @@ export function ScrubParallaxImage({
   className?: string;
   children: ReactNode;
 }) {
-  const reduced = useReducedMotion();
+  const reduced = useReducedMotionHydrated();
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
   const smooth = useSpring(scrollYProgress, SCRUB_SPRING);

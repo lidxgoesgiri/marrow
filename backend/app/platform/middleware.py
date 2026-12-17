@@ -5,8 +5,10 @@ import traceback
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.formparsers import MultiPartParser
+from starlette.middleware.body_limit import RequestBodyLimitMiddleware
 
-from app.platform.apperr import problem
+from app.platform.apperr import TOO_LARGE, problem
 from app.platform.config import MAX_UPLOAD_BYTES, Settings
 
 log = logging.getLogger("marrow")
@@ -25,6 +27,12 @@ SECURITY_HEADERS = {
 
 
 def install(app: FastAPI, settings: Settings) -> None:
+    # Bodies never exceed the limit below, so a whole photo stays in memory, never in a temp file.
+    MultiPartParser.spool_max_size = MAX_BODY_BYTES
+    # Counts the bytes of chunked bodies too. Added first, so it runs innermost and its 413
+    # still gets the CORS and security headers from the middleware below.
+    app.add_middleware(RequestBodyLimitMiddleware, max_body_size=MAX_BODY_BYTES)
+
     @app.middleware("http")
     async def guard(request: Request, call_next):
         incoming = request.headers.get("x-request-id", "")
@@ -33,12 +41,7 @@ def install(app: FastAPI, settings: Settings) -> None:
         )
         length = request.headers.get("content-length", "")
         if length.isdigit() and int(length) > MAX_BODY_BYTES:
-            response = problem(
-                request,
-                413,
-                "payload_too_large",
-                "This file is larger than 4 MB. Take a smaller or cropped photo and try again.",
-            )
+            response = problem(request, 413, "payload_too_large", TOO_LARGE)
         else:
             try:
                 response = await call_next(request)

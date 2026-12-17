@@ -20,8 +20,9 @@ import { countSessions, useDevice, wipeDevice } from "@/lib/store";
 /** Erases every Marrow key in this browser after an explicit, counted confirmation. */
 export function WipeDeviceButton({ onDone }: { onDone?: () => void }) {
   const device = useDevice();
-  const { t } = useT();
-  const [done, setDone] = useState(false);
+  const { t, lang } = useT();
+  // Wiping resets the language too, so the confirmation keeps the one the learner just used.
+  const [done, setDone] = useState<{ text: string; lang: string } | null>(null);
   const sessions = countSessions(device);
   const what = sessions === 0 ? t.wipe.titleEmpty : t.wipe.titleSessions(sessions);
 
@@ -46,8 +47,9 @@ export function WipeDeviceButton({ onDone }: { onDone?: () => void }) {
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
+                const message = { text: t.wipe.done, lang };
                 wipeDevice();
-                setDone(true);
+                setDone(message);
                 onDone?.();
               }}
             >
@@ -56,8 +58,8 @@ export function WipeDeviceButton({ onDone }: { onDone?: () => void }) {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-      <p role="status" className="text-sm text-muted-foreground">
-        {done ? t.wipe.done : ""}
+      <p role="status" lang={done?.lang} className="text-sm text-muted-foreground">
+        {done?.text}
       </p>
     </div>
   );

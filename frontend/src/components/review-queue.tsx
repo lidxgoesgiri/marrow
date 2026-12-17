@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useId, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarClock, CheckCircle2, Trash2, UserRound } from "lucide-react";
 import { EditorialArt } from "@/components/illustrations";
@@ -19,7 +19,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { WipeDeviceButton } from "@/components/wipe-device";
 import { useT } from "@/lib/i18n";
-import { practiceId } from "@/lib/practice-id";
 import {
   activeSessions,
   removeSession,
@@ -30,10 +29,20 @@ import {
   type SavedReview,
   type SavedSession,
 } from "@/lib/store";
+import { cn } from "@/lib/utils";
+
+const never = () => () => {};
+
+type Strings = ReturnType<typeof useT>["t"];
+const sessionTitle = (s: SavedSession, t: Strings) =>
+  s.sampleName ? t.review.sampleTitle(s.packTitle, s.sampleName) : s.packTitle;
 
 export function ReviewQueue() {
   const device = useDevice();
   const { t } = useT();
+  // The prerendered page knows neither the saved reviews nor the language. Keep it unpainted
+  // until hydration so the swap to the real queue does not shift the page.
+  const hydrated = useSyncExternalStore(never, () => true, () => false);
   const today = todayIso();
   const sessions = activeSessions(device);
   const items = sessions
@@ -44,7 +53,7 @@ export function ReviewQueue() {
   const done = items.filter((i) => i.review.done);
 
   return (
-    <div className="mx-auto grid max-w-4xl gap-12 px-4 py-8 sm:px-6 sm:py-10">
+    <div className={cn("mx-auto grid max-w-4xl gap-12 px-4 py-8 sm:px-6 sm:py-10", !hydrated && "invisible")}>
       <div>
         <h1 className="text-3xl font-extrabold sm:text-4xl">{t.review.h1}</h1>
         <p className="mt-2 max-w-[65ch] text-lg text-muted-foreground">{t.review.lead}</p>
@@ -151,7 +160,7 @@ function ReviewList({
   today: string;
 }) {
   const id = useId();
-  const { t, lang, formatDay } = useT();
+  const { t, lang, formatDay, question } = useT();
   return (
     <section aria-labelledby={id} className="grid gap-4">
       <h2 id={id} className="text-2xl font-bold">
@@ -171,18 +180,22 @@ function ReviewList({
                 {t.review.dayReview(review.interval_days)} ·{" "}
                 {review.due_date === today ? t.review.dueTodayBadge : formatDay(review.due_date)}
               </p>
-              <h3 className="text-lg font-bold" lang={lang === "id" && practiceId.has(review.prompt) ? "id" : "en"}>
-                {(lang === "id" ? practiceId.get(review.prompt)?.prompt : undefined) ?? review.prompt}
+              {/* Only a sample lesson is English text; one built from the learner's notes keeps the page language. */}
+              <h3
+                className="text-lg font-bold"
+                lang={lang === "id" && session.packId && !question(review.prompt) ? "en" : undefined}
+              >
+                {question(review.prompt) ?? review.prompt}
               </h3>
               <details className="w-fit">
                 <summary className="min-h-11 cursor-pointer content-center font-bold text-primary underline-offset-4 hover:underline">
                   {t.review.compare}
                 </summary>
-                <p className="mt-1" lang="en">
+                <p className="mt-1" lang={lang === "id" && session.packId ? "en" : undefined}>
                   {review.label}
                 </p>
               </details>
-              <p className="text-sm text-muted-foreground">{t.review.fromSession(session.packTitle)}</p>
+              <p className="text-sm text-muted-foreground">{t.review.fromSession(sessionTitle(session, t))}</p>
               <div className="mt-1 flex flex-wrap gap-2">
                 <Button
                   type="button"
@@ -193,14 +206,12 @@ function ReviewList({
                   {!review.done && <CheckCircle2 aria-hidden />}
                   {review.done ? t.review.markUnpracticed : t.review.markPracticed}
                 </Button>
-                {session.packId && (
-                  <Button asChild variant="ghost" className="w-fit">
-                    <Link href={`/studio?pack=${session.packId}`}>
-                      {t.review.practiceInStudio}
-                      <ArrowRight aria-hidden />
-                    </Link>
-                  </Button>
-                )}
+                <Button asChild variant="ghost" className="w-fit">
+                  <Link href={session.packId ? `/studio?pack=${session.packId}` : "/studio"}>
+                    {session.packId ? t.review.practiceInStudio : t.review.practiceNotesInStudio}
+                    <ArrowRight aria-hidden />
+                  </Link>
+                </Button>
               </div>
             </li>
           ))}
@@ -222,7 +233,7 @@ function SessionList({ sessions }: { sessions: SavedSession[] }) {
         {sessions.map((s) => (
           <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-5">
             <div>
-              <h3 className="font-bold">{s.packTitle}</h3>
+              <h3 className="font-bold">{sessionTitle(s, t)}</h3>
               <p className="tabular-nums text-muted-foreground">
                 {t.review.sessionSummary(
                   formatShortDate(s.savedAt),
@@ -238,13 +249,13 @@ function SessionList({ sessions }: { sessions: SavedSession[] }) {
                 <Button type="button" variant="ghost" className="text-destructive hover:text-destructive">
                   <Trash2 aria-hidden />
                   {t.review.remove}
-                  <span className="sr-only"> {s.packTitle}</span>
+                  <span className="sr-only"> {sessionTitle(s, t)}</span>
                 </Button>
               </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogHeader>
                   <AlertDialogTitle className="text-lg font-bold">
-                    {t.review.removeTitle(s.packTitle)}
+                    {t.review.removeTitle(sessionTitle(s, t))}
                   </AlertDialogTitle>
                   <AlertDialogDescription className="text-base text-muted-foreground">
                     {t.review.removeBody(s.reviews.length)}

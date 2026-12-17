@@ -108,6 +108,38 @@
           "copied_from_lesson"
         ]
       }
+    },
+    {
+      "id": "ag-and-chain",
+      "study_pack_id": "biology-respiration",
+      "recall_text": "glucose and oxygen and mitochondria and ATP and energy and carbon dioxide and water and cytoplasm and glycolysis",
+      "expect": {
+        "max_meaning": 50,
+        "flags_include": [
+          "keyword_list_without_explanation"
+        ]
+      }
+    },
+    {
+      "id": "ag-plus-chain",
+      "study_pack_id": "biology-respiration",
+      "recall_text": "glucose + oxygen + mitochondria + ATP + energy + carbon dioxide + water + cytoplasm + glycolysis",
+      "expect": {
+        "max_meaning": 50,
+        "flags_include": [
+          "keyword_list_without_explanation"
+        ]
+      }
+    },
+    {
+      "id": "ag-copy-filler",
+      "study_pack_id": "biology-respiration",
+      "recall_text": "Every living cell really needs energy. It really gets that energy really through cellular respiration. really The cell takes really in glucose, a really sugar from food, really and oxygen from really the air you really breathe. First, in really the cytoplasm, each really glucose molecule is really split into two really smaller molecules called really pyruvate. This first really step is called really glycolysis. Next, the really pyruvate moves into really the mitochondria, often really called the powerhouse really of the cell. really There, oxygen helps really break the molecules really down completely, which really releases most of really the energy. The really cell stores this really energy in a really molecule called ATP really and spends it really to move, grow, really and repair itself. really Carbon dioxide and really water are left really over as waste. really You breathe out really the carbon dioxide. really",
+      "expect": {
+        "flags_include": [
+          "copied_from_lesson"
+        ]
+      }
     }
   ]
 }

@@ -4,7 +4,8 @@ import { AppProviders, SkipLink } from "@/components/providers";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { ServiceWorker } from "@/components/service-worker";
-import { PREFS_BOOT_SCRIPT } from "@/lib/prefs-boot";
+import { PREFS_BOOT_SCRIPT, THEME_COLOR } from "@/lib/prefs-boot";
+import { SITE_URL } from "./route-metadata";
 import "./globals.css";
 
 // Self-hosted SIL OFL variable font files: zero CDN dependency at build time or runtime.
@@ -18,8 +19,9 @@ const atkinson = localFont({
   fallback: ["Verdana", "system-ui", "sans-serif"],
 });
 
+// Pages set their own title, description, and social cards (app/route-metadata.ts); these are the fallback.
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://marrow-one-alpha.vercel.app"),
+  metadataBase: new URL(SITE_URL),
   title: {
     default: "Marrow | Practice recall with spelling support",
     template: "%s · Marrow",
@@ -30,6 +32,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Marrow",
+    locale: "en_US",
     title: "Marrow | Practice recall with spelling support",
     description:
       "Recall lessons by paper, keyboard, or voice. Marrow explains every rescued word, works offline, and needs no login.",
@@ -42,11 +45,9 @@ export const metadata: Metadata = {
   },
 };
 
+// One theme-color for warm paper; the boot script and setPrefs switch it with the High contrast setting.
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf8f4" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
-  ],
+  themeColor: THEME_COLOR.paper,
   colorScheme: "light dark",
 };
 

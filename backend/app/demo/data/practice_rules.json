@@ -5,20 +5,19 @@
       "split": "splitting break breaks breaking broken broke divide divided cut dipecah dipecahnya memecah terpecah pecah dibelah",
       "convert": "converted convert turn change transform transformed changed turned diubah berubah",
       "into": "menjadi jadi menghasilkan yielding yield producing produce forming form",
+      "made": "formed produced created come came",
       "pyruvate": "piruvat",
       "two": "dua dos 2",
+      "three": "tiga tres 3",
       "half": "halves",
       "oxygen": "oksigen o2",
       "water": "air h2o"
     },
-    "ignore": "the a an is are was gets got being first down up then of in during process step molecule molecules molekul part parts",
+    "ignore": "the a an is are was gets got being first down up then of in during process step molecule molecules molekul molecula moleculas part parts piece pieces en el la los las un una unos unas se de del",
     "relations": [
       "glucose split",
       "split glucose",
       "it split",
-      "split half",
-      "split into half",
-      "split into two smaller",
       "split into two pyruvate",
       "split into pyruvate",
       "glucose become pyruvate",
@@ -28,7 +27,10 @@
       "it convert into",
       "it convert to",
       "glucose into",
-      "glycolysis into"
+      "glycolysis into",
+      "pyruvate made from glucose",
+      "pyruvate made from one glucose",
+      "glucose made into"
     ],
     "conflicts": [
       "pyruvate into glucose",
@@ -39,7 +41,9 @@
       "split into glucose",
       "split into two glucose",
       "split into one",
-      "split into 1"
+      "split into 1",
+      "make glucose",
+      "made glucose"
     ],
     "products": [
       "pyruvate",
@@ -48,6 +52,13 @@
       "two smaller",
       "half",
       "two equal"
+    ],
+    "extras": [
+      "atp",
+      "two atp",
+      "energy",
+      "nadh",
+      "two nadh"
     ]
   },
   "civics-checks-balances/judicial": {
@@ -57,9 +68,9 @@
       "constitution": "konstitusi",
       "court": "pengadilan judge",
       "review": "reviewing reviewed memeriksa",
-      "test": "follow fit respect obey match violate follows fits comply complies"
+      "test": "follow fit respect obey match violate follows fits comply complies break broke"
     },
-    "ignore": "the a an is are that with to they it whether if do does new",
+    "ignore": "the a an is are that with to they it whether if do does new branch y el la los las un una unos unas se de del",
     "relations": [
       "interpret law",
       "interpret constitution",
@@ -75,7 +86,11 @@
       "law unconstitutional",
       "constitutional law review",
       "strike down law",
-      "strike down unconstitutional law"
+      "strike down unconstitutional law",
+      "law interpret by court",
+      "law review by court",
+      "interpret them",
+      "review them"
     ],
     "conflicts": [
       "write law",
@@ -83,19 +98,27 @@
       "make law",
       "ignore constitution",
       "congress interpret",
-      "president interpret"
+      "president interpret",
+      "congress decide",
+      "congress review",
+      "president decide",
+      "president review",
+      "executive review",
+      "executive interpret",
+      "executive decide",
+      "police"
     ]
   },
   "physics-ohms-law/resistance": {
     "groups": {
       "resistance": "hambatan resistansi",
       "current": "arus electricity",
-      "slow": "reduce oppose limit block resist slower decrease restrict mengurangi memperlambat menghambat lambat berkurang menurun",
+      "slow": "reduce oppose limit block resist slower decrease restrict slowed slowing reduced reducing opposed limited blocked resisted decreased restricted impede impeded hinder hindered mengurangi memperlambat menghambat lambat berkurang menurun",
       "less": "lower smaller weaker sedikit kecil",
       "increase": "more higher greater increase naik bertambah besar",
       "flow": "aliran"
     },
-    "ignore": "the a an is are of electric listrik jadi menjadi gets make bikin",
+    "ignore": "the a an is are of electric listrik jadi menjadi gets make bikin mean give how much many el la los las un una unos unas se de del",
     "relations": [
       "slow current",
       "slow flow current",
@@ -116,7 +139,8 @@
       "slow down flow charge",
       "slow down it",
       "current slow down",
-      "resistance slow down flow"
+      "resistance slow down flow",
+      "current go slow"
     ],
     "conflicts": [
       "current slow resistance",
@@ -128,15 +152,25 @@
       "current faster",
       "current rise",
       "current speed up",
-      "current slow down resistance"
+      "current slow down resistance",
+      "voltage slow",
+      "less resistance less current",
+      "less resistance current less",
+      "resistance less current less",
+      "resistance drop current slow",
+      "resistance drop current less",
+      "resistance drop current drop",
+      "less resistance slow current",
+      "less resistance current slow"
     ]
   },
   "biology-respiration/mitochondria": {
     "groups": {
       "mitochondria": "mitochondrion mitokondria",
-      "release": "released produce generate make menghasilkan melepaskan"
+      "release": "released produce generate make menghasilkan melepaskan",
+      "in": "inside within dalam en"
     },
-    "ignore": "the a an is are where most of much cell cellular",
+    "ignore": "the a an is are where most of much cell cellular happen el la los las de del",
     "relations": [
       "in mitochondria",
       "di mitochondria",
@@ -145,8 +179,140 @@
       "mitochondria powerhouse",
       "energy release in mitochondria",
       "mitochondria supply energy",
-      "mitochondria provide energy"
+      "mitochondria provide energy",
+      "mitochondria release it"
     ],
-    "conflicts": []
+    "conflicts": [
+      "photosynthesis",
+      "fotosintesis",
+      "glycolysis in mitochondria",
+      "destroy",
+      "destroyed"
+    ]
+  },
+  "civics-checks-balances/executive": {
+    "groups": {
+      "carry": "carries carried carrying enforce enforces enforced enforcing execute executes executed executing apply applies applied applying implement implements implemented implementing run runs ran running menjalankan melaksanakan menegakkan aplica aplican ejecuta ejecutan",
+      "law": "laws hukum undang ley leyes",
+      "make": "makes made making write writes wrote writing create creates created pass passes passed passing membuat buat bikin hace hacen",
+      "interpret": "interprets interpreted interpreting menafsirkan interpreta",
+      "court": "courts judge judges pengadilan tribunal tribunales",
+      "congress": "parliament legislature lawmakers kongres parlemen dpr congreso parlamento"
+    },
+    "ignore": "the a an is are all new branch branches also y el la los las un una unos unas se de del",
+    "relations": [
+      "carry out law",
+      "carry law",
+      "carry out them",
+      "carry them out",
+      "carry them",
+      "law carry"
+    ],
+    "conflicts": [
+      "make law",
+      "court carry",
+      "congress carry",
+      "interpret law"
+    ]
+  },
+  "civics-checks-balances/purpose": {
+    "groups": {
+      "stop": "stops stopped stopping prevent prevents prevented preventing avoid avoids avoided block blocks limit limits mencegah cegah menghentikan menghindari evitar impedir",
+      "keep": "keeps kept",
+      "too": "much absolute terlalu demasiado",
+      "power": "powerful powers kekuasaan berkuasa kuasa poder poderoso",
+      "tyranny": "tyrant tyrants tyrannical dictator dictators dictatorship tirani diktator kediktatoran tirania dictador dictadura",
+      "abuse": "abused abusing menyalahgunakan abuso",
+      "grab": "grabs grabbing",
+      "help": "helps helped helping give gives gave giving let lets allow allows allowed bantu membantu memberi ayuda"
+    },
+    "ignore": "the a an is are be been was were one any each every some branch branches other others another get gets getting got become becomes becoming so that it they them to can could will would may might have has having does do did of its their very government president congress court courts parliament agar supaya biar ada yang cabang lembaga para que el la los las un una unos unas se de del",
+    "relations": [
+      "stop too power",
+      "stop from too power",
+      "keep from too power",
+      "! too power",
+      "stop tyranny",
+      "stop from tyranny",
+      "keep from tyranny",
+      "! tyranny",
+      "stop abuse power",
+      "stop from abuse power",
+      "keep from abuse power",
+      "! abuse power",
+      "stop power grab",
+      "stop from power grab",
+      "keep from power grab",
+      "! power grab"
+    ],
+    "conflicts": [
+      "help too power",
+      "help tyranny",
+      "help abuse power",
+      "help power grab"
+    ]
+  },
+  "physics-ohms-law/ohms-law": {
+    "groups": {
+      "v": "voltage voltages volts voltase tegangan voltaje",
+      "i": "current currents arus corriente",
+      "r": "resistance resistances ohms hambatan resistansi resistencia",
+      "equal": "equals equaled is are sama samadengan igual iguala es",
+      "times": "multiplied multiply multiplies x kali dikali dikalikan por product",
+      "divide": "divided divides over dibagi entre dividido",
+      "plus": "add added adds ditambah mas"
+    },
+    "ignore": "the a an of by dengan ohm s law say says state states el la los las un una unos unas se de del",
+    "relations": [
+      "v equal i times r",
+      "v equal r times i",
+      "v equal ir",
+      "v equal ri",
+      "v equal i r",
+      "v equal r i",
+      "i equal v divide r",
+      "r equal v divide i",
+      "i times r equal v",
+      "r times i equal v",
+      "v divide r equal i",
+      "v divide i equal r",
+      "v equal times i and r",
+      "v equal times r and i"
+    ],
+    "conflicts": [
+      "r equal v times i",
+      "i equal v times r",
+      "v equal i divide r",
+      "v equal r divide i",
+      "v equal i plus r",
+      "v equal r plus i"
+    ]
+  },
+  "physics-ohms-law/inverse": {
+    "groups": {
+      "current": "currents arus corriente electricity",
+      "down": "decrease decreases decreased decreasing drop drops dropped dropping fall falls fell falling less lower lowers lowered smaller weaker reduce reduces reduced reducing shrink shrinks turun berkurang menurun mengecil disminuye baja bajan menos menor sedikit kecil",
+      "up": "increase increases increased increasing rise rises rose rising more higher bigger larger greater grow grows grew naik bertambah meningkat membesar sube suben aumenta aumentan mayor mas besar",
+      "voltage": "voltages volt volts voltase tegangan voltaje",
+      "resistance": "hambatan resistansi resistencia ohms",
+      "same": "constant steady unchanged tetap"
+    },
+    "ignore": "the a an is are was will would be gets get got goes go going become becomes becoming do does did doesn don didn isn wasn mean means then also so menjadi jadi lebih makin semakin y el la los las un una unos unas se de del",
+    "relations": [
+      "current down",
+      "down current",
+      "it down"
+    ],
+    "conflicts": [
+      "current up",
+      "up current",
+      "it up",
+      "voltage down",
+      "voltage up",
+      "down voltage",
+      "up voltage",
+      "current same",
+      "it same"
+    ]
   }
 }

@@ -2,64 +2,48 @@
 
 import { motion, useTransform, type MotionValue } from "motion/react";
 import { useReducedMotionHydrated } from "@/components/motion-primitives";
+import { useT } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-const LESSON_ART: Record<string, { src: string; alt: string }> = {
-  "biology-respiration": {
-    src: "/art/biology-respiration.webp",
-    alt: "Illustration of a living cell with a mitochondrion converting glucose and oxygen into energy",
-  },
-  "physics-ohms-law": {
-    src: "/art/physics-ohms-law.webp",
-    alt: "Illustration of a simple electric circuit with a battery, flowing electrons, and a resistor",
-  },
-  "civics-checks-balances": {
-    src: "/art/civics-checks-balances.webp",
-    alt: "Illustration of three architectural arches balanced evenly on a beam",
-  },
+const LESSON_ART: Record<string, string> = {
+  "biology-respiration": "/art/biology-respiration.webp",
+  "physics-ohms-law": "/art/physics-ohms-law.webp",
+  "civics-checks-balances": "/art/civics-checks-balances.webp",
 };
 
 const EDITORIAL_ART = {
-  multimodal: {
-    src: "/art/recall-multimodal.webp",
-    alt: "Illustration of a ruled note card with underlined ideas beside a microphone and keyboard keys",
-  },
-  review: {
-    src: "/art/review-notebook.webp",
-    alt: "Illustration of an open study notebook with two bookmarks and a small sprout growing from the center",
-  },
-  offline: {
-    src: "/art/offline-study.webp",
-    alt: "Illustration of a phone in airplane mode beside an open notebook, a pencil, and a desk lamp",
-  },
-  lens: {
-    src: "/art/fair-audit-lens.webp",
-    alt: "Illustration of a magnifying glass turning scribbled handwriting into two clear underlined lines and a check mark",
-  },
-  calibration: {
-    src: "/art/confidence-calibration.webp",
-    alt: "Illustration of a level balance scale and a compass beside a desk calendar with two days marked",
-  },
+  multimodal: "/art/recall-multimodal.webp",
+  review: "/art/review-notebook.webp",
+  offline: "/art/offline-study.webp",
+  lens: "/art/fair-audit-lens.webp",
+  calibration: "/art/confidence-calibration.webp",
 } as const;
+
+// Most art sits below the fold; a caller that shows it first on screen asks for "eager".
+type Loading = "lazy" | "eager";
 
 export function LessonIllustration({
   packId,
   decorative = false,
+  loading = "lazy",
   className,
 }: {
   packId: string;
   decorative?: boolean;
+  loading?: Loading;
   className?: string;
 }) {
-  const art = LESSON_ART[packId];
-  if (!art) return null;
+  const { t } = useT();
+  const src = LESSON_ART[packId];
+  if (!src) return null;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- static export uses unoptimized local WebP cached by SW
     <img
-      src={art.src}
-      alt={decorative ? "" : art.alt}
+      src={src}
+      alt={decorative ? "" : t.artAlt[packId]}
       width={800}
       height={450}
+      loading={loading}
       decoding="async"
       className={cn(
         "aspect-[16/9] w-full rounded-lg bg-background object-cover outline-1 -outline-offset-1 outline-black/10 dark:brightness-90 dark:contrast-110 dark:outline-white/15",
@@ -72,20 +56,23 @@ export function LessonIllustration({
 export function EditorialArt({
   kind,
   decorative = false,
+  loading = "lazy",
   className,
 }: {
   kind: keyof typeof EDITORIAL_ART;
   decorative?: boolean;
+  loading?: Loading;
   className?: string;
 }) {
-  const art = EDITORIAL_ART[kind];
+  const { t } = useT();
   return (
     // eslint-disable-next-line @next/next/no-img-element -- static export uses unoptimized local WebP cached by SW
     <img
-      src={art.src}
-      alt={decorative ? "" : art.alt}
+      src={EDITORIAL_ART[kind]}
+      alt={decorative ? "" : t.artAlt[kind]}
       width={800}
       height={450}
+      loading={loading}
       decoding="async"
       className={cn(
         "aspect-[16/9] w-full rounded-xl bg-background object-cover outline-1 -outline-offset-1 outline-black/10 dark:brightness-90 dark:contrast-110 dark:outline-white/15",

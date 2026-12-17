@@ -20,8 +20,8 @@ export function LanguageToggle({ className }: { className?: string }) {
   const short = isEn ? "EN" : "ID";
   const next = isEn ? "id" : "en";
   const label = isEn
-    ? "EN — Switch language to Bahasa Indonesia"
-    : "ID — Ganti bahasa ke English";
+    ? "EN, switch language to Bahasa Indonesia"
+    : "ID, ganti bahasa ke English";
   const hint = isEn ? "Switch to Bahasa Indonesia" : "Switch to English";
   const animate = turns > 0 && !reduced;
 

@@ -10,15 +10,19 @@ import type {
   RescuedToken,
   SealedAudit,
   SpacedReviewItem,
+  StudyPack,
 } from "@/lib/api/types";
 import { collectRescues, halfUp, reversedFeedback } from "./audit";
-import { contentTokens, cpLen, tokenize } from "./normalize";
+import { type Token, classify, contentTokens, cpLen, sentenceSpans, tokenize, translate } from "./normalize";
+import { BLANK } from "./extract";
 import { answersRelation } from "./relations";
 import {
   ARTICLES,
+  type ConceptGrade,
   answersQuestion,
   copiedFromLesson,
   grade,
+  lessonPieces,
   misstated,
   reversedIdeas,
   unsureSentences,
@@ -28,6 +32,8 @@ import {
 export const REVIEW_DAYS = [3, 7] as const;
 // A shorter sentence cannot be told from the learner's own words.
 const COPY_MIN_WORDS = 8;
+// A hint sentence this long, copied whole, is not the learner's own words either.
+const HINT_COPY_WORDS = 5;
 const LISTED_FEEDBACK =
   "Those are key words of this idea. Now say it as a full sentence, " +
   "the way you would explain it to a friend.";
@@ -39,9 +45,57 @@ function status(concept: ConceptNode, covered: string[], unexplained = false): C
 
 // Words that say the learner met a term, not what it does: "I remember the mitochondria".
 const FILLER = new Set("i we remember recall know think like saya aku ingat tahu".split(" "));
+// Words that point back at what the question is about: "It pushes the current".
+const REFERS = new Set("it its they them their this these those ini itu dia mereka ella ellos esto eso".split(" "));
 const UNSURE_FEEDBACK = "That is fine. Open the hint, read it once, then say the idea in your own words.";
 const namedFeedback = (prompt: string) =>
   `You named a key term. Now answer the question in a sentence: ${prompt}`;
+
+/**
+ * The answer holds a whole sentence of the hint. A sentence that is also a key-idea label does
+ * not count: the app shows the labels to be remembered.
+ */
+function copiesHint(pack: StudyPack, concept: ConceptNode, tokens: Token[]): boolean {
+  const said = ` ${tokens.map((t) => t.norm).join(" ")} `;
+  const labels = new Set(pack.concepts.map((c) => tokenize(c.label).map((t) => t.norm).join(" ")));
+  const hint = concept.micro_check.plain_hint;
+  return sentenceSpans(hint).some(([start, end]) => {
+    const norms = tokenize(hint.slice(start, end)).map((t) => t.norm);
+    const line = norms.join(" ");
+    return norms.length >= HINT_COPY_WORDS && !labels.has(line) && said.includes(` ${line} `);
+  });
+}
+
+/**
+ * The answer points back at what the question names ("It pushes the current") or keeps to the
+ * lesson's words. "My dog runs in the park" does not say what the executive branch does.
+ */
+function aboutTheQuestion(
+  pack: StudyPack,
+  concept: ConceptNode,
+  asked: string[],
+  said: Token[],
+  graded: ConceptGrade[],
+): boolean {
+  const named = new Set(
+    concept.key_terms
+      .filter((kt) => asked.includes(kt.term))
+      .flatMap((kt) => [kt.term, ...(kt.aliases ?? [])])
+      .flatMap((phrase) => contentTokens(tokenize(phrase)).map((t) => t.stem)),
+  );
+  if (said.some((t) => REFERS.has(t.norm) || named.has(t.stem))) return true;
+  const known = new Set(lessonPieces(pack).flatMap((piece) => tokenize(piece).map((t) => t.stem)));
+  const spans = graded.flatMap((g) => g.hits.map((h) => [h.start, h.end]));
+  return contentTokens(said).every(
+    (t) =>
+      ARTICLES.has(t.norm) ||
+      FILLER.has(t.norm) ||
+      known.has(t.stem) ||
+      translate(t.norm) !== null ||
+      spans.some(([start, end]) => start <= t.start && t.start < end) ||
+      [...known].some((word) => classify(t.stem, word) !== null),
+  );
+}
 
 /** Words for a decision already made: A match only when the idea is closed. */
 function feedback(concept: ConceptNode, after: ConceptStatus, found: boolean, rescued: RescuedToken[]): string {
@@ -85,11 +139,17 @@ export function applyRepairs(
     if (!concept) throw new Error(`This lesson has no idea called '${answer.concept_id}'.`);
     const before = status(concept, covered.get(concept.id)!, unexplained.has(concept.id));
     const tokens = tokenize(answer.answer_text);
+    // A fill-in answer repeats the words around the blanks; only what fills them can be a copy.
+    let own = tokens;
+    if (concept.micro_check.prompt.includes(BLANK)) {
+      const shown = new Set(tokenize(concept.micro_check.prompt).map((t) => t.norm));
+      own = tokens.filter((t) => !shown.has(t.norm));
+    }
     let rescued: RescuedToken[] = [];
     let message: string;
     if (contentTokens(tokens).filter((w) => cpLen(w.norm) >= 2).length < 2) {
       message = "Write a few words about this idea, then check again.";
-    } else if (copiedFromLesson(pack, tokens, COPY_MIN_WORDS)) {
+    } else if (copiedFromLesson(pack, own, COPY_MIN_WORDS) || copiesHint(pack, concept, own)) {
       message = "That matches the hint word for word. Try saying it in your own words.";
     } else {
       // "I do not know what glycolysis means" names a term and states nothing.
@@ -106,8 +166,9 @@ export function applyRepairs(
       const conflict =
         found.denied ||
         reversedIdeas(graded, said).has(concept.id) ||
-        misstated(pack, said).has(concept.id);
-      const answered = answersRelation(pack.id, found, said) ?? answersQuestion(concept, found, said);
+        misstated(pack, answer.answer_text, said, graded).has(concept.id);
+      const answered =
+        answersRelation(pack.id, concept.id, graded, said, answer.answer_text) ?? answersQuestion(concept, found, said);
       if (conflict) {
         message = reversedFeedback(concept.plain_definition);
       } else if (unsure.size && !found.hits.length && !answered) {
@@ -141,7 +202,9 @@ export function applyRepairs(
           (g) => g.concept.id === concept.id,
         )!.covered;
         const shown = new Set(found.covered);
-        if (found.covered.some((t) => !asked.includes(t))) for (const t of asked) shown.add(t);
+        if (found.covered.some((t) => !asked.includes(t)) && aboutTheQuestion(pack, concept, asked, said, graded)) {
+          for (const t of asked) shown.add(t);
+        }
         if (found.covered.length) unexplained.delete(concept.id);
         const had = covered.get(concept.id)!;
         covered.set(

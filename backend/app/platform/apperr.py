@@ -7,6 +7,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+TOO_LARGE = "This file is larger than 4 MB. Take a smaller or cropped photo and try again."
+
 
 class AppError(Exception):
     def __init__(self, status: int, code: str, detail: str, headers: dict[str, str] | None = None):
@@ -57,6 +59,8 @@ def install(app: FastAPI) -> None:
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(request: Request, exc: StarletteHTTPException) -> JSONResponse:
+        if exc.status_code == 413:  # the body limit counted past it: same answer as a declared size
+            return problem(request, 413, "payload_too_large", TOO_LARGE)
         code = HTTPStatus(exc.status_code).phrase.lower().replace(" ", "_")
         return problem(
             request, exc.status_code, code, str(exc.detail), getattr(exc, "headers", None)

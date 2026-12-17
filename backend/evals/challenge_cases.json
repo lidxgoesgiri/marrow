@@ -504,6 +504,382 @@
    "answer": "glukosa dipecah jadi dua molekul piruvat, thats the glycolisis step",
    "score_after": 100,
    "status_after": "mastered"
+  },
+  {
+   "id": "D1",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "gluksa splts into two piruvat",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "D2",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "gluksa breaks down in the sitoplasm",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "D3",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "La glucosa se divide en dos piruvatos en el citoplasma.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "D4",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "Resistance slwos the current down.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "D5",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "Resistnce slws down the curent.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "D6",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "Hambtan memperlmbat arus listrik.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "D7",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "The courts interpert the laws.",
+   "score_after": 79,
+   "status_after": "mastered"
+  },
+  {
+   "id": "D8",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "Los tribunales interpretan las leyes y la constitucion.",
+   "score_after": 79,
+   "status_after": "mastered"
+  },
+  {
+   "id": "G1",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvate and oxygen.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "G2",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glycolysis does not actually ever split glucose into pyruvate.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "G3",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "No glucose splits into pyruvate here.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "G4",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "My phone screen split in half.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "G5",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Plants make glucose into pyruvate using sunlight.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "G6",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Two pyruvate molecules are made from one glucose molecule.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "G7",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pieces of pyruvate.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "G8",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose breaks down into ATP and two pyruvate molecules.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "G9",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "One 6-carbon glucose splits into two 3-carbon pyruvate molecules.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "G10",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose is split into two pyruvate, which then move into the mitochondria.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "RS1",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "Nothing slows down the current in a wire.",
+   "score_after": 92,
+   "status_after": "partial"
+  },
+  {
+   "id": "RS2",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "Voltage slows down the current in the circuit.",
+   "score_after": 92,
+   "status_after": "partial"
+  },
+  {
+   "id": "RS3",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "When resistance drops, current slows down.",
+   "score_after": 92,
+   "status_after": "partial"
+  },
+  {
+   "id": "RS4",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "Less resistance gives less current flow.",
+   "score_after": 92,
+   "status_after": "partial"
+  },
+  {
+   "id": "RS5",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "False, resistance slows the current.",
+   "score_after": 92,
+   "status_after": "partial"
+  },
+  {
+   "id": "RS6",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "The current is slowed down by resistance.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "RS7",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "Resistance impedes the flow of current.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "RS8",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "Resistance makes the current go slower.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "RS9",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "It does not slow the current down a lot, but it does slow the current.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "RS10",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "Resistance does not speed up the current, it slows it down.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "J1",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "No court ever reviews laws against the constitution.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "J2",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "The executive branch reviews laws and strikes them down.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "J3",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "The police interpret laws to check the constitution.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "J4",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "Congress decides whether laws are constitutional.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "J5",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "Laws are interpreted by the courts.",
+   "score_after": 79,
+   "status_after": "mastered"
+  },
+  {
+   "id": "J6",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "Courts decide whether laws break the constitution.",
+   "score_after": 79,
+   "status_after": "mastered"
+  },
+  {
+   "id": "J7",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "The courts interpret them.",
+   "score_after": 79,
+   "status_after": "mastered"
+  },
+  {
+   "id": "P1",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "Checks and balances help one branch get absolute power.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "P2",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "So that one branch is not too powerful.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "P3",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "So the president is not a dictator.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "P4",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "They give the president too much power.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "P5",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "To prevent tyranny.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "P6",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "Agar tidak ada cabang yang terlalu berkuasa.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "P7",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "It stops one branch from getting too much power.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "H2",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "Okay, they stop any one branch from becoming too powerful, right.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "W1",
+   "persona": "budi",
+   "concept": "resistance",
+   "answer": "It limits how much current flows.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "W2",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "They keep any one branch from having absolute power.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "W3",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "To give the president absolute power.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "W4",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "glucoze splits into 2 pyruvat",
+   "score_after": 100,
+   "status_after": "mastered"
   }
  ],
  "recalls": [
@@ -845,6 +1221,386 @@
     "resistance"
    ],
    "reviews": 10
+  },
+  {
+   "id": "U1",
+   "pack": "biology-respiration",
+   "recall": "I do not know what glucose, oxygen, mitochondria, ATP, energy, carbon dioxide, water, cytoplasm, or glycolysis mean.",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10
+  },
+  {
+   "id": "U2",
+   "pack": "biology-respiration",
+   "recall": "I forgot what glycolysis is. The mitochondria release most of the energy as ATP.",
+   "meaning": 46,
+   "key_terms_found": [
+    "mitochondria",
+    "atp-energy"
+   ],
+   "conflicts": [],
+   "reviews": 6
+  },
+  {
+   "id": "X1",
+   "pack": "biology-respiration",
+   "recall": "I am not joking, glycolysis produces glucose and splits into six pyruvate in the cytoplasm.",
+   "meaning": 12,
+   "key_terms_found": [],
+   "conflicts": [
+    "glycolysis"
+   ],
+   "reviews": 10
+  },
+  {
+   "id": "X2",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage stays the same with no change, so if resistance goes up, current goes up.",
+   "meaning": 47,
+   "key_terms_found": [],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 10
+  },
+  {
+   "id": "X3",
+   "pack": "civics-checks-balances",
+   "recall": "No doubt about it, the president makes laws and the courts carry out laws.",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [
+    "legislative",
+    "executive",
+    "judicial"
+   ],
+   "reviews": 12
+  },
+  {
+   "id": "X4",
+   "pack": "biology-respiration",
+   "recall": "Glycolysis does not produce glucose; it splits glucose into two pyruvate in the cytoplasm.",
+   "meaning": 27,
+   "key_terms_found": [
+    "glycolysis"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "DN1",
+   "pack": "physics-ohms-law",
+   "recall": "Resistance does not block current completely, it just reduces it.",
+   "meaning": 51,
+   "key_terms_found": [
+    "resistance"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "IN1",
+   "pack": "civics-checks-balances",
+   "recall": "Congress is making and passing laws. The president is enforcing and carrying out laws. The courts are interpreting laws.",
+   "meaning": 43,
+   "key_terms_found": [
+    "legislative",
+    "executive",
+    "judicial"
+   ],
+   "conflicts": [],
+   "reviews": 6
+  },
+  {
+   "id": "IN2",
+   "pack": "physics-ohms-law",
+   "recall": "If the resistance goes up, the current is decreasing.",
+   "meaning": 51,
+   "key_terms_found": [
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "MS1",
+   "pack": "civics-checks-balances",
+   "recall": "Presiden membuat hukum dan pengadilan menjalankan hukum.",
+   "meaning": 7,
+   "key_terms_found": [],
+   "conflicts": [
+    "legislative",
+    "executive"
+   ],
+   "reviews": 12
+  },
+  {
+   "id": "MS2",
+   "pack": "biology-respiration",
+   "recall": "The cell takes in karbondioksida and gives out oxygen.",
+   "meaning": 12,
+   "key_terms_found": [],
+   "conflicts": [
+    "waste-products"
+   ],
+   "reviews": 10
+  },
+  {
+   "id": "MS3",
+   "pack": "biology-respiration",
+   "recall": "In the cytoplasm glucose is split into one molecule of pyruvate during glycolysis.",
+   "meaning": 12,
+   "key_terms_found": [],
+   "conflicts": [
+    "glycolysis"
+   ],
+   "reviews": 10
+  },
+  {
+   "id": "MS4",
+   "pack": "biology-respiration",
+   "recall": "One six-carbon glucose is split into two pyruvate in the cytoplasm during glycolysis.",
+   "meaning": 27,
+   "key_terms_found": [
+    "glycolysis"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "MS5",
+   "pack": "biology-respiration",
+   "recall": "Each one of them makes pyruvate in the cytoplasm during glycolysis.",
+   "meaning": 15,
+   "key_terms_found": [
+    "glycolysis"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "XS1",
+   "pack": "physics-ohms-law",
+   "recall": "Current pushes voltage. Voltage is the flow of electrons.",
+   "meaning": 21,
+   "key_terms_found": [],
+   "conflicts": [
+    "current",
+    "voltage"
+   ],
+   "reviews": 10
+  },
+  {
+   "id": "XS2",
+   "pack": "civics-checks-balances",
+   "recall": "I have three cats. Trees have branches.",
+   "meaning": 7,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 12
+  },
+  {
+   "id": "RV1",
+   "pack": "physics-ohms-law",
+   "recall": "With smaller resistance, there is less opposition to the current.",
+   "meaning": 51,
+   "key_terms_found": [
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "AIR1",
+   "pack": "biology-respiration",
+   "recall": "Sel mengambil glukosa dan oksigen, lalu membuang karbondioksida dan air.",
+   "meaning": 38,
+   "key_terms_found": [
+    "inputs",
+    "waste-products"
+   ],
+   "conflicts": [],
+   "reviews": 6
+  },
+  {
+   "id": "AIR2",
+   "pack": "biology-respiration",
+   "recall": "The cell takes in oxygen from the air and glucose from food.",
+   "meaning": 23,
+   "key_terms_found": [
+    "inputs"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "IN3",
+   "pack": "biology-respiration",
+   "recall": "In the cytoplasm the cell is splitting glucose.",
+   "meaning": 27,
+   "key_terms_found": [
+    "glycolysis"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "IN4",
+   "pack": "civics-checks-balances",
+   "recall": "The president is applying all of the laws every day.",
+   "meaning": 14,
+   "key_terms_found": [
+    "executive"
+   ],
+   "conflicts": [],
+   "reviews": 10
+  },
+  {
+   "id": "MS6",
+   "pack": "civics-checks-balances",
+   "recall": "Kongres menafsirkan hukum.",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [
+    "legislative",
+    "judicial"
+   ],
+   "reviews": 12
+  },
+  {
+   "id": "LB1",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go in. Mitochondria release most of the energy. The energy is stored as ATP. Carbon dioxide and water are waste. Glycolysis splits glucose in the cytoplasm.",
+   "meaning": 100,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria",
+    "atp-energy",
+    "waste-products",
+    "glycolysis"
+   ],
+   "conflicts": [],
+   "reviews": 0
+  },
+  {
+   "id": "LB2",
+   "pack": "civics-checks-balances",
+   "recall": "Power is split into three branches. The legislative branch makes the laws. The executive branch carries out the laws. The judicial branch interprets the laws. Each branch can limit the others. No branch becomes too powerful.",
+   "meaning": 89,
+   "key_terms_found": [
+    "three-branches",
+    "legislative",
+    "executive",
+    "judicial",
+    "purpose"
+   ],
+   "conflicts": [],
+   "reviews": 2
+  },
+  {
+   "id": "LB3",
+   "pack": "physics-ohms-law",
+   "recall": "Current is a flow of charge. Voltage pushes the current. Resistance slows the current. Voltage equals current times resistance. More resistance means less current.",
+   "meaning": 100,
+   "key_terms_found": [
+    "current",
+    "voltage",
+    "resistance",
+    "ohms-law",
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 0
+  },
+  {
+   "id": "MC1",
+   "pack": "biology-respiration",
+   "recall": "Glycolysis happens inside the mitochondria. Energy is released in the cytoplasm.",
+   "meaning": 12,
+   "key_terms_found": [],
+   "conflicts": [
+    "mitochondria",
+    "glycolysis"
+   ],
+   "reviews": 10
+  },
+  {
+   "id": "MC2",
+   "pack": "civics-checks-balances",
+   "recall": "Checks and balances exist so the president can become too powerful.",
+   "meaning": 18,
+   "key_terms_found": [],
+   "conflicts": [
+    "purpose"
+   ],
+   "reviews": 12
+  },
+  {
+   "id": "MC3",
+   "pack": "biology-respiration",
+   "recall": "mitokndria = pwrhouse of the sel. atp + co2 + watr -> gluksa + 0xygen. the enrgy is stord in atp so the sel can moov and gro.",
+   "meaning": 46,
+   "key_terms_found": [
+    "mitochondria",
+    "atp-energy"
+   ],
+   "conflicts": [
+    "inputs",
+    "waste-products"
+   ],
+   "reviews": 6
+  },
+  {
+   "id": "MC4",
+   "pack": "biology-respiration",
+   "recall": "mitokndria = pwrhouse of the sel. co2 + watr go in, gluksa + 0xygen come out. the enrgy is stord in atp so the sel can moov and gro.",
+   "meaning": 46,
+   "key_terms_found": [
+    "mitochondria",
+    "atp-energy"
+   ],
+   "conflicts": [
+    "inputs",
+    "waste-products"
+   ],
+   "reviews": 6
+  },
+  {
+   "id": "MC5",
+   "pack": "civics-checks-balances",
+   "recall": "Checks and balances exist so that nobody can become too powerful.",
+   "meaning": 32,
+   "key_terms_found": [
+    "purpose"
+   ],
+   "conflicts": [],
+   "reviews": 10
+  },
+  {
+   "id": "MC6",
+   "pack": "civics-checks-balances",
+   "recall": "Without checks and balances, one branch can become too powerful.",
+   "meaning": 39,
+   "key_terms_found": [
+    "purpose"
+   ],
+   "conflicts": [],
+   "reviews": 10
+  },
+  {
+   "id": "MC7",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen turn into carbon dioxide and water, and the energy is stored as ATP.",
+   "meaning": 62,
+   "key_terms_found": [
+    "inputs",
+    "atp-energy",
+    "waste-products"
+   ],
+   "conflicts": [],
+   "reviews": 4
   }
  ],
  "listed": [
@@ -883,6 +1639,339 @@
    "answer": "I have a drawing of the mitochondria.",
    "score_after": 50,
    "status_after": "partial"
+  },
+  {
+   "id": "MT1",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go into the cell.",
+   "concept": "mitochondria",
+   "answer": "Nothing happens in mitochondria at all.",
+   "score_after": 23,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "MT2",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go into the cell.",
+   "concept": "mitochondria",
+   "answer": "Photosynthesis happens in mitochondria.",
+   "score_after": 23,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "MT3",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go into the cell.",
+   "concept": "mitochondria",
+   "answer": "No energy is released in the mitochondria.",
+   "score_after": 23,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "MT4",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go into the cell.",
+   "concept": "mitochondria",
+   "answer": "Cells destroy all their ATP in mitochondria.",
+   "score_after": 23,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "MT5",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go into the cell.",
+   "concept": "mitochondria",
+   "answer": "Glycolysis happens in the mitochondria.",
+   "score_after": 23,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "MT6",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go into the cell.",
+   "concept": "mitochondria",
+   "answer": "Cellular respiration releases energy inside the mitochondria.",
+   "score_after": 46,
+   "status_after": "mastered"
+  },
+  {
+   "id": "MT7",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go into the cell.",
+   "concept": "mitochondria",
+   "answer": "It is released in the mitochondria.",
+   "score_after": 46,
+   "status_after": "mastered"
+  },
+  {
+   "id": "E1",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "executive",
+   "answer": "My dog runs in the park.",
+   "score_after": 14,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "E2",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "executive",
+   "answer": "It carries out the laws.",
+   "score_after": 29,
+   "status_after": "mastered"
+  },
+  {
+   "id": "E3",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "executive",
+   "answer": "The president enforces the laws.",
+   "score_after": 29,
+   "status_after": "mastered"
+  },
+  {
+   "id": "E4",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "executive",
+   "answer": "It makes the laws for the country.",
+   "score_after": 14,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "E5",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "executive",
+   "answer": "Presiden menjalankan undang-undang.",
+   "score_after": 29,
+   "status_after": "mastered"
+  },
+  {
+   "id": "E6",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "executive",
+   "answer": "The courts carry out the laws.",
+   "score_after": 14,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "O1",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "R equals V times I in a circuit.",
+   "score_after": 43,
+   "status_after": "partial"
+  },
+  {
+   "id": "O2",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "Voltage equals current times resistance.",
+   "score_after": 56,
+   "status_after": "mastered"
+  },
+  {
+   "id": "O3",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "Current equals voltage divided by resistance.",
+   "score_after": 56,
+   "status_after": "mastered"
+  },
+  {
+   "id": "O4",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "Tegangan sama dengan arus dikali hambatan.",
+   "score_after": 56,
+   "status_after": "mastered"
+  },
+  {
+   "id": "O5",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "Voltage equals current plus resistance.",
+   "score_after": 43,
+   "status_after": "partial"
+  },
+  {
+   "id": "O6",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "Voltage = current × resistance",
+   "score_after": 56,
+   "status_after": "mastered"
+  },
+  {
+   "id": "I1",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "The voltage drops quickly.",
+   "score_after": 43,
+   "status_after": "partial"
+  },
+  {
+   "id": "I2",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "The current goes down.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "I3",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "Less current flows through the circuit.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "I4",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "Arus turun.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "I5",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "The current goes up.",
+   "score_after": 43,
+   "status_after": "partial"
+  },
+  {
+   "id": "I6",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "The current decreases because there is more resistance.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "A1",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go into the cell.",
+   "concept": "atp-energy",
+   "answer": "My cat is called ATP.",
+   "score_after": 35,
+   "status_after": "partial"
+  },
+  {
+   "id": "A2",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go into the cell.",
+   "concept": "atp-energy",
+   "answer": "ATP stores it for the cell.",
+   "score_after": 46,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V1",
+   "pack": "physics-ohms-law",
+   "recall": "Resistance slows the current down in a wire.",
+   "concept": "voltage",
+   "answer": "My friend pushes me.",
+   "score_after": 68,
+   "status_after": "partial"
+  },
+  {
+   "id": "V2",
+   "pack": "physics-ohms-law",
+   "recall": "Resistance slows the current down in a wire.",
+   "concept": "voltage",
+   "answer": "It pushes the current.",
+   "score_after": 76,
+   "status_after": "mastered"
+  },
+  {
+   "id": "H1",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "More resistance means less current.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "H3",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "When resistance goes up, less current flows.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "W5",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go into the cell.",
+   "concept": "mitochondria",
+   "answer": "The mitochondria release it.",
+   "score_after": 46,
+   "status_after": "mastered"
+  },
+  {
+   "id": "W6",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "Arus menjadi lebih kecil.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "W7",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "the curent gos down",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "W8",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "The current stays the same.",
+   "score_after": 43,
+   "status_after": "partial"
+  },
+  {
+   "id": "W9",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "executive",
+   "answer": "the presidant carys out the laws",
+   "score_after": 29,
+   "status_after": "mastered"
+  },
+  {
+   "id": "W10",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "voltige equals curent times resistanse",
+   "score_after": 56,
+   "status_after": "mastered"
   }
  ],
  "sequences": [

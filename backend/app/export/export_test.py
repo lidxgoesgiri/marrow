@@ -1,5 +1,7 @@
 from datetime import UTC, date, datetime
 
+import pytest
+
 from app.export.html_proof import build_proof_html
 from app.export.ics_builder import build_review_ics
 from app.repair.model import RepairAnswer
@@ -79,3 +81,30 @@ def test_proof_names_a_backwards_idea_instead_of_calling_it_absent():
         date(2026, 12, 16),
     )
     assert "Stated against the lesson." in html and "16 December 2026" in html
+
+
+def test_proof_prints_the_day_in_english_whatever_the_server_locale():
+    import locale
+
+    before = locale.setlocale(locale.LC_TIME)
+    for name in ("de_DE.UTF-8", "de-DE", "German_Germany.1252"):
+        try:
+            locale.setlocale(locale.LC_TIME, name)
+            break
+        except locale.Error:
+            continue
+    else:
+        pytest.skip("no German locale on this machine")
+    try:
+        html = build_proof_html(sealed_for("maya"), None, date(2026, 12, 16))
+    finally:
+        locale.setlocale(locale.LC_TIME, before)
+    assert "16 December 2026" in html
+
+
+def test_proof_blocks_scripts_and_names_linked_ideas_honestly():
+    html = build_proof_html(sealed_for("maya"), None, NOW.date())
+    csp = "default-src 'none'; style-src 'unsafe-inline'"
+    assert f'<meta http-equiv="Content-Security-Policy" content="{csp}">' in html
+    assert "Cause and effect explained" not in html
+    assert "<h2>Cause and effect named in one sentence</h2>" in html

@@ -16,6 +16,9 @@ import { bundledPacks, findPack } from "@/lib/engine";
 import { buildLesson } from "@/lib/grading";
 import { useT } from "@/lib/i18n";
 
+// The server's limit for a notes file.
+const MAX_NOTES_BYTES = 4 * 1024 * 1024;
+
 export function StepRead({
   lesson,
   onLesson,
@@ -67,7 +70,9 @@ export function StepRead({
                         <RadioGroup.Indicator className="size-2.5 rounded-full bg-primary" />
                       </span>
                       <span className="leading-snug">
-                        <span className="block font-bold">{p.title}</span>
+                        <span className="block font-bold" lang="en">
+                          {p.title}
+                        </span>
                         <span className="mt-1 block text-sm text-muted-foreground">
                           {subject} · {level}
                         </span>
@@ -105,7 +110,11 @@ function LessonText({ lesson }: { lesson: Lesson }) {
               {subject} ·{" "}
               {lesson.source === "learner_notes" ? t.studio.read.fromYourNotes : t.studio.read.syntheticLesson}
             </p>
-            <h3 id="lesson-title" className="mt-1 text-2xl font-bold">
+            <h3
+              id="lesson-title"
+              className="mt-1 text-2xl font-bold"
+              lang={lesson.source === "bundled" ? "en" : undefined}
+            >
               {pack.title}
             </h3>
           </div>
@@ -114,7 +123,12 @@ function LessonText({ lesson }: { lesson: Lesson }) {
               {t.studio.read.bilingualNote}
             </p>
           )}
-          <p className="max-w-[65ch] text-lg">{pack.source_text}</p>
+          <p
+            className="max-w-[65ch] whitespace-pre-line text-lg"
+            lang={lesson.source === "bundled" ? "en" : undefined}
+          >
+            {pack.source_text}
+          </p>
         </div>
         {lesson.source === "bundled" && (
           <LessonIllustration packId={pack.id} decorative className="hidden lg:block" />
@@ -122,7 +136,10 @@ function LessonText({ lesson }: { lesson: Lesson }) {
       </div>
       <div>
         <h4 className="font-bold">{t.studio.read.keyIdeas}</h4>
-        <ul className="mt-2 grid list-disc gap-1 pl-6 marker:text-primary">
+        <ul
+          className="mt-2 grid list-disc gap-1 pl-6 marker:text-primary"
+          lang={lesson.source === "bundled" ? "en" : undefined}
+        >
           {pack.concepts.map((c) => (
             <li key={c.id}>{c.label}</li>
           ))}
@@ -193,7 +210,14 @@ function OwnNotes({
       setWarnings(warnings);
       onLesson({ pack, source: "learner_notes" });
     } catch (err) {
-      const text = err instanceof ApiProblem || err instanceof Error ? (err as Error).message : "";
+      // Known problems read in the learner's language; anything else shows the server's wording.
+      const byCode: Record<string, string> = {
+        payload_too_large: t.fileChecks.notesTooBig,
+        unsupported_media_type: t.fileChecks.notesWrongType,
+        pdf_needs_connection: t.studio.read.errPdfOffline,
+      };
+      const text =
+        err instanceof ApiProblem ? (byCode[err.code] ?? err.message) : err instanceof Error ? err.message : "";
       setError({ field: "notes", text: text || t.studio.read.errBuild });
       notesRef.current?.focus();
     } finally {
@@ -265,7 +289,21 @@ function OwnNotes({
               accept=".pdf,.txt,application/pdf,text/plain"
               className="sr-only"
               onChange={(e) => {
-                setFile(e.target.files?.[0] ?? null);
+                const chosen = e.target.files?.[0] ?? null;
+                const problem = !chosen
+                  ? null
+                  : chosen.size > MAX_NOTES_BYTES
+                    ? t.fileChecks.notesTooBig
+                    : /\.(pdf|txt)$/i.test(chosen.name) || ["application/pdf", "text/plain"].includes(chosen.type)
+                      ? null
+                      : t.fileChecks.notesWrongType;
+                if (problem) {
+                  e.target.value = "";
+                  setFile(null);
+                  setError({ field: "notes", text: problem });
+                  return;
+                }
+                setFile(chosen);
                 if (error?.field === "notes") setError(null);
               }}
             />
@@ -285,11 +323,9 @@ function OwnNotes({
         </div>
         <p className="text-sm text-muted-foreground">{t.studio.read.fileHint}</p>
       </div>
-      {error && (
-        <p id={`${id}-error`} role="alert" className="font-bold text-penalty">
-          {error.text}
-        </p>
-      )}
+      <p id={`${id}-error`} role="alert" className="font-bold text-penalty empty:sr-only">
+        {error?.text}
+      </p>
       <Button type="submit" variant={hasLesson ? "outline" : "default"} className="w-fit" disabled={busy}>
         {busy && <LoaderCircle aria-hidden className="motion-safe:animate-spin" />}
         {busy ? t.studio.read.buildingBtn : t.studio.read.buildBtn}

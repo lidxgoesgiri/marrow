@@ -139,12 +139,25 @@ html[data-text="130"] {
   html {
     @apply font-sans;
     -webkit-text-size-adjust: 100%;
-    scroll-padding-top: 8rem; /* clears the sticky header, two rows tall on a phone */
+    /* Clears the sticky header; SiteHeader measures it (0 when it does not stick). */
+    scroll-padding-top: calc(var(--header-h, 7.5rem) + 0.5rem);
   }
   body {
     @apply bg-background text-foreground;
     line-height: 1.65;
     font-variant-ligatures: none;
+    /* A word longer than the line (large text, narrow phone) wraps instead of scrolling sideways. */
+    overflow-wrap: break-word;
+  }
+  /* Tailwind v4 gives buttons the arrow cursor; every enabled control shows the hand. */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  summary {
+    cursor: pointer;
+  }
+  :disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
   }
   h1,
   h2,

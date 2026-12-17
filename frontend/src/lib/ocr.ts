@@ -13,8 +13,11 @@ export async function prepareImage(file: Blob): Promise<Blob> {
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(bitmap.width * scale);
   canvas.height = Math.round(bitmap.height * scale);
-  canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-  bitmap.close();
+  try {
+    canvas.getContext("2d")!.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  } finally {
+    bitmap.close();
+  }
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("encode"))), "image/jpeg", 0.88),
   );
@@ -41,8 +44,11 @@ async function inkOnly(image: Blob): Promise<Blob> {
   canvas.width = bitmap.width;
   canvas.height = bitmap.height;
   const ctx = canvas.getContext("2d")!;
-  ctx.drawImage(bitmap, 0, 0);
-  bitmap.close();
+  try {
+    ctx.drawImage(bitmap, 0, 0);
+  } finally {
+    bitmap.close();
+  }
   const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
   const d = pixels.data;
   for (let i = 0; i < d.length; i += 4) {
@@ -82,18 +88,31 @@ async function startReader(onRecognizing: (fraction: number) => void = () => {})
   });
 }
 
+let warming: Promise<unknown> | null = null;
+
 /** Downloads the reader's files (about 7 MB) while online, so reading works offline later. */
-export async function warmReader(): Promise<void> {
-  await (await startReader()).terminate();
+export function warmReader(): Promise<unknown> {
+  warming ??= startReader()
+    .then((worker) => worker.terminate())
+    .catch((err) => {
+      warming = null;
+      throw err;
+    });
+  return warming;
 }
 
+/** `signal` stops the reader when the learner leaves the photo step; the result never comes. */
 export async function readOnDevice(
   image: Blob,
   onProgress: (fraction: number) => void,
+  signal?: AbortSignal,
 ): Promise<PhotoReading> {
   let pass = 0;
   const worker = await startReader((fraction) => onProgress((pass + fraction) / 2));
+  const stop = () => void worker.terminate();
+  signal?.addEventListener("abort", stop);
   try {
+    signal?.throwIfAborted();
     // Pencil and dim photos lose their writing when reduced to ink, so both versions are
     // read and the one the recognizer is surer about wins.
     const plain = (await worker.recognize(image)).data;
@@ -102,6 +121,7 @@ export async function readOnDevice(
     const best = ink.confidence > plain.confidence ? ink : plain;
     return { text: tidyReading(best.text), confidence: best.confidence / 100, source: "device" };
   } finally {
+    signal?.removeEventListener("abort", stop);
     await worker.terminate();
   }
 }

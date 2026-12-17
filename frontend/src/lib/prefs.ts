@@ -1,7 +1,7 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { PREFS_KEY } from "@/lib/prefs-boot";
+import { PREFS_KEY, THEME_COLOR } from "@/lib/prefs-boot";
 
 export type Theme = "paper" | "contrast";
 export type TextSize = "100" | "115" | "130";
@@ -43,6 +43,7 @@ function apply(p: Prefs) {
     root.classList.add("no-transitions");
   }
   root.classList.toggle("dark", nextDark);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", THEME_COLOR[p.theme]);
   root.dataset.text = p.text;
   root.dataset.font = p.font;
   root.lang = p.lang;

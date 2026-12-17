@@ -16,12 +16,12 @@ test("the hero widget grades all three sample learners and the language pill swi
   await widget.getByRole("button", { name: "Sam" }).click();
   await expect(widget.getByText("64%", { exact: true })).toHaveCount(2);
 
-  const langButton = page.getByRole("button", { name: /^EN — Switch language/ });
+  const langButton = page.getByRole("button", { name: /^EN, switch language/ });
   await langButton.click();
-  await expect(page.getByRole("button", { name: /^ID — Ganti bahasa/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /^ID, ganti bahasa/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Ingatan Sam tentang kewarganegaraan" })).toBeVisible();
-  await page.getByRole("button", { name: /^ID — Ganti bahasa/ }).click();
-  await expect(page.getByRole("button", { name: /^EN — Switch language/ })).toBeVisible();
+  await page.getByRole("button", { name: /^ID, ganti bahasa/ }).click();
+  await expect(page.getByRole("button", { name: /^EN, switch language/ })).toBeVisible();
 });
 
 test("home keeps /limits links limited to navbar and footer", async ({ page }) => {

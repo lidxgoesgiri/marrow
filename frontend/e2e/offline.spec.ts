@@ -9,7 +9,7 @@ test("after one visit, Marrow opens, grades, and repairs with no connection", as
   await context.setOffline(true);
   await page.goto("/studio?persona=sam");
   await expect(page.getByRole("heading", { name: "Two grades for the same answer" })).toBeVisible();
-  await expect(page.getByText("Offline mode — running locally")).toBeVisible();
+  await expect(page.getByText("Offline mode, running on this device")).toBeVisible();
   await expect(page.getByText(/Unable to reach the server/)).toBeVisible();
   await expect(page.getByText("64%", { exact: true })).toHaveCount(2);
 

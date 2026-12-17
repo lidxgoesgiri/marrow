@@ -15,7 +15,6 @@ import {
   ShieldAlert,
   Trash2,
 } from "lucide-react";
-import { motion } from "motion/react";
 import { AnnotatedText } from "@/components/results/annotated-text";
 import { RescueList } from "@/components/results/rescue-list";
 import { ScoreDuel } from "@/components/results/score-duel";
@@ -44,6 +43,7 @@ import type {
 } from "@/lib/api/types";
 import { proofHtml, reviewIcs, saveFile, type Graded } from "@/lib/grading";
 import { useT } from "@/lib/i18n";
+import { clozeHintId } from "@/lib/feedback-id";
 import { practiceId } from "@/lib/practice-id";
 import { stopSpeaking } from "@/lib/speech";
 import { todayIso } from "@/lib/store";
@@ -80,8 +80,9 @@ export function StepResults({
   onEditRecall: () => void;
   onRemoveSaved: () => void;
 }) {
-  const { t, lang } = useT();
+  const { t, lang, question } = useT();
   const { report, pack, repair } = graded.sealed;
+  const bundled = graded.sealed.lesson_source === "bundled";
   const cal = report.calibration;
   const flags = report.anti_gaming_flags;
   const copied = flags.includes("copied_from_lesson");
@@ -101,12 +102,18 @@ export function StepResults({
   // of the next open idea. The lesson's answer is never part of it.
   const next = openIdeas[0] && concepts.get(openIdeas[0].concept_id)?.micro_check.prompt;
   const attempted = Object.keys(outcomes).length > 0;
-  const translatedPrompt = next && practiceId.get(next)?.prompt;
-  const speakIndonesian = lang === "id" && !flags.length && (!next || !!translatedPrompt);
+  const translatedPrompt = next && question(next);
+  const speakIndonesian = lang === "id" && (!next || !!translatedPrompt);
   const spoken = speakIndonesian ? [
     `Skor awal Marrow ${report.meaning_score} persen. Pemeriksa ketat memberi ${report.rigid_baseline.score} persen.`,
     repair.updated_score != null && repair.score_gain > 0 ? `Setelah latihan, skormu ${repair.updated_score} persen.` : "",
-    translatedPrompt ? `Pertanyaan berikutnya. ${translatedPrompt}` : attempted ? "Semua pertanyaan sudah dijawab." : "",
+    flags.length
+      ? t.labels.flagAdvice[flags[0]]
+      : translatedPrompt
+        ? `Pertanyaan berikutnya. ${translatedPrompt}`
+        : attempted
+          ? "Semua pertanyaan sudah dijawab."
+          : "",
   ].filter(Boolean).join(" ") : [
     report.tts_summary.replace(/ Next, (practice this idea|answer this question): .*$/, ""),
     repair.updated_score != null && repair.score_gain > 0
@@ -139,10 +146,23 @@ export function StepResults({
         </p>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
-        <p id="res-summary" tabIndex={-1} className="tabular-nums rounded-md text-lg font-bold">
-          {t.studio.results.summaryLine(report.rigid_baseline.score, repair.updated_score ?? report.meaning_score)}
-        </p>
+      {/* Once every idea is closed, the summary itself carries the 100% message instead of a second card. */}
+      <div
+        className={cn(
+          "flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4",
+          reachedFullMastery ? "border-rescued/40 bg-rescued-surface" : "bg-card",
+        )}
+      >
+        <div className={cn(reachedFullMastery && "flex items-start gap-3")}>
+          {reachedFullMastery && <Award aria-hidden className="mt-0.5 size-6 shrink-0 text-rescued" />}
+          <div>
+            {reachedFullMastery && <p className="font-bold text-rescued">{t.studio.results.masteryTitle}</p>}
+            <p id="res-summary" tabIndex={-1} className="tabular-nums rounded-md text-lg font-bold">
+              {t.studio.results.summaryLine(report.rigid_baseline.score, repair.updated_score ?? report.meaning_score)}
+            </p>
+            {reachedFullMastery && <p className="mt-0.5">{t.studio.results.masteryBody(report.meaning_score)}</p>}
+          </div>
+        </div>
         {openIdeas.length > 0 && (
           <Button
             type="button"
@@ -153,22 +173,6 @@ export function StepResults({
           </Button>
         )}
       </div>
-
-      {reachedFullMastery && (
-        <motion.div
-          role="status"
-          initial={{ scale: 0.98 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: 0.22, ease: [0.2, 0, 0, 1] }}
-          className="flex items-start gap-3 rounded-xl border border-rescued/40 bg-rescued-surface p-4 text-rescued"
-        >
-          <Award aria-hidden className="mt-0.5 size-6 shrink-0" />
-          <div>
-            <p className="font-bold">{t.studio.results.masteryTitle}</p>
-            <p className="mt-0.5 text-foreground">{t.studio.results.masteryBody(report.meaning_score)}</p>
-          </div>
-        </motion.div>
-      )}
 
       <section aria-labelledby="res-scores" className="grid gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
@@ -193,6 +197,7 @@ export function StepResults({
           headingLevel="h4"
         />
         <p role="status" className="sr-only">
+          {reachedFullMastery ? `${t.studio.results.masteryTitle}. ` : ""}
           {repair.updated_score != null ? t.studio.results.masteryAnnounced(repair.updated_score) : ""}
         </p>
         <div className="flex items-start gap-3 rounded-xl border bg-card p-4">
@@ -226,11 +231,13 @@ export function StepResults({
         <h3 id="res-read" className="text-2xl font-bold">
           {t.studio.results.whatRead}
         </h3>
-        <AnnotatedText
-          text={recallText}
-          rescued={report.rescued_tokens.map((tok) => tok.learner_token)}
-          className="max-w-[65ch] rounded-xl border bg-card px-4 py-3 text-lg leading-[1.85]"
-        />
+        <div className="rounded-xl border bg-card px-4 py-3">
+          <AnnotatedText
+            text={recallText}
+            rescued={report.rescued_tokens.map((tok) => tok.learner_token)}
+            className="max-w-[65ch] text-lg leading-[1.85]"
+          />
+        </div>
         {report.rescued_tokens.length > 0 && (
           <p className="text-muted-foreground">{t.studio.results.underlinedLine(
               report.rescued_tokens.length,
@@ -256,6 +263,7 @@ export function StepResults({
               concept={concepts.get(item.concept_id)}
               outcome={outcomes[item.concept_id]}
               copied={copied}
+              bundled={bundled}
               onRepair={(answer) => onRepair(item.concept_id, answer)}
             />
           ))}
@@ -281,16 +289,18 @@ function ConceptCard({
   concept,
   outcome,
   copied,
+  bundled,
   onRepair,
 }: {
   item: ConceptAuditItem;
   concept: ConceptNode | undefined;
   outcome: RepairOutcome | undefined;
   copied: boolean;
+  bundled: boolean;
   onRepair: (answer: string) => Promise<string | null>;
 }) {
   const id = useId();
-  const { t, lang } = useT();
+  const { t, lang, question } = useT();
   const status = copied ? "partial" : (outcome?.status_after ?? item.status);
   const style = STATUS_STYLE[status];
   const Icon = style.icon;
@@ -301,7 +311,7 @@ function ConceptCard({
   const needsRepair = !copied && item.status !== "mastered" && !outcome?.repaired;
   // The question an open idea asks; null once the idea needs no more practice.
   const open = needsRepair && concept ? concept.micro_check.prompt : null;
-  const translated = lang === "id" && open ? practiceId.get(open) : undefined;
+  const asked = open ? question(open) : null;
 
   async function submit() {
     if ((answer.match(/[\p{L}\p{N}]{2,}/gu)?.length ?? 0) < 2) {
@@ -325,8 +335,8 @@ function ConceptCard({
           <span className="font-normal text-muted-foreground">{t.studio.results.fixedJustNow}</span>
         )}
       </p>
-      <h4 id={`${id}-title`} lang={translated ? "id" : "en"} className="text-xl font-bold">
-        {translated?.prompt ?? open ?? item.label}
+      <h4 id={`${id}-title`} lang={lang === "id" && bundled && !asked ? "en" : undefined} className="text-xl font-bold">
+        {asked ?? open ?? item.label}
       </h4>
       {item.evidence_quote && !copied && (
         <figure className="grid gap-1">
@@ -338,7 +348,12 @@ function ConceptCard({
         <p>{t.studio.results.copiedCardNote}</p>
       ) : (
         !outcome && (
-          <Feedback text={item.plain_feedback} question={open} hint={concept?.micro_check.plain_hint} />
+          <Feedback
+            text={item.plain_feedback}
+            question={open}
+            hint={concept?.micro_check.plain_hint}
+            bundled={bundled}
+          />
         )
       )}
 
@@ -348,6 +363,7 @@ function ConceptCard({
           className="font-bold"
           question={open}
           hint={concept?.micro_check.plain_hint}
+          bundled={bundled}
         />
       )}
 
@@ -377,11 +393,10 @@ function ConceptCard({
             aria-describedby={error ? `${id}-error` : undefined}
             className="ruled text-lg"
           />
-          {error && (
-            <p id={`${id}-error`} role="alert" className="font-bold text-penalty">
-              {error}
-            </p>
-          )}
+          {/* Mounted empty so screen readers already watch it when the error text arrives. */}
+          <p id={`${id}-error`} role="alert" className="font-bold text-penalty empty:sr-only">
+            {error}
+          </p>
           <Button type="submit" className="w-fit" disabled={busy}>
             {busy && <LoaderCircle aria-hidden className="motion-safe:animate-spin" />}
             {busy ? t.studio.results.checkingAnswer : t.studio.results.checkAnswer}
@@ -545,36 +560,49 @@ function Exports({
   );
 }
 
-/** An engine sentence in the interface language; the part quoted from the lesson stays English. */
-function Feedback({
+/** An engine sentence in the interface language; the part quoted from the lesson stays as written. */
+export function Feedback({
   text,
   className,
   question = null,
   hint,
+  bundled,
 }: {
   text: string;
   className?: string;
   question?: string | null;
   hint?: string;
+  bundled: boolean;
 }) {
   const { t, lang } = useT();
   const [lead, lesson] = t.studio.results.feedback(text);
+  // On the Indonesian page, mark what is still English: engine wording with no translation yet
+  // (it comes back whole, with no lead), and text quoted from a sample lesson. A learner's own
+  // notes keep the page language.
+  const english = (fromLesson: boolean) => (lang === "id" && (!fromLesson || bundled) ? "en" : undefined);
   // While an idea is still open, the lesson's own answer waits behind a hint the learner asks for.
   // When the lesson part is the question itself, the card already shows it; the hint is then
   // the lesson's own, so every open idea has one to ask for.
-  if (question && lead) {
-    const sentence = lesson ? lead.replace(/\s*[^.!?]*:$/, "") : lead;
+  if (question) {
+    const sentence = !lead ? text : lesson ? lead.replace(/\s*[^.!?]*:$/, "") : lead;
     const translated = lang === "id" ? practiceId.get(question) : undefined;
-    const reveal = translated?.hint ?? (lesson && lesson !== question ? lesson : hint);
+    const raw = translated?.hint ?? (lead && lesson && lesson !== question ? lesson : hint);
+    // A fill-in hint from the learner's own notes is engine wording, so it follows the page.
+    const cloze = lang === "id" && raw ? clozeHintId(raw) : null;
+    const reveal = cloze ?? raw;
     return (
       <div className="grid gap-1">
-        {sentence && <p className={className}>{sentence}</p>}
+        {sentence && (
+          <p className={className} lang={lead ? undefined : english(false)}>
+            {sentence}
+          </p>
+        )}
         {reveal && (
           <details className="w-fit">
             <summary className="min-h-11 cursor-pointer content-center font-bold text-primary underline-offset-4 hover:underline">
               {t.studio.results.showHint}
             </summary>
-            <p className="mt-1" lang={translated ? "id" : "en"}>
+            <p className="mt-1" lang={translated || cloze ? undefined : english(true)}>
               {reveal}
             </p>
           </details>
@@ -586,7 +614,7 @@ function Feedback({
     <p className={className}>
       {lead}
       {lead && lesson ? " " : ""}
-      {lesson && <span lang="en">{lesson}</span>}
+      {lesson && <span lang={english(Boolean(lead))}>{lesson}</span>}
     </p>
   );
 }

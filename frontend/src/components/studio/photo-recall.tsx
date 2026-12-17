@@ -42,12 +42,16 @@ import { cn } from "@/lib/utils";
 type Phase = "idle" | "ready" | "reading" | "done" | "error";
 
 const ACCEPTED = new Set(["image/png", "image/jpeg", "image/webp"]);
+const MAX_PHOTO_BYTES = 20 * 1024 * 1024;
 
 /** Photo of a handwritten recall -> editable text. Supports live camera capture, file upload, and a 1-click sample note. */
 export function PhotoRecall({
+  active,
   onTranscript,
   hasText = false,
 }: {
+  /** The photo tab is the one showing. */
+  active: boolean;
   onTranscript: (text: string) => void;
   hasText?: boolean;
 }) {
@@ -157,18 +161,26 @@ export function PhotoRecall({
     };
   }, [cameraOpen, facingMode, stopTracks]);
 
-  const acceptFile = useCallback((chosen: File | null) => {
-    if (!chosen) return;
-    if (chosen.type && !ACCEPTED.has(chosen.type)) {
-      setPhase("error");
-      setMessage(photoTextRef.current.errBadType);
-      return;
-    }
-    setFile(chosen);
-    setPreview(URL.createObjectURL(chosen));
-    setPhase("ready");
-    setMessage("");
-  }, []);
+  const acceptFile = useCallback(
+    (chosen: File | null) => {
+      if (!chosen) return;
+      const problem = !ACCEPTED.has(chosen.type)
+        ? t.studio.photo.errBadType
+        : chosen.size > MAX_PHOTO_BYTES
+          ? t.fileChecks.photoTooBig
+          : null;
+      if (problem) {
+        setPhase("error");
+        setMessage(problem);
+        return;
+      }
+      setFile(chosen);
+      setPreview(URL.createObjectURL(chosen));
+      setPhase("ready");
+      setMessage("");
+    },
+    [t],
+  );
 
   function clearPhoto() {
     setFile(null);
@@ -212,12 +224,22 @@ export function PhotoRecall({
     }
   }
 
+  // Only a learner who opens the photo tab downloads the reader, and only while online.
   useEffect(() => {
-    if (navigator.onLine) warmReader().catch(() => {});
+    if (active && navigator.onLine) warmReader().catch(() => {});
+  }, [active]);
+
+  // Aborted when the recall step closes, so a reading that finishes later changes nothing.
+  const mounted = useRef<AbortSignal | null>(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    mounted.current = controller.signal;
+    return () => controller.abort();
   }, []);
 
   async function read(where: "server" | "device") {
     if (!file) return;
+    const signal = mounted.current ?? undefined;
     setPhase("reading");
     setProgress(where === "device" ? 0 : null);
     setMessage(where === "device" ? t.studio.photo.readingDeviceMsg : t.studio.photo.readingOnlineMsg);
@@ -240,7 +262,7 @@ export function PhotoRecall({
         }
       }
       try {
-        result ??= await readOnDevice(image, setProgress);
+        result ??= await readOnDevice(image, setProgress, signal);
       } catch (err) {
         // Offline before the reader was ever downloaded: say so, the photo is not the problem.
         if (navigator.onLine) throw err;
@@ -249,6 +271,7 @@ export function PhotoRecall({
         return;
       }
       if (!result.text) throw new Error("empty");
+      if (signal?.aborted) return;
       onTranscript(result.text);
       const rawLevel = confidenceLabel(result.confidence);
       const level = t.studio.photo.confidenceLevels[rawLevel];
@@ -416,11 +439,13 @@ export function PhotoRecall({
             <DialogDescription className="text-base">{t.studio.photo.cameraDesc}</DialogDescription>
           </DialogHeader>
 
-          {cameraError ? (
-            <p role="alert" className="rounded-lg border border-penalty/30 bg-penalty-surface p-4 font-bold text-penalty">
-              {cameraError}
-            </p>
-          ) : (
+          <p
+            role="alert"
+            className="rounded-lg border border-penalty/30 bg-penalty-surface p-4 font-bold text-penalty empty:sr-only"
+          >
+            {cameraError}
+          </p>
+          {!cameraError && (
             <div className="relative overflow-hidden rounded-xl border bg-black">
               <video
                 ref={videoRef}

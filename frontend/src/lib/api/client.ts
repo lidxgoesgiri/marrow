@@ -101,6 +101,8 @@ export const api = {
   async transcribe(image: Blob): Promise<OcrResult> {
     const form = new FormData();
     form.append("image", image, "recall-photo");
+    // Only reached from the consent dialog; the server refuses photos sent without it.
+    form.append("consent", "true");
     const res = await send("/ocr/transcribe", { method: "POST", body: form }, 30_000);
     return (await res.json()) as OcrResult;
   },
@@ -108,7 +110,7 @@ export const api = {
     const form = new FormData();
     form.append("title", fields.title);
     if (fields.subject) form.append("subject", fields.subject);
-    if (fields.rawText) form.append("raw_text", fields.rawText);
+    if (fields.rawText !== undefined) form.append("raw_text", fields.rawText);
     if (fields.file) form.append("file", fields.file);
     const res = await send("/study-packs/extract", { method: "POST", body: form }, 20_000);
     return (await res.json()) as ExtractResponse;

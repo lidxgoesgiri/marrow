@@ -6,24 +6,31 @@ from app.audit.envelope import RepairState, SealedAudit
 from app.audit.model import ConceptStatus
 from app.audit.semantic_engine import (
     ARTICLES,
+    ConceptGrade,
     answers_question,
     copied_from_lesson,
     grade,
+    lesson_pieces,
     misstated,
     reversed_ideas,
     unsure_sentences,
     weighted_percent,
 )
 from app.audit.service import collect_rescues, half_up, reversed_feedback
-from app.normalize.tokenizer import content_tokens, tokenize
+from app.normalize.bilingual import translate
+from app.normalize.compare import classify
+from app.normalize.tokenizer import Token, content_tokens, sentence_spans, tokenize
 from app.platform.apperr import AppError
 from app.repair.model import RepairAnswer, RepairOutcome, SpacedReviewItem
 from app.repair.relations import answers_relation
-from app.study.model import ConceptNode
+from app.study.model import ConceptNode, StudyPack
+from app.study.service import BLANK
 
 REVIEW_DAYS = (3, 7)
 # A shorter sentence cannot be told from the learner's own words.
 COPY_MIN_WORDS = 8
+# A hint sentence this long, copied whole, is not the learner's own words either.
+HINT_COPY_WORDS = 5
 LISTED_FEEDBACK = (
     "Those are key words of this idea. Now say it as a full sentence, "
     "the way you would explain it to a friend."
@@ -38,8 +45,57 @@ def _status(concept: ConceptNode, covered: list[str], unexplained: bool = False)
 
 # Words that say the learner met a term, not what it does: "I remember the mitochondria".
 FILLER = frozenset("i we remember recall know think like saya aku ingat tahu".split())
+# Words that point back at what the question is about: "It pushes the current".
+REFERS = frozenset(
+    "it its they them their this these those ini itu dia mereka ella ellos esto eso".split()
+)
 UNSURE_FEEDBACK = "That is fine. Open the hint, read it once, then say the idea in your own words."
 NAMED_FEEDBACK = "You named a key term. Now answer the question in a sentence: {prompt}"
+
+
+def _copies_hint(pack: StudyPack, concept: ConceptNode, tokens: list[Token]) -> bool:
+    """The answer holds a whole sentence of the hint. A sentence that is also a key-idea label
+    does not count: the app shows the labels to be remembered."""
+    said = f" {' '.join(t.norm for t in tokens)} "
+    labels = {" ".join(t.norm for t in tokenize(c.label)) for c in pack.concepts}
+    hint = concept.micro_check.plain_hint
+    for start, end in sentence_spans(hint):
+        norms = [t.norm for t in tokenize(hint[start:end])]
+        line = " ".join(norms)
+        if len(norms) >= HINT_COPY_WORDS and line not in labels and f" {line} " in said:
+            return True
+    return False
+
+
+def _about_the_question(
+    pack: StudyPack,
+    concept: ConceptNode,
+    asked: tuple[str, ...],
+    said: list[Token],
+    graded: tuple[ConceptGrade, ...],
+) -> bool:
+    """The answer points back at what the question names ("It pushes the current") or keeps to
+    the lesson's words. "My dog runs in the park" does not say what the executive branch does."""
+    named = {
+        t.stem
+        for kt in concept.key_terms
+        if kt.term in asked
+        for phrase in (kt.term, *kt.aliases)
+        for t in content_tokens(tokenize(phrase))
+    }
+    if any(t.norm in REFERS or t.stem in named for t in said):
+        return True
+    known = {t.stem for piece in lesson_pieces(pack) for t in tokenize(piece)}
+    spans = [(h.start, h.end) for g in graded for h in g.hits]
+    return all(
+        t.norm in ARTICLES
+        or t.norm in FILLER
+        or t.stem in known
+        or translate(t.norm)
+        or any(start <= t.start < end for start, end in spans)
+        or any(classify(t.stem, word) for word in known)
+        for t in content_tokens(said)
+    )
 
 
 def _feedback(concept: ConceptNode, after: ConceptStatus, found: bool, rescued: list) -> str:
@@ -78,10 +134,17 @@ def apply_repairs(
             )
         before = _status(concept, covered[concept.id], concept.id in unexplained)
         tokens = tokenize(answer.answer_text)
+        # A fill-in answer repeats the words around the blanks; only what fills them can be a copy.
+        own = tokens
+        if BLANK in concept.micro_check.prompt:
+            shown = {t.norm for t in tokenize(concept.micro_check.prompt)}
+            own = [t for t in tokens if t.norm not in shown]
         rescued = []
         if sum(len(w.norm) >= 2 for w in content_tokens(tokens)) < 2:
             feedback = "Write a few words about this idea, then check again."
-        elif copied_from_lesson(pack, tokens, min_tokens=COPY_MIN_WORDS):
+        elif copied_from_lesson(pack, own, min_tokens=COPY_MIN_WORDS) or _copies_hint(
+            pack, concept, own
+        ):
             feedback = "That matches the hint word for word. Try saying it in your own words."
         else:
             # "I do not know what glycolysis means" names a term and states nothing.
@@ -96,9 +159,9 @@ def apply_repairs(
             )
             single = {h.start for g in graded for h in g.hits if " " not in h.surface.strip()}
             conflict = found.denied or concept.id in (
-                reversed_ideas(graded, said) | misstated(pack, said)
+                reversed_ideas(graded, said) | misstated(pack, answer.answer_text, said, graded)
             )
-            answered = answers_relation(pack.id, found, said)
+            answered = answers_relation(pack.id, concept.id, graded, said, answer.answer_text)
             if answered is None:
                 answered = answers_question(concept, found, said)
             if conflict:
@@ -138,7 +201,7 @@ def apply_repairs(
                     if g.concept.id == concept.id
                 ).covered
                 shown = set(found.covered)
-                if shown - set(asked):
+                if shown - set(asked) and _about_the_question(pack, concept, asked, said, graded):
                     shown |= set(asked)
                 if found.covered:
                     unexplained.discard(concept.id)

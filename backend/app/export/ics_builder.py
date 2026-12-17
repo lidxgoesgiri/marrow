@@ -6,11 +6,12 @@ from datetime import date, datetime, timedelta
 from app.audit.envelope import SealedAudit
 from app.repair.service import REVIEW_DAYS, spaced_reviews
 
-_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f]")
+_CONTROL = re.compile(r"[\x00-\x08\x0b-\x1f\x7f-\x9f\u2028\u2029]")
 
 
 def _text(value: str) -> str:
-    # Drop control characters first: a bare CR could start a new calendar property.
+    # Drop control characters first: a bare CR, NEL, or Unicode line separator could start a
+    # new calendar property in some readers.
     clean = _CONTROL.sub("", value)
     return clean.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\n", "\\n")
 

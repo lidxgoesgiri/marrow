@@ -28,7 +28,7 @@ pnpm test         # engine parity with the backend on every benchmark case
 pnpm test:e2e     # needs `pnpm build`; starts the API and a static server itself
 ```
 
-The end-to-end suite covers a keyboard-only session, WCAG 2.2 AA checks with axe on each route,
+The end-to-end suite covers a keyboard-only session, WCAG 2.2 AA checks with axe on every route in
 both color themes and both languages (English and Indonesian), the language switch, the three
 sample learners on the home page, reduced motion, offline grading through the service worker, no
 sideways scrolling at 320 px with 130% text, and reading a photo on the device without sending it
@@ -39,7 +39,8 @@ whole suite runs under the real Content-Security-Policy.
 
 - `src/app`: pages (`/`, `/studio`, `/review`, `/limits`).
 - `src/components`: UI, built on shadcn/ui and Radix primitives.
-- `src/lib/engine`: the offline grading engine, kept identical to `backend/app/normalize` and
-  `backend/app/audit`.
+- `src/lib/engine`: the offline grading engine, kept identical to `backend/app/normalize`,
+  `backend/app/audit`, `backend/app/repair` (practice answers), `backend/app/study` (answer keys
+  from your own notes) and `backend/app/export` (study proof and calendar).
 - `src/lib/demo/data`: copies of the bundled synthetic lessons (`pnpm sync:demo`).
 - `scripts`: copies the on-device OCR files into `public/ocr` and writes the service worker.

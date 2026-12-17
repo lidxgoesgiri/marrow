@@ -14,11 +14,21 @@ async function contrastMode(page: Page) {
   await page.evaluate(() => localStorage.setItem("marrow.prefs", JSON.stringify({ theme: "contrast", text: "130" })));
 }
 
-for (const path of ["/", "/studio", "/review", "/limits", "/nowhere"]) {
-  test(`no WCAG 2.2 AA violations on ${path}`, async ({ page }) => {
-    await page.goto(path);
-    await audit(page, path);
-  });
+const ROUTES = ["/", "/studio", "/studio?persona=maya", "/review", "/limits", "/nowhere"];
+
+for (const theme of ["paper", "contrast"] as const) {
+  for (const lang of ["en", "id"] as const) {
+    test(`no WCAG 2.2 AA violations on every route: ${theme} theme, ${lang.toUpperCase()}`, async ({ page }) => {
+      await page.goto("/");
+      await page.evaluate((prefs) => localStorage.setItem("marrow.prefs", JSON.stringify(prefs)), { theme, lang });
+      for (const path of ROUTES) {
+        await page.goto(path);
+        await page.waitForLoadState("networkidle");
+        await expect(page.locator("html")).toHaveAttribute("lang", lang);
+        await audit(page, `${path} (${theme}, ${lang})`);
+      }
+    });
+  }
 }
 
 test("no violations on results, in both color themes", async ({ page }) => {

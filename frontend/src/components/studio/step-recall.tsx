@@ -48,7 +48,7 @@ export function StepRecall({
   const { t, formatNumber } = useT();
   const sample = personas().find((p) => p.study_pack_id === lesson.pack.id);
   const append = (phrase: string) =>
-    onText((text.trim() ? `${text.trim()} ` : "") + phrase.slice(0, MAX_RECALL));
+    onText(((text.trim() ? `${text.trim()} ` : "") + phrase).slice(0, MAX_RECALL));
   const hasText = text.trim().length > 0;
 
   return (
@@ -65,14 +65,20 @@ export function StepRecall({
       <Tabs value={method} onValueChange={(v) => onMethod(v as Method)}>
         <TabsList aria-label={t.studio.recall.tabsAria} className="w-full sm:w-fit">
           <TabsTrigger value="keyboard">{t.studio.recall.tabKeyboard}</TabsTrigger>
-          <TabsTrigger value="paper_photo">{t.studio.recall.tabPhoto}</TabsTrigger>
+          <TabsTrigger value="paper_photo">
+            {/* The full name wraps to two lines on a narrow phone; screen readers keep it. */}
+            <span className="max-[400px]:sr-only">{t.studio.recall.tabPhoto}</span>
+            <span aria-hidden className="min-[400px]:hidden">
+              {t.photoTabShort}
+            </span>
+          </TabsTrigger>
           <TabsTrigger value="voice">{t.studio.recall.tabVoice}</TabsTrigger>
         </TabsList>
         <TabsContent value="keyboard" forceMount className="pt-4 data-[state=inactive]:hidden">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
             <label className="flex min-h-11 cursor-pointer items-center gap-3 font-bold">
-              <Switch checked={hideSpelling} onCheckedChange={onHideSpelling} />
-              {t.studio.recall.hideSpelling}
+              <Switch checked={!hideSpelling} onCheckedChange={(on) => onHideSpelling(!on)} />
+              {t.studio.recall.showSpelling}
             </label>
             {sample && (
               <Button type="button" variant="outline" onClick={() => onText(sample.recall_text)}>
@@ -82,10 +88,14 @@ export function StepRecall({
           </div>
         </TabsContent>
         <TabsContent value="paper_photo" forceMount className="pt-4 data-[state=inactive]:hidden">
-          <PhotoRecall onTranscript={(tr) => onText(tr.slice(0, MAX_RECALL))} hasText={hasText} />
+          <PhotoRecall
+            active={method === "paper_photo"}
+            onTranscript={(tr) => onText(tr.slice(0, MAX_RECALL))}
+            hasText={hasText}
+          />
         </TabsContent>
         <TabsContent value="voice" forceMount className="pt-4 data-[state=inactive]:hidden">
-          <VoiceRecall onPhrase={append} onUseKeyboard={() => onMethod("keyboard")} />
+          <VoiceRecall active={method === "voice"} onPhrase={append} onUseKeyboard={() => onMethod("keyboard")} />
         </TabsContent>
       </Tabs>
 
@@ -113,11 +123,9 @@ export function StepRecall({
           {t.studio.recall.counter(wordCount(text), formatNumber(text.length), formatNumber(MAX_RECALL))}
         </p>
         <p className="max-w-[65ch] text-sm text-muted-foreground">{t.studio.recall.dataNote}</p>
-        {error && (
-          <p id="recall-error" role="alert" className="font-bold text-penalty">
-            {error}
-          </p>
-        )}
+        <p id="recall-error" role="alert" className="font-bold text-penalty empty:sr-only">
+          {error}
+        </p>
       </div>
     </div>
   );

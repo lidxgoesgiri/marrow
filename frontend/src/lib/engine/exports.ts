@@ -122,10 +122,12 @@ export function buildProofHtml(
       "not real course material.</p>"
     : "";
   // The learner's own calendar day ("2026-12-16"), not the server's or UTC's.
-  const [year, month, date] = day.split("-");
+  const [year, month, date] = isoDay(day).split("-");
   const printed = `${date} ${MONTHS[Number(month) - 1]} ${year}`;
   const parts = [
     '<!doctype html><html lang="en"><head><meta charset="utf-8">',
+    // Opened from disk, the file has no server headers: this keeps scripts and links out.
+    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">`,
     '<meta name="viewport" content="width=device-width, initial-scale=1">',
     `<title>Marrow study proof: ${e(pack.title)}</title><style>${CSS}</style></head><body><main>`,
     `<h1>Marrow study proof</h1><p>${e(pack.title)} · ${e(pack.subject)} · ` +
@@ -141,7 +143,8 @@ export function buildProofHtml(
         `<th scope="col">Read as</th><th scope="col">Why</th></tr></thead><tbody>${rescued}</tbody></table>`,
     );
   }
-  if (links) parts.push(`<h2>Cause and effect explained</h2><ul>${links}</ul>`);
+  // Both ideas and a linking word in one sentence; the reasoning itself is not checked.
+  if (links) parts.push(`<h2>Cause and effect named in one sentence</h2><ul>${links}</ul>`);
   parts.push(
     "<h2>What this proof means</h2><p>Marrow checks whether the key terms of each idea appear in " +
       "the learner's own words. It reads past spelling, handwriting scans, and Indonesian or " +
@@ -153,9 +156,10 @@ export function buildProofHtml(
 }
 
 function icsText(value: string): string {
-  // Drop control characters first: a bare CR could start a new calendar property.
+  // Drop control characters first: a bare CR, NEL, or Unicode line separator could start a
+  // new calendar property in some readers.
   return value
-    .replace(/[\x00-\x08\x0b-\x1f\x7f]/g, "")
+    .replace(/[\x00-\x08\x0b-\x1f\x7f-\x9f\u2028\u2029]/g, "")
     .replace(/\\/g, "\\\\")
     .replace(/;/g, "\\;")
     .replace(/,/g, "\\,")

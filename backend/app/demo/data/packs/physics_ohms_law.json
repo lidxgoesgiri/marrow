@@ -35,7 +35,11 @@
       "micro_check": {
         "prompt": "What is electric current?",
         "plain_hint": "Current is the flow of electric charge, carried by electrons, through a circuit."
-      }
+      },
+      "misconceptions": [
+        "voltage is flow",
+        "current pushes voltage"
+      ]
     },
     {
       "id": "voltage",
@@ -63,7 +67,12 @@
       "micro_check": {
         "prompt": "What does voltage do to the current?",
         "plain_hint": "Voltage is the push that drives the current around the circuit."
-      }
+      },
+      "misconceptions": [
+        "current pushes voltage",
+        "current drives voltage",
+        "voltage is flow"
+      ]
     },
     {
       "id": "resistance",

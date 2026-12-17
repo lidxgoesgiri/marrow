@@ -10,12 +10,17 @@ import type {
   RepairAnswer,
   RepairOutcome,
   SealedAudit,
+  SemanticAuditReport,
   SignedAuditEnvelope,
   SpacedReviewItem,
   StudyPack,
 } from "@/lib/api/types";
 import { setServerState } from "@/lib/connection";
 import * as engine from "@/lib/engine";
+
+// The server's upload limit and wording (backend/app/study/handler.py and ingest.py).
+const MAX_UPLOAD_BYTES = 4 * 1024 * 1024;
+const NOT_TEXT = "Upload a PDF or a .txt file, or paste your notes.";
 
 export type GradeSource = "server" | "device";
 
@@ -46,6 +51,16 @@ async function tryServer<T>(call: () => Promise<T>): Promise<T | null> {
     throw err;
   }
 }
+
+/** Everything the learner is told: scores, flags, and each idea's status and conflict. */
+const verdict = (r: SemanticAuditReport) =>
+  JSON.stringify([
+    r.rules_version,
+    r.meaning_score,
+    r.rigid_baseline.score,
+    r.anti_gaming_flags,
+    r.concept_results.map((c) => [c.concept_id, c.status, c.conflict]),
+  ]);
 
 export interface GradeInput {
   pack: StudyPack;
@@ -83,13 +98,13 @@ export function gradeRecall(input: GradeInput): { graded: Graded; signed: Promis
     .then((res): Graded | null => {
       if (!res) return null;
       const sealed = decodeEnvelope<SealedAudit>(res.envelope);
-      const same =
-        sealed.report.rules_version === report.rules_version &&
-        sealed.report.meaning_score === report.meaning_score &&
-        sealed.report.rigid_baseline.score === report.rigid_baseline.score;
-      return same ? { sealed, envelope: res.envelope, source: "server" } : null;
+      return verdict(sealed.report) === verdict(report) ? { sealed, envelope: res.envelope, source: "server" } : null;
     })
-    .catch(() => null);
+    .catch((err: unknown) => {
+      // tryServer already turned a lost or slow network into null: anything else is a bug.
+      console.error(err);
+      return null;
+    });
   return { graded, signed };
 }
 
@@ -147,6 +162,7 @@ export async function reviewIcs(graded: Graded, today: string): Promise<string> 
 /** Turn pasted notes or a file into a lesson. PDFs need the server; text works offline. */
 export async function buildLesson(fields: {
   title: string;
+  subject?: string;
   rawText?: string;
   file?: File;
 }): Promise<{ pack: StudyPack; warnings: string[] }> {
@@ -154,13 +170,27 @@ export async function buildLesson(fields: {
   if (res) return { pack: res.study_pack, warnings: res.warnings };
   let text = fields.rawText ?? "";
   if (fields.file) {
-    const isText = fields.file.type === "text/plain" || fields.file.name.toLowerCase().endsWith(".txt");
-    if (!isText) {
-      throw new Error("Reading a PDF needs a connection. Paste the text instead, or pick a sample lesson.");
+    // The server's checks, in its order: size, then a PDF by its first bytes, then strict UTF-8.
+    if (fields.file.size > MAX_UPLOAD_BYTES) {
+      throw new ApiProblem(413, "payload_too_large", "This file is larger than 4 MB. Paste the key pages as text.");
     }
-    text = await fields.file.text();
+    const bytes = new Uint8Array(await fields.file.arrayBuffer());
+    if (String.fromCharCode(...bytes.subarray(0, 5)) === "%PDF-") {
+      throw new ApiProblem(
+        422,
+        "pdf_needs_connection",
+        "Reading a PDF needs a connection. Paste the text instead, or pick a sample lesson.",
+      );
+    }
+    try {
+      // Keeps a byte order mark, as Python's bytes.decode("utf-8") does.
+      text = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes);
+    } catch {
+      throw new ApiProblem(415, "unsupported_media_type", NOT_TEXT);
+    }
+    if (text.includes("\0")) throw new ApiProblem(415, "unsupported_media_type", NOT_TEXT);
   }
-  return engine.extractStudyPack(fields.title, text);
+  return engine.extractStudyPack(fields.title, text, fields.subject);
 }
 
 export function saveFile(name: string, content: string, type: string) {
