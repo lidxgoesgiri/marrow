@@ -72,6 +72,9 @@ def classify(learner: str, target: str, translated: str | None = None) -> Reason
         and (distance <= 3 or (size >= LONG_WORD and said[0] == meant[0]))
     ):
         return "phonetic_match"
+    # A short word two letters shorter than the term is another word: "makes" is not "market".
+    if len(said) <= 4 and len(meant) - len(said) >= 2:
+        return None
     # A typo keeps the first letter, or swaps the first two. This keeps "well" from becoming
     # "cell" and "increase" from becoming "decrease".
     same_start = said[0] == meant[0] or said[:2] == meant[1::-1]

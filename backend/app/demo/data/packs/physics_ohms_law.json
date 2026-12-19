@@ -184,7 +184,9 @@
         "current equals resistance multiplied",
         "times resistance gives current",
         "times resistance equals current",
-        "voltage equals current plus resistance"
+        "voltage equals current plus resistance",
+        "voltage current plus resistance",
+        "current plus resistance"
       ]
     },
     {

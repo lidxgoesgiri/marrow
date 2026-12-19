@@ -438,6 +438,13 @@ def _find(
                 window = words[i : i + width]
                 if window[0].sentence != window[-1].sentence:
                     continue
+                # A merged or split word only when no part matches alone: "I like glucose"
+                # is the word "glucose", not a split spelling of it.
+                if width > size and any(
+                    _match(part, english[i + k : i + k + size], stems, joined, mode, known)
+                    for k, part in ((0, window[:size]), (width - size, window[width - size :]))
+                ):
+                    continue
                 reason = _match(window, english[i : i + width], stems, joined, mode, known)
                 if reason and (best is None or RANK[reason] < RANK[best[0]]):
                     best = (reason, phrase, window)
@@ -1271,6 +1278,15 @@ def lesson_pieces(pack: StudyPack) -> list[str]:
     ]
 
 
+# Words that hold something steady: "while the voltage stays the same", "at constant voltage".
+HELD = frozenset("same constant fixed steady unchanged tetap sama".split())
+
+
+def _held(words: list[Token], at: int) -> bool:
+    """A term held steady right where it is named: "the voltage stays the same"."""
+    return at >= 0 and any(t.norm in HELD for t in words[max(0, at - 2) : at + 4])
+
+
 def reversed_ideas(graded: Iterable[ConceptGrade], tokens: list[Token]) -> set[str]:
     """Ideas the recall states backwards: "more resistance, more current".
 
@@ -1342,7 +1358,10 @@ def reversed_ideas(graded: Iterable[ConceptGrade], tokens: list[Token]) -> set[s
                     # it can be one of the two sides. "…because voltage pushes" after the claim
                     # does not.
                     outside = two_sides and any(
-                        h.key_term not in own and h.start < marks[-1] for h in mentioned[sentence]
+                        h.key_term not in own
+                        and h.start < marks[-1]
+                        and not _held(words, index.get(h.start, -1))
+                        for h in mentioned[sentence]
                     )
                     if terms >= others and not outside and not cleared and two_sides:
                         found.add(g.concept.id)
@@ -1465,8 +1484,14 @@ def copied_from_lesson(pack: StudyPack, tokens: list[Token], min_tokens: int = 1
 
 # Short lists spread across sentences can have an introduction and a time or place.
 TOPIC_INTRO = re.compile(
-    r"(?:^| )(?:talked about|learned about|learnt about|read about|discussed|mention|mentioned|mentions|covered|studied|reviewed|membahas|belajar tentang|mempelajari|menyebutkan)(?: the)?$"
+    r"(?:^| )(?:talked about|talks about|talk about|talking about|learned about|learnt about|"
+    r"read about|is about|was about|are about|were about|discussed|mention|mentioned|mentions|"
+    r"covered|covers|cover|studied|reviewed|includes|included|include|named|names|liked|likes|"
+    r"like|membahas|belajar tentang|mempelajari|menyebutkan)(?: the)?$"
 )
+# After a topic introduction, "in" or "of" between two terms still only names them: "It covers
+# glycolysis in the cytoplasm".
+TOPIC_GAPS = frozenset("in of with inside within".split())
 
 
 def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
@@ -1489,7 +1514,10 @@ def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
         topic = TOPIC_INTRO.search(prefix)
         if topic:
             gaps = [re.sub(r"\bthe\b", "", gap).strip() for gap in gaps if gap]
-        if any(gap not in {",", "+", "and", ", and", ",and", "dan", ", dan"} for gap in gaps):
+        joins = {",", "+", "and", ", and", ",and", "dan", ", dan"} | (
+            TOPIC_GAPS if topic else set()
+        )
+        if any(gap not in joins for gap in gaps):
             only_empty = False
             continue
         tail = " ".join(

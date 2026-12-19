@@ -500,6 +500,8 @@ function compare(learner: string, target: string, translated: string | null): Re
   ) {
     return "phonetic_match";
   }
+  // A short word two letters shorter than the term is another word: "makes" is not "market".
+  if (l.length <= 4 && t.length - l.length >= 2) return null;
   // A typo keeps the first letter, or swaps the first two ("increase" is not "decrease").
   const sameStart = l[0] === t[0] || (l[0] === t[1] && l[1] === t[0]);
   const limit = size <= 5 ? 1 : size <= 9 ? 2 : 3;

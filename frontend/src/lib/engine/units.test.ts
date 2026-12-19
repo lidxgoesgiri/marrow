@@ -128,6 +128,9 @@ describe("normalize", () => {
     // A long sound-alike still needs the right first letter.
     ["sightoplasm", "cytoplasm"],
     ["lawn", "law"],
+    // A short word two letters shorter is another word, not a typo.
+    ["make", "market"],
+    ["take", "takeoff"],
   ])("rejects %s as %s", (learner, target) => expect(classify(learner, target)).toBeNull());
 
   it.each([

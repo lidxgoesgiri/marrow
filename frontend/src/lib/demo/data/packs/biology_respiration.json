@@ -52,11 +52,11 @@
         "build glucose",
         "give out glucose",
         "give out oxygen",
-        "release glucose",
-        "release oxygen",
         "produce glucose",
         "produce oxygen",
-        "make oxygen"
+        "make oxygen",
+        "turn them into glucose",
+        "into glucose and oxygen"
       ]
     },
     {
