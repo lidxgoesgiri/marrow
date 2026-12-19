@@ -38,8 +38,10 @@ MAX_RESCUES = 30
 FLAG_ADVICE: dict[AntiGamingFlag, str] = {
     "too_short_to_verify": "Your recall is too short to check. Write a few more words about what "
     "you remember.",
-    "copied_from_lesson": "Your recall matches the lesson text word for word. Close the notes and "
-    "use your own words.",
+    "copied_from_lesson": "Your recall repeats the lesson text almost word for word. Close the "
+    "notes and use your own words.",
+    "close_to_lesson_wording": "Much of your recall follows the lesson's own wording, so it is "
+    "capped at 50%. Say the ideas in your own words to show what you understand.",
     "keyword_list_without_explanation": "You listed key words. Explain how they connect to earn "
     "full credit.",
 }

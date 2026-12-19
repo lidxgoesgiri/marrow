@@ -137,6 +137,10 @@ TERM_LCM = 60
 COPY_RATIO = 0.8
 # Four-word runs shared with the lesson that mark a paste, even padded or cut into pieces.
 COPY_RUNS = 25
+# Nearly every run from the lesson is a paste; so is most of the lesson text once padding is
+# dropped. Recall that only stays close to the wording is capped instead.
+PASTE_RATIO = 0.9
+COVER_RATIO = 0.6
 
 # Direction words as stems, with the Indonesian and Spanish ones learners mix in.
 UP = frozenset(
@@ -258,6 +262,21 @@ UNSURE = (
     "dont get what",
     "dont get how",
     "dont get why",
+    # Saying the ideas cannot be explained, or only guessing: "they are confusing to me and I
+    # cannot explain them", "…, I guess", "I really cannot say".
+    "cannot explain",
+    "can t explain",
+    "cant explain",
+    "could not explain",
+    "couldn t explain",
+    "confusing to me",
+    "confuse me",
+    "confuses me",
+    "cannot say",
+    "can t say",
+    "cant say",
+    "not certain",
+    "i guess",
     "forgot",
     "forget",
     "forgotten",
@@ -731,15 +750,47 @@ def statements(tokens: list[Token]) -> list[int]:
 
 # A sentence that calls a claim false denies the claim: "It is false that the mitochondria
 # release the energy", "It is not true that current is a flow of charge".
-FALSE_WORDS = frozenset("false wrong untrue incorrect falso".split())
+FALSE_WORDS = frozenset("false wrong untrue incorrect myth falso".split())
 TRUE_WORDS = frozenset("true correct right case cierto verdad".split())
 CLAIM_WORDS = frozenset(["that", "que"])
+# "…, but that is wrong", "That is a myth.": the words that point back at the claim.
+BACK_WORDS = frozenset("that this which it".split())
+
+
+def _false_frame(tokens: list[Token], i: int) -> bool:
+    """ "that is wrong", "this is not true", "which is a myth", ending its clause."""
+    j = i + 1
+    if j >= len(tokens) or tokens[j].norm not in {"is", "s", "was", "are", "were"}:
+        return False
+    j += 1
+    negated = j < len(tokens) and tokens[j].norm in NEGATORS
+    j += negated
+    while j < len(tokens) and tokens[j].norm in {"a", "an", "the"}:
+        j += 1
+    if j >= len(tokens) or tokens[j].clause != tokens[i].clause:
+        return False
+    word = tokens[j].norm
+    ends = j + 1 == len(tokens) or tokens[j + 1].clause != tokens[i].clause
+    return ends and ((word in FALSE_WORDS and not negated) or (word in TRUE_WORDS and negated))
 
 
 def _called_false(tokens: list[Token], parts: list[int]) -> set[int]:
-    """The statements a sentence calls false: the "that …" after "is false" or "is not true"."""
+    """The statements a sentence calls false: the "that …" after "is false" or "is not true", and
+    what comes before "but that is wrong", or the sentence before "That is a myth."."""
     claims = set()
     for i, token in enumerate(tokens):
+        if token.norm in BACK_WORDS and _false_frame(tokens, i):
+            before = {
+                parts[j]
+                for j in range(i)
+                if tokens[j].sentence == token.sentence and parts[j] != parts[i]
+            }
+            if not before and i and tokens[i - 1].sentence != token.sentence:
+                before = {
+                    parts[j] for j in range(i) if tokens[j].sentence == tokens[i - 1].sentence
+                }
+            claims |= before
+            continue
         if token.norm not in CLAIM_WORDS or i < 1 or tokens[i - 1].clause != token.clause:
             continue
         word = tokens[i - 1].norm
@@ -1298,7 +1349,11 @@ def notes_swapped(pack: StudyPack, sentences: Iterable[list[Token]]) -> set[str]
                     and not said & (note.own - other.own)
                     and other.verb in said
                     for oid, other in notes.items()
-                    if oid != cid and other.denied is None and note.subject not in stems_of[oid]
+                    if oid != cid
+                    and other.denied is None
+                    and note.subject not in stems_of[oid]
+                    # "Rainwater runs off into rivers" is about water too.
+                    and not (len(note.subject) >= 4 and note.subject in (other.subject or ""))
                 )
             )
             # An opposite verb says the reverse only about the same thing: "The membrane lets
@@ -1346,6 +1401,10 @@ def misstated(
     before the subject is read for that.
     """
     graded = list(graded)
+    # A misconception the learner calls false is not claimed: "Some say …, but that is wrong."
+    parts = statements(tokens)
+    claims = _called_false(tokens, parts)
+    called = {t.start for t, part in zip(tokens, parts, strict=True) if part in claims}
     tokens = steered(tokens, graded)
     sentences: dict[int, list[Token]] = {}
     for i, token in enumerate(tokens):
@@ -1407,6 +1466,7 @@ def misstated(
                 )
                 and not any(t.norm in CONTRAST for t in words[first : last + 1])
                 and not _negated(words, first, last)
+                and not any(t.start in called for t in words[first : last + 1])
                 and not (changes and _less(words, have, first))
                 for words, have in candidates
                 for first, last in _starts(want, have)
@@ -1622,8 +1682,11 @@ def _shingles(tokens: list[Token]) -> list[tuple[str, ...]]:
     return [tuple(n[i : i + 4]) for n in runs.values() for i in range(len(n) - 3)]
 
 
-def copied_from_lesson(pack: StudyPack, tokens: list[Token], min_tokens: int = 12) -> bool:
-    """Mostly the lesson's own words, or many long runs of them.
+def lesson_wording(
+    pack: StudyPack, tokens: list[Token], min_tokens: int = 12
+) -> Literal["copied", "close"] | None:
+    """ "copied" for a paste: nearly every run of words is the lesson's, or the lesson's runs come
+    back once padding is dropped. "close" for recall that keeps much of the lesson's wording.
 
     A sentence that is one of the key-idea labels does not count: the app shows the labels to
     be remembered, so saying them back is the goal, even where the lesson uses the same words.
@@ -1634,25 +1697,36 @@ def copied_from_lesson(pack: StudyPack, tokens: list[Token], min_tokens: int = 1
         sentences.setdefault(token.sentence, []).append(token.norm)
     tokens = [t for t in tokens if tuple(sentences[t.sentence]) not in labels]
     if len(tokens) < min_tokens:
-        return False
+        return None
     pieces = [[t.norm for t in tokenize(piece)] for piece in lesson_pieces(pack)]
     known = {run for norms in pieces for run in _runs(norms)}
     mine = _shingles(tokens)
-    if mine and sum(s in known for s in mine) / len(mine) >= COPY_RATIO:
-        return True
+    ratio = sum(s in known for s in mine) / len(mine) if mine else None
+    if ratio is not None and ratio >= PASTE_RATIO:
+        return "copied"
     # Pasted text padded with junk or filler words, or cut into short pieces, still repeats the
     # lesson's runs once the words the lesson never uses are left out.
     lesson = {norm for norms in pieces for norm in norms}
     kept = [t.norm for t in tokens if t.norm in lesson]
-    return sum(run in known for run in _runs(kept)) >= COPY_RUNS
+    padded = sum(run in known for run in _runs(kept)) >= COPY_RUNS
+    source = set(_runs([t.norm for t in tokenize(pack.source_text)]))
+    covered = len(source.intersection(_runs(kept))) / len(source) if source else 0
+    if padded and covered >= COVER_RATIO:
+        return "copied"
+    if (padded and ratio is not None and ratio >= 0.5) or (
+        ratio is not None and ratio >= COPY_RATIO
+    ):
+        return "close"
+    return None
 
 
 # Short lists spread across sentences can have an introduction and a time or place.
 TOPIC_INTRO = re.compile(
-    r"(?:^| )(?:talked about|talks about|talk about|talking about|learned about|learnt about|"
+    r"(?:(?:^| )(?:talked about|talks about|talk about|talking about|learned about|learnt about|"
     r"read about|is about|was about|are about|were about|discussed|mention|mentioned|mentions|"
     r"covered|covers|cover|studied|reviewed|includes|included|include|named|names|liked|likes|"
-    r"like|membahas|belajar tentang|mempelajari|menyebutkan)(?: the)?$"
+    r"like|went over|goes over|go over|membahas|belajar tentang|mempelajari|menyebutkan)"
+    r"|['\u2019]s about)(?: the)?$"
 )
 # After a topic introduction, "in" or "of" between two terms still only names them: "It covers
 # glycolysis in the cytoplasm".
@@ -1660,18 +1734,22 @@ TOPIC_GAPS = frozenset("in of with inside within".split())
 # Filler between key terms says nothing: "maybe mitochondria do something with energy and ATP".
 # It joins terms like a comma, but only in a sentence that hedges or stays vague on purpose.
 VAGUE_MARKS = frozenset(
-    "maybe perhaps probably possibly somehow somewhere something stuff whatever etc mungkin "
-    "sesuatu entah".split()
+    "maybe perhaps probably possibly somehow somewhere something stuff whatever etc things thing "
+    "mungkin sesuatu entah".split()
 )
+# Words that say nothing at all: with them a place says nothing either, "does something in the
+# cytoplasm".
+EMPTY_MARKS = frozenset("somehow somewhere something stuff whatever things thing sesuatu".split())
+PLACES = frozenset("in on at into inside from to of di ke dari".split())
 VAGUE = VAGUE_MARKS | frozenset(
     "go goes went do does did show shows showed up come comes came happen happens happened "
     "with the a an and also some pergi muncul melakukan dengan dan ada".split()
 )
 
 
-def _vague(gap: str) -> bool:
+def _vague(gap: str, places: bool = False) -> bool:
     words = re.findall(r"[a-z]+", gap)
-    return bool(words) and all(word in VAGUE for word in words)
+    return bool(words) and all(word in VAGUE or (places and word in PLACES) for word in words)
 
 
 def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
@@ -1701,16 +1779,17 @@ def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
         # legislative, executive, judicial".
         gaps = [re.sub(r",+", ",", re.sub(r"\s*[:;\u2013\u2014-]\s*", ",", gap)) for gap in gaps]
         prefix = " ".join(text[left : named[0][0]].lower().split())
-        topic = TOPIC_INTRO.search(prefix)
+        # "This lesson is all about …" introduces as "is about" does.
+        topic = TOPIC_INTRO.search(" ".join(w for w in prefix.split() if w not in PADDING))
         if topic:
             gaps = [re.sub(r"\bthe\b", "", gap).strip() for gap in gaps if gap]
         joins = {",", "+", "and", ", and", ",and", "dan", ", dan"} | (
             TOPIC_GAPS if topic else set()
         )
-        hedged = any(
-            word in VAGUE_MARKS for word in re.findall(r"[a-z]+", text[left:right].lower())
-        )
-        if any(gap not in joins and not (hedged and _vague(gap)) for gap in gaps):
+        said = re.findall(r"[a-z]+", text[left:right].lower())
+        hedged = any(word in VAGUE_MARKS for word in said)
+        empty = any(word in EMPTY_MARKS for word in said)
+        if any(gap not in joins and not (hedged and _vague(gap, empty)) for gap in gaps):
             only_empty = False
             continue
         tail = " ".join(
@@ -1720,7 +1799,7 @@ def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
         )
         # In a hedged sentence, filler before or after the terms says nothing either:
         # "maybe current and voltage come up somehow".
-        vague_tail = hedged and _vague(tail)
+        vague_tail = hedged and (not tail or _vague(tail, empty))
         if len(named) >= 5 and (not tail or tail in EMPTY_PREDICATES or vague_tail):
             return True
         if topic and re.fullmatch(
@@ -1728,7 +1807,9 @@ def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
             tail,
         ):
             continue
-        if (prefix and not (hedged and _vague(prefix))) or (
+        # "The cytoplasm is important." names a term as "Glucose is important." does.
+        bare = " ".join(w for w in prefix.split() if w not in {"a", "an", "the"})
+        if (bare and not (hedged and _vague(prefix, empty))) or (
             tail not in EMPTY_PREDICATES and not vague_tail
         ):
             only_empty = False
@@ -1872,9 +1953,14 @@ def screen(
     if sum(len(w.norm) >= 2 for w in words) < 4:
         flags.append("too_short_to_verify")
         cap = min(cap, TOO_SHORT_CAP)
-    # A copy earns nothing: the report blanks every idea it names.
-    if copied_from_lesson(pack, tokens):
+    # A copy earns nothing: the report blanks every idea it names. Recall that keeps much of the
+    # lesson's wording is capped like a list.
+    wording = lesson_wording(pack, tokens)
+    if wording == "copied":
         flags.append("copied_from_lesson")
+    elif wording == "close":
+        flags.append("close_to_lesson_wording")
+        cap = min(cap, KEYWORD_LIST_CAP)
     # Text with no key term in it is not a list of key words; it already scores 0.
     if spans and _keyword_list(text, tokens, words, spans):
         flags.append("keyword_list_without_explanation")

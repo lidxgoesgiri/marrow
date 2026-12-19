@@ -504,3 +504,28 @@ def test_reversing_the_same_words_in_notes_keeps_the_ideas_open(case):
     # Synonyms, passive sentences and equivalent comparisons stay right.
     for text in case.get("controls", []):
         assert not any(c.conflict for c in audit_recall(pack, text, "keyboard", 70).concept_results)
+
+
+WATER_NOTES = (
+    "The water cycle moves water between the land, the oceans and the air. The sun heats water in "
+    "oceans and lakes, and the water evaporates into water vapour. As the vapour rises, it cools "
+    "and condenses into tiny droplets that form clouds. When the droplets join and get heavy, they "
+    "fall as precipitation, such as rain or snow. Rainwater runs off into rivers or soaks into the "
+    "ground, where it becomes groundwater. Plants also release water vapour through their leaves in "
+    "a process called transpiration."
+)
+
+
+def test_a_subject_inside_another_notes_subject_is_not_a_borrowed_predicate():
+    # "The water runs off into rivers" restates "Rainwater runs off into rivers": same thing.
+    pack, _ = extract_study_pack("The water cycle", WATER_NOTES)
+    report = audit_recall(
+        pack,
+        "The sun heats ocean water so it evaporates into vapour. The vapour rises, cools and "
+        "condenses into droplets that make clouds. Heavy droplets fall as precipitation like rain "
+        "or snow. The water runs off into rivers or soaks into the ground as groundwater, and "
+        "plants give off vapour through transpiration.",
+        "keyboard",
+        70,
+    )
+    assert not any(c.conflict for c in report.concept_results)

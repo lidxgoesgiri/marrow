@@ -70,6 +70,10 @@ const TERM_LCM = 60;
 export const COPY_RATIO = 0.8;
 // Four-word runs shared with the lesson that mark a paste, even padded or cut into pieces.
 const COPY_RUNS = 25;
+// Nearly every run from the lesson is a paste; so is most of the lesson text once padding is
+// dropped. Recall that only stays close to the wording is capped instead.
+const PASTE_RATIO = 0.9;
+const COVER_RATIO = 0.6;
 // Direction words as stems, with the Indonesian and Spanish ones learners mix in.
 export const UP = new Set(
   `increase increased increasing up more higher rise rising rose raise raised raising grow
@@ -187,6 +191,21 @@ const UNSURE = [
   "dont get what",
   "dont get how",
   "dont get why",
+  // Saying the ideas cannot be explained, or only guessing: "they are confusing to me and I
+  // cannot explain them", "…, I guess", "I really cannot say".
+  "cannot explain",
+  "can t explain",
+  "cant explain",
+  "could not explain",
+  "couldn t explain",
+  "confusing to me",
+  "confuse me",
+  "confuses me",
+  "cannot say",
+  "can t say",
+  "cant say",
+  "not certain",
+  "i guess",
   "forgot",
   "forget",
   "forgotten",
@@ -524,14 +543,44 @@ export function statements(tokens: Token[]): number[] {
  */
 // A sentence that calls a claim false denies the claim: "It is false that the mitochondria
 // release the energy", "It is not true that current is a flow of charge".
-const FALSE_WORDS = new Set("false wrong untrue incorrect falso".split(" "));
+const FALSE_WORDS = new Set("false wrong untrue incorrect myth falso".split(" "));
 const TRUE_WORDS = new Set("true correct right case cierto verdad".split(" "));
 const CLAIM_WORDS = new Set(["that", "que"]);
+// "…, but that is wrong", "That is a myth.": the words that point back at the claim.
+const BACK_WORDS = new Set("that this which it".split(" "));
+const BE = new Set(["is", "s", "was", "are", "were"]);
 
-/** The statements a sentence calls false: the "that …" after "is false" or "is not true". */
+/** "that is wrong", "this is not true", "which is a myth", ending its clause. */
+function falseFrame(tokens: Token[], i: number): boolean {
+  let j = i + 1;
+  if (j >= tokens.length || !BE.has(tokens[j].norm)) return false;
+  j += 1;
+  const negated = j < tokens.length && NEGATORS.has(tokens[j].norm);
+  if (negated) j += 1;
+  while (j < tokens.length && ["a", "an", "the"].includes(tokens[j].norm)) j += 1;
+  if (j >= tokens.length || tokens[j].clause !== tokens[i].clause) return false;
+  const word = tokens[j].norm;
+  const ends = j + 1 === tokens.length || tokens[j + 1].clause !== tokens[i].clause;
+  return ends && ((FALSE_WORDS.has(word) && !negated) || (TRUE_WORDS.has(word) && negated));
+}
+
+/**
+ * The statements a sentence calls false: the "that …" after "is false" or "is not true", and
+ * what comes before "but that is wrong", or the sentence before "That is a myth.".
+ */
 function calledFalse(tokens: Token[], parts: number[]): Set<number> {
   const claims = new Set<number>();
   tokens.forEach((token, i) => {
+    if (BACK_WORDS.has(token.norm) && falseFrame(tokens, i)) {
+      const before = new Set<number>();
+      for (let j = 0; j < i; j++) if (tokens[j].sentence === token.sentence && parts[j] !== parts[i]) before.add(parts[j]);
+      if (!before.size && i && tokens[i - 1].sentence !== token.sentence) {
+        const previous = tokens[i - 1].sentence;
+        for (let j = 0; j < i; j++) if (tokens[j].sentence === previous) before.add(parts[j]);
+      }
+      for (const part of before) claims.add(part);
+      return;
+    }
     if (!CLAIM_WORDS.has(token.norm) || i < 1 || tokens[i - 1].clause !== token.clause) return;
     const word = tokens[i - 1].norm;
     const negated = tokens
@@ -999,6 +1048,8 @@ export function notesSwapped(pack: StudyPack, sentences: Iterable<Token[]>): Set
         !passive &&
         [...notes].some(([oid, other]) => {
           if (oid === cid || other.denied !== null || stemsOf.get(oid)!.has(note.subject!)) return false;
+          // "Rainwater runs off into rivers" is about water too.
+          if ([...note.subject!].length >= 4 && (other.subject ?? "").includes(note.subject!)) return false;
           const theirs = [...said].filter((x) => other.own.has(x) && !note.own.has(x));
           const mine = [...said].some((x) => note.own.has(x) && !other.own.has(x));
           return theirs.length >= 2 && !mine && other.verb !== null && said.has(other.verb);
@@ -1102,6 +1153,10 @@ function notesReversed(definition: string, sentences: Iterable<Token[]>): boolea
  * before the subject is read for that.
  */
 export function misstated(pack: StudyPack, text: string, said: Token[], graded: ConceptGrade[]): Set<string> {
+  // A misconception the learner calls false is not claimed: "Some say …, but that is wrong."
+  const parts = statements(said);
+  const claims = calledFalse(said, parts);
+  const called = new Set(said.filter((_, i) => claims.has(parts[i])).map((t) => t.start));
   const tokens = steered(said, graded);
   const sentences = new Map<number, Token[]>();
   tokens.forEach((token, i) => {
@@ -1178,6 +1233,7 @@ export function misstated(pack: StudyPack, text: string, said: Token[], graded: 
                 .some((t, k) => t.clause !== words[first + k].clause && CONDITIONS.has(t.norm)) &&
               !words.slice(first, last + 1).some((t) => CONTRAST.has(t.norm)) &&
               !negated(words, first, last) &&
+              !words.slice(first, last + 1).some((t) => called.has(t.start)) &&
               !(changes && less(words, have, first)),
           ),
         )
@@ -1614,7 +1670,11 @@ function shingles(tokens: Token[]): string[] {
  * key-idea labels does not count: the app shows the labels to be remembered, so saying them back
  * is the goal, even where the lesson uses the same words.
  */
-export function copiedFromLesson(pack: StudyPack, allTokens: Token[], minTokens = 12): boolean {
+/**
+ * "copied" for a paste: nearly every run of words is the lesson's, or the lesson's runs come back
+ * once padding is dropped. "close" for recall that keeps much of the lesson's wording.
+ */
+export function lessonWording(pack: StudyPack, allTokens: Token[], minTokens = 12): "copied" | "close" | null {
   const labels = new Set(pack.concepts.map((c) => tokenize(c.label).map((t) => t.norm).join(KEY_SEP)));
   const sentences = new Map<number, string[]>();
   for (const token of allTokens) {
@@ -1623,31 +1683,42 @@ export function copiedFromLesson(pack: StudyPack, allTokens: Token[], minTokens 
     norms.push(token.norm);
   }
   const tokens = allTokens.filter((t) => !labels.has(sentences.get(t.sentence)!.join(KEY_SEP)));
-  if (tokens.length < minTokens) return false;
+  if (tokens.length < minTokens) return null;
   const pieces = lessonPieces(pack).map((piece) => tokenize(piece).map((t) => t.norm));
   const known = new Set(pieces.flatMap(runs));
   const mine = shingles(tokens);
-  if (mine.length && mine.filter((s) => known.has(s)).length / mine.length >= COPY_RATIO) {
-    return true;
-  }
+  const ratio = mine.length ? mine.filter((s) => known.has(s)).length / mine.length : null;
+  if (ratio !== null && ratio >= PASTE_RATIO) return "copied";
   // Pasted text padded with junk or filler words, or cut into short pieces, still repeats the
   // lesson's runs once the words the lesson never uses are left out.
   const lesson = new Set(pieces.flat());
   const kept = tokens.map((t) => t.norm).filter((norm) => lesson.has(norm));
-  return runs(kept).filter((run) => known.has(run)).length >= COPY_RUNS;
+  const padded = runs(kept).filter((run) => known.has(run)).length >= COPY_RUNS;
+  const source = new Set(runs(tokenize(pack.source_text).map((t) => t.norm)));
+  const mineRuns = new Set(runs(kept));
+  const covered = source.size ? [...source].filter((run) => mineRuns.has(run)).length / source.size : 0;
+  if (padded && covered >= COVER_RATIO) return "copied";
+  if ((padded && ratio !== null && ratio >= 0.5) || (ratio !== null && ratio >= COPY_RATIO)) return "close";
+  return null;
 }
 
 // An introduction can hide a long list. A single vague sentence should not erase a real explanation.
 const TOPIC_INTRO =
-  /(?:^| )(?:talked about|talks about|talk about|talking about|learned about|learnt about|read about|is about|was about|are about|were about|discussed|mention|mentioned|mentions|covered|covers|cover|studied|reviewed|includes|included|include|named|names|liked|likes|like|membahas|belajar tentang|mempelajari|menyebutkan)(?: the)?$/;
+  /(?:(?:^| )(?:talked about|talks about|talk about|talking about|learned about|learnt about|read about|is about|was about|are about|were about|discussed|mention|mentioned|mentions|covered|covers|cover|studied|reviewed|includes|included|include|named|names|liked|likes|like|went over|goes over|go over|membahas|belajar tentang|mempelajari|menyebutkan)|['\u2019]s about)(?: the)?$/;
 // After a topic introduction, "in" or "of" between two terms still only names them: "It covers
 // glycolysis in the cytoplasm".
 const TOPIC_GAPS = ["in", "of", "with", "inside", "within"];
 // Filler between key terms says nothing: "maybe mitochondria do something with energy and ATP".
 // It joins terms like a comma, but only in a sentence that hedges or stays vague on purpose.
 const VAGUE_MARKS = new Set(
-  "maybe perhaps probably possibly somehow somewhere something stuff whatever etc mungkin sesuatu entah".split(" "),
+  "maybe perhaps probably possibly somehow somewhere something stuff whatever etc things thing mungkin sesuatu entah".split(
+    " ",
+  ),
 );
+// Words that say nothing at all: with them a place says nothing either, "does something in the
+// cytoplasm".
+const EMPTY_MARKS = new Set("somehow somewhere something stuff whatever things thing sesuatu".split(" "));
+const PLACES = new Set("in on at into inside from to of di ke dari".split(" "));
 const VAGUE = new Set([
   ...VAGUE_MARKS,
   ..."go goes went do does did show shows showed up come comes came happen happens happened with the a an and also some pergi muncul melakukan dengan dan ada".split(
@@ -1655,9 +1726,9 @@ const VAGUE = new Set([
   ),
 ]);
 
-function vague(gap: string): boolean {
+function vague(gap: string, places = false): boolean {
   const found = gap.match(/[a-z]+/g) ?? [];
-  return found.length > 0 && found.every((word) => VAGUE.has(word));
+  return found.length > 0 && found.every((word) => VAGUE.has(word) || (places && PLACES.has(word)));
 }
 
 function namesOnly(text: string, spans: [number, number][]): boolean {
@@ -1680,17 +1751,23 @@ function namesOnly(text: string, spans: [number, number][]): boolean {
     const named = terms.filter(([a]) => left <= a && a < right);
     if (!named.length) continue;
     const prefix = text.slice(left, named[0][0]).trim().toLowerCase().replace(/\s+/g, " ");
-    const topic = TOPIC_INTRO.test(prefix);
+    // "This lesson is all about …" introduces as "is about" does.
+    const topic = TOPIC_INTRO.test(
+      prefix
+        .split(" ")
+        .filter((w) => !PADDING.has(w))
+        .join(" "),
+    );
     let gaps = named.slice(1).map(([c], i) => text.slice(named[i][1], c).trim().toLowerCase());
     // A colon, semicolon or dash between terms joins them like a comma: "three branches:
     // legislative, executive, judicial".
     gaps = gaps.map((gap) => gap.replace(/\s*[:;\u2013\u2014-]\s*/g, ",").replace(/,+/g, ","));
     if (topic) gaps = gaps.filter(Boolean).map((gap) => gap.replace(/\bthe\b/g, "").trim());
     const joins = [",", "+", "and", ", and", ",and", "dan", ", dan", ...(topic ? TOPIC_GAPS : [])];
-    const hedged = (text.slice(left, right).toLowerCase().match(/[a-z]+/g) ?? []).some((word) =>
-      VAGUE_MARKS.has(word),
-    );
-    if (gaps.some((gap) => !joins.includes(gap) && !(hedged && vague(gap)))) {
+    const sentenceWords = text.slice(left, right).toLowerCase().match(/[a-z]+/g) ?? [];
+    const hedged = sentenceWords.some((word) => VAGUE_MARKS.has(word));
+    const empty = sentenceWords.some((word) => EMPTY_MARKS.has(word));
+    if (gaps.some((gap) => !joins.includes(gap) && !(hedged && vague(gap, empty)))) {
       onlyEmpty = false;
       continue;
     }
@@ -1703,10 +1780,15 @@ function namesOnly(text: string, spans: [number, number][]): boolean {
       .join(" ");
     // In a hedged sentence, filler before or after the terms says nothing either:
     // "maybe current and voltage come up somehow".
-    const vagueTail = hedged && vague(tail);
+    const vagueTail = hedged && (!tail || vague(tail, empty));
     if (named.length >= 5 && (!tail || EMPTY_PREDICATES.has(tail) || vagueTail)) return true;
     if (topic && /^(?:(?:and|dan) [a-z]+|today|yesterday|in class|last week|in the lesson|hari ini|kemarin|di kelas)?$/.test(tail)) continue;
-    if ((prefix && !(hedged && vague(prefix))) || (!EMPTY_PREDICATES.has(tail) && !vagueTail)) onlyEmpty = false;
+    // "The cytoplasm is important." names a term as "Glucose is important." does.
+    const bare = prefix
+      .split(" ")
+      .filter((w) => w && !["a", "an", "the"].includes(w))
+      .join(" ");
+    if ((bare && !(hedged && vague(prefix, empty))) || (!EMPTY_PREDICATES.has(tail) && !vagueTail)) onlyEmpty = false;
   }
   return onlyEmpty;
 }
@@ -1847,8 +1929,14 @@ export function screen(
     flags.push("too_short_to_verify");
     cap = Math.min(cap, TOO_SHORT_CAP);
   }
-  // A copy earns nothing: the report blanks every idea it names.
-  if (copiedFromLesson(pack, tokens)) flags.push("copied_from_lesson");
+  // A copy earns nothing: the report blanks every idea it names. Recall that keeps much of the
+  // lesson's wording is capped like a list.
+  const wording = lessonWording(pack, tokens);
+  if (wording === "copied") flags.push("copied_from_lesson");
+  else if (wording === "close") {
+    flags.push("close_to_lesson_wording");
+    cap = Math.min(cap, KEYWORD_LIST_CAP);
+  }
   // Text with no key term in it is not a list of key words; it already scores 0.
   if (spans.length && keywordList(text, tokens, words, spans)) {
     flags.push("keyword_list_without_explanation");

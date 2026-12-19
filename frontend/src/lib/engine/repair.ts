@@ -290,12 +290,12 @@ export function applyRepairs(
       // A rule reads a denial with the phrase it denies, closer than the grader's own check of
       // the denial's clause.
       const ruled = verdict !== null || namesAnswer(pack.id, concept.id);
+      const answered = verdict === null ? answersQuestion(concept, found, said) : verdict === "said";
       const conflict =
         (found.denied && !ruled) ||
         verdict === "against" ||
         reversedIdeas(graded, said).has(concept.id) ||
         misstated(pack, text, said, graded).has(concept.id);
-      const answered = verdict === null ? answersQuestion(concept, found, said) : verdict === "said";
       if (conflict) {
         message = new Set(said.map((t) => t.sentence)).size > 1
           ? "Check the claims together. One part conflicts with the lesson. " +

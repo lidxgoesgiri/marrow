@@ -580,7 +580,7 @@ export interface components {
             causal_links_matched: string[];
             calibration: components["schemas"]["CalibrationInsight"];
             /** Anti Gaming Flags */
-            anti_gaming_flags: ("too_short_to_verify" | "copied_from_lesson" | "keyword_list_without_explanation")[];
+            anti_gaming_flags: ("too_short_to_verify" | "copied_from_lesson" | "close_to_lesson_wording" | "keyword_list_without_explanation")[];
             /**
              * Tts Summary
              * @description Plain-language summary for text-to-speech.

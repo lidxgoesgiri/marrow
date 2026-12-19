@@ -275,14 +275,14 @@ def apply_repairs(
             # A rule reads a denial with the phrase it denies, closer than the grader's own
             # check of the denial's clause.
             ruled = verdict is not None or names_answer(pack.id, concept.id)
+            answered = (
+                answers_question(concept, found, said) if verdict is None else verdict == "said"
+            )
             conflict = (
                 (found.denied and not ruled)
                 or verdict == "against"
                 or concept.id
                 in (reversed_ideas(graded, said) | misstated(pack, text, said, graded))
-            )
-            answered = (
-                answers_question(concept, found, said) if verdict is None else verdict == "said"
             )
             if conflict:
                 if len({t.sentence for t in said}) > 1:

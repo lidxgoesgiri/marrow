@@ -86,7 +86,7 @@ test("a lesson pasted into the hero widget gets a reason, not a silent 0%", asyn
   await widget.getByRole("button", { name: "Edit this text to test live" }).click();
   await widget.getByRole("textbox").fill(biology.source_text);
   await expect(
-    widget.getByText("Your recall matches the lesson text word for word. Close the notes and use your own words.", {
+    widget.getByText("Your recall repeats the lesson text almost word for word. Close the notes and use your own words.", {
       exact: true,
     }),
   ).toBeVisible();

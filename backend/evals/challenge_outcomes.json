@@ -16208,6 +16208,71 @@
    "feedback": "Check this idea: your answer goes against the lesson. Ohm's law: voltage equals current multiplied by resistance, written V = I × R."
   }
  },
+ "PX1": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "decreases"
+    ]
+   },
+   "updated_score": 88,
+   "score_gain": 9,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "PX2": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 79,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "resistance",
+    "current"
+   ],
+   "missing_terms": [
+    "decreases"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
+  }
+ },
  "Q1": {
   "repair": {
    "covered": {
