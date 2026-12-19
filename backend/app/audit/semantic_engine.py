@@ -103,6 +103,15 @@ RELATION_MARKS = re.compile(
 # Words and marks that only join listed items: "glucose and oxygen and ATP", "glucose + oxygen".
 LIST_JOINS = frozenset("and dan y e or atau o u plus".split())
 LIST_MARKS = ("+", ":")
+EMPTY_PREDICATES = {
+    "are things",
+    "is a thing",
+    "are words",
+    "is a word",
+    "is a phrase",
+    "exist",
+    "are important",
+}
 # Articles and possessives add no explanation: "the glucose the oxygen" is still a list.
 ARTICLES = frozenset(
     "a an the this these those my your our their his her its some any si sang para "
@@ -657,6 +666,10 @@ def _denied(
     return reached | denied.keys(), denied
 
 
+# A gap can swap the role: "make energy from glucose" does not mean "make glucose".
+ADJACENT = {"breathe in", "take in", "oxygen out", "make glucose", "build glucose"}
+
+
 def _starts(want: list[str], have: list[str]) -> list[tuple[int, int]]:
     """Where `want` begins and ends inside `have`: in order, at most MISCONCEPTION_GAP words
     between."""
@@ -664,7 +677,8 @@ def _starts(want: list[str], have: list[str]) -> list[tuple[int, int]]:
     for first in (i for i, word in enumerate(have) if word == want[0]):
         at = first
         for word in want[1:]:
-            reach = range(at + 1, min(at + 2 + MISCONCEPTION_GAP, len(have)))
+            gap = 0 if f"{have[at]} {word}" in ADJACENT else MISCONCEPTION_GAP
+            reach = range(at + 1, min(at + 2 + gap, len(have)))
             at = next((j for j in reach if have[j] == word), -1)
             if at < 0:
                 break
@@ -1027,6 +1041,33 @@ def copied_from_lesson(pack: StudyPack, tokens: list[Token], min_tokens: int = 1
     return sum(run in known for run in _runs(kept)) >= COPY_RUNS
 
 
+def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
+    """An introduction can hide a long list. Short lists need an empty predicate in every
+    sentence that names terms, so one vague sentence does not erase a real explanation."""
+    # Overlapping hits from different ideas count once. Keep multiword terms together.
+    terms: list[tuple[int, int]] = []
+    for start, end in sorted(spans):
+        if terms and start < terms[-1][1]:
+            terms[-1] = (terms[-1][0], max(end, terms[-1][1]))
+        else:
+            terms.append((start, end))
+    only_empty = True
+    for left, right in sentence_spans(text):
+        named = [(a, b) for a, b in terms if left <= a < right]
+        if not named:
+            continue
+        gaps = [text[b:c].strip().lower() for (_, b), (c, _) in zip(named, named[1:], strict=False)]
+        if any(gap not in {",", "+", "and", ", and", ",and"} for gap in gaps):
+            only_empty = False
+            continue
+        tail = " ".join(text[named[-1][1] : right].rstrip(".!?;\n").lower().split())
+        if len(named) >= 5 and (not tail or tail in EMPTY_PREDICATES):
+            return True
+        if text[left : named[0][0]].strip() or tail not in EMPTY_PREDICATES:
+            only_empty = False
+    return only_empty
+
+
 def _keyword_list(
     text: str, tokens: list[Token], words: list[Token], spans: list[tuple[int, int]]
 ) -> bool:
@@ -1056,7 +1097,7 @@ def _keyword_list(
         and all(mark in LIST_MARKS for mark in marks)
         and all(t.norm in LIST_JOINS for t in glue)
     )
-    return listing or repeating or joined
+    return listing or repeating or joined or _names_only(text, spans)
 
 
 def screen(

@@ -700,7 +700,7 @@ export const MESSAGES = {
       q5Evidence: [
         "Scores are averages per group of synthetic recalls written by the team, not results from learners.",
         "Maya’s sample goes from 85% to 100% after practice. In our tests, “I don’t know”, “I don’t remember” and “I don’t understand” earn no credit even when the sentence names key terms.",
-        "Marrow flags a bare list of key terms separated by commas, “and” or “+” and caps the score at 50%. A list inside a longer sentence can still score.",
+        "Marrow flags a bare list of key terms separated by commas, “and” or “+” and caps the score at 50%. Lists of at least five matched terms can trigger the same cap after an introduction. Sentences like “Glucose and oxygen are things” also count as lists when the whole answer just names terms.",
         "Marrow catches some reversed relationships, such as “more resistance, more current” at a fixed voltage. A wrong explanation with the right terms can still earn credit in other wording.",
         "The confidence check shows over- and under-confidence, such as Sam feeling 90% sure of a 64% recall.",
       ],
@@ -1535,7 +1535,7 @@ export const MESSAGES = {
       q5Evidence: [
         "Skor adalah rata-rata tiap kelompok ingatan sintetis buatan tim, bukan hasil dari pelajar.",
         "Skor contoh Maya naik dari 85% menjadi 100% setelah latihan. Dalam pengujian, kalimat seperti “aku tidak tahu”, “aku tidak ingat”, atau “aku tidak paham” tidak mendapat nilai meskipun menyebut istilah kunci.",
-        "Marrow menandai daftar istilah kunci yang hanya dipisahkan koma, “and”, atau “+” dan membatasi skornya hingga 50%. Daftar dalam kalimat panjang masih bisa mendapat nilai.",
+        "Marrow menandai daftar istilah kunci yang hanya dipisahkan koma, “and”, atau “+” dan membatasi skornya hingga 50%. Batas yang sama bisa berlaku untuk daftar berisi sedikitnya lima istilah setelah kalimat pengantar. Jika seluruh jawaban hanya menyebut istilah, kalimat seperti “Glucose and oxygen are things” juga dihitung sebagai daftar.",
         "Marrow mengenali beberapa hubungan terbalik, misalnya “more resistance, more current” saat tegangan tetap. Penjelasan keliru dengan istilah yang tepat masih bisa mendapat nilai jika susunan katanya berbeda.",
         "Uji keyakinan menampilkan terlalu yakin atau kurang yakin, seperti Sam yang merasa 90% yakin atas skor 64%.",
       ],

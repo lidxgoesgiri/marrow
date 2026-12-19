@@ -230,7 +230,16 @@
         "resistance and current go down together",
         "current and resistance go down together",
         "resistance and current increase together",
-        "current and resistance increase together"
+        "current and resistance increase together",
+        "current directly proportional resistance",
+        "resistance directly proportional current",
+        "doubling resistance doubles current",
+        "current drops resistance drops",
+        "current falls resistance falls",
+        "current rises resistance rises",
+        "current increases resistance increases",
+        "current goes up resistance goes up",
+        "current goes down resistance goes down"
       ]
     }
   ],

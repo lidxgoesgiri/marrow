@@ -201,6 +201,7 @@ interface ChallengeCases {
     pack: string;
     recall: string;
     meaning: number;
+    flags?: string[];
     key_terms_found: string[];
     conflicts: string[];
     reviews: number;
@@ -243,6 +244,7 @@ describe("answers picked to break the grader get the Python verdicts", () => {
   it.each(challenge.recalls.map((c) => [c.id, c] as const))("recall %s", (_, c) => {
     const pack = findPack(c.pack)!;
     const report = auditRecall(pack, c.recall, "keyboard", 75);
+    if (c.flags) expect(report.anti_gaming_flags).toEqual(c.flags);
     const sealed: SealedAudit = {
       pack,
       lesson_source: "bundled",

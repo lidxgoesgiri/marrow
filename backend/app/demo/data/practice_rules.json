@@ -2,7 +2,7 @@
   "biology-respiration/glycolysis": {
     "groups": {
       "glucose": "sugar glukosa gula",
-      "split": "splitting splitted break breaks breaking broken broke divide divided cut dipecah dipecahnya memecah terpecah pecah dibelah",
+      "split": "splitting splitted break breaks breaking broken broke divide divided cut cuts cutting chop chops chopped chopping dipecah dipecahnya memecah terpecah pecah dibelah",
       "convert": "converted convert turn change transform transformed changed turned diubah berubah",
       "into": "menjadi jadi menghasilkan yielding yield producing produce forming form",
       "made": "formed produced created come came",
@@ -56,7 +56,8 @@
     "products": [
       "pyruvate",
       "two pyruvate",
-      "two three carbon pyruvate",
+      "two called pyruvate",
+      "two three carbon",
       "two smaller",
       "half",
       "two equal",
@@ -313,7 +314,7 @@
   },
   "physics-ohms-law/inverse": {
     "groups": {
-      "current": "currents arus corriente electricity amps amperes i",
+      "current": "currents arus corriente electricity amps amperes i electron electrons",
       "resistance": "resistances hambatan resistansi resistencia ohms r",
       "voltage": "voltages volt volts voltase tegangan voltaje v",
       "up": "up increase increases increased increasing rise rises rose risen rising grow grows grew grown growing more higher high bigger big larger greater raise raises raised raising boost boosts boosted climb climbs climbed double doubles doubled stronger faster quicker accelerate accelerates accelerated naik bertambah meningkat membesar besar tinggi menaikkan dinaikkan menambah ditambah mempercepat cepat sube suben aumenta aumentan crece mayor mas",
@@ -493,6 +494,7 @@
     "list": true,
     "relations": [
       "carbon out",
+      "oxygen in carbon out",
       "water out",
       "out carbon",
       "out water",

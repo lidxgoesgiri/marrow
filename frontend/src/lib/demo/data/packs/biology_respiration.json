@@ -43,7 +43,13 @@
         "carbon dioxide into oxygen",
         "water into oxygen",
         "co2 into oxygen",
-        "oxygen are waste"
+        "oxygen are waste",
+        "carbon dioxide enter",
+        "water enter",
+        "co2 enter",
+        "absorb carbon dioxide",
+        "make glucose and oxygen",
+        "build glucose"
       ]
     },
     {
@@ -93,7 +99,8 @@
       },
       "misconceptions": [
         "atp is waste",
-        "energy as glucose"
+        "energy as glucose",
+        "atp build glucose"
       ]
     },
     {
@@ -135,7 +142,9 @@
         "carbon dioxide into glucose",
         "water into glucose",
         "co2 into glucose",
-        "water into oxygen"
+        "water into oxygen",
+        "breathe oxygen out",
+        "oxygen out as waste"
       ]
     },
     {
