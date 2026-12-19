@@ -237,7 +237,8 @@ def apply_repairs(
         rescued = []
         # A formula counts each letter: "I = V / R".
         words = tokens if "=" in answer.answer_text else [w for w in tokens if len(w.norm) >= 2]
-        if len(words) < (1 if fill_in else 2):
+        # One word fills a blank or names the answer to "Which branch makes the laws?".
+        if len(words) < (1 if fill_in or names_answer(pack.id, concept.id) else 2):
             feedback = "Write a few words about this idea, then check again."
         elif copied := _copied(pack, concept, tokens, shown):
             feedback = HINT_COPY_FEEDBACK if copied == "hint" else COPIED_FEEDBACK

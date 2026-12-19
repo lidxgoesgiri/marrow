@@ -358,6 +358,18 @@ function find(
         if (width < 1 || i + width > words.length) continue;
         const window = words.slice(i, i + width);
         if (window[0].sentence !== window[window.length - 1].sentence) continue;
+        // A merged or split word only when no part matches alone: "I like glucose"
+        // is the word "glucose", not a split spelling of it.
+        const parts: [number, Token[]][] = [
+          [0, window.slice(0, size)],
+          [width - size, window.slice(width - size)],
+        ];
+        if (
+          width > size &&
+          parts.some(([k, part]) => match(part, english.slice(i + k, i + k + size), stems, joined, mode, known))
+        ) {
+          continue;
+        }
         const reason = match(window, english.slice(i, i + width), stems, joined, mode, known);
         if (reason && (best === null || RANK[reason] < RANK[best.reason])) {
           best = { reason, phrase, window };
@@ -1248,6 +1260,14 @@ export const lessonPieces = (pack: StudyPack): string[] => [
  * current up" is correct) clears the sentence.
  * A cautious rule: it misses some reversals rather than accuse a correct answer.
  */
+// Words that hold something steady: "while the voltage stays the same", "at constant voltage".
+const HELD = new Set("same constant fixed steady unchanged tetap sama".split(" "));
+
+/** A term held steady right where it is named: "the voltage stays the same". */
+function held(words: Token[], at: number): boolean {
+  return at >= 0 && words.slice(Math.max(0, at - 2), at + 4).some((t) => HELD.has(t.norm));
+}
+
 export function reversedIdeas(graded: ConceptGrade[], tokens: Token[]): Set<string> {
   const bySentence = new Map<number, Token[]>();
   for (const token of tokens) {
@@ -1311,7 +1331,10 @@ export function reversedIdeas(graded: ConceptGrade[], tokens: Token[]): Set<stri
           // A term of another idea only counts before the last direction word, where it
           // can be one of the two sides. "…because voltage pushes" after the claim does not.
           const outside =
-            twoSides && mentioned.get(sentence)!.some((h) => !own.has(h.keyTerm) && h.start < last);
+            twoSides &&
+            mentioned
+              .get(sentence)!
+              .some((h) => !own.has(h.keyTerm) && h.start < last && !held(words, index.get(h.start) ?? -1));
           if (others.every((term) => terms.has(term)) && !outside && !cleared && twoSides) {
             found.add(g.concept.id);
           }
@@ -1451,7 +1474,11 @@ export function copiedFromLesson(pack: StudyPack, allTokens: Token[], minTokens 
 }
 
 // An introduction can hide a long list. A single vague sentence should not erase a real explanation.
-const TOPIC_INTRO = /(?:^| )(?:talked about|learned about|learnt about|read about|discussed|mention|mentioned|mentions|covered|studied|reviewed|membahas|belajar tentang|mempelajari|menyebutkan)(?: the)?$/;
+const TOPIC_INTRO =
+  /(?:^| )(?:talked about|talks about|talk about|talking about|learned about|learnt about|read about|is about|was about|are about|were about|discussed|mention|mentioned|mentions|covered|covers|cover|studied|reviewed|includes|included|include|named|names|liked|likes|like|membahas|belajar tentang|mempelajari|menyebutkan)(?: the)?$/;
+// After a topic introduction, "in" or "of" between two terms still only names them: "It covers
+// glycolysis in the cytoplasm".
+const TOPIC_GAPS = ["in", "of", "with", "inside", "within"];
 
 function namesOnly(text: string, spans: [number, number][]): boolean {
   // Overlapping hits from different ideas count once. Keep multiword terms together.
@@ -1469,7 +1496,8 @@ function namesOnly(text: string, spans: [number, number][]): boolean {
     const topic = TOPIC_INTRO.test(prefix);
     let gaps = named.slice(1).map(([c], i) => text.slice(named[i][1], c).trim().toLowerCase());
     if (topic) gaps = gaps.filter(Boolean).map((gap) => gap.replace(/\bthe\b/g, "").trim());
-    if (gaps.some((gap) => ![",", "+", "and", ", and", ",and", "dan", ", dan"].includes(gap))) {
+    const joins = [",", "+", "and", ", and", ",and", "dan", ", dan", ...(topic ? TOPIC_GAPS : [])];
+    if (gaps.some((gap) => !joins.includes(gap))) {
       onlyEmpty = false;
       continue;
     }

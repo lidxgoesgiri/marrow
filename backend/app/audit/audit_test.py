@@ -528,3 +528,11 @@ def test_sound_alike_spellings_in_a_lesson_from_own_notes_are_read():
     report = audit_recall(pack, "The chlorofil in the leafs absorbs sunlite.", "keyboard", 50)
     assert report.meaning_score == 100
     assert {t.learner_token for t in report.rescued_tokens} == {"chlorofil", "leafs"}
+
+
+def test_a_word_before_a_key_term_is_not_read_as_part_of_it():
+    # "I like glucose" is not a split spelling of glucose: the exact word right after wins.
+    report = audit_recall(
+        find_pack("biology-respiration"), "I like glucose. I like mitochondria.", "keyboard", 60
+    )
+    assert not report.rescued_tokens

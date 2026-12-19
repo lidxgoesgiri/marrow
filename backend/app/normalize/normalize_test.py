@@ -143,6 +143,9 @@ def test_classify_accepts_a_matching_translation():
         # A long sound-alike still needs the right first letter.
         ("sightoplasm", "cytoplasm"),
         ("lawn", "law"),
+        # A short word two letters shorter is another word, not a typo.
+        ("make", "market"),
+        ("take", "takeoff"),
     ],
 )
 def test_classify_rejects_words_that_are_not_the_term(learner, target):

@@ -4565,6 +4565,96 @@
     "inverse"
    ],
    "reviews": 10
+  },
+  {
+   "id": "TF1",
+   "kind": "topic sentences only",
+   "pack": "biology-respiration",
+   "recall": "The chapter covers glucose and oxygen. It covers the mitochondria. It covers ATP and energy. It covers carbon dioxide and water. It covers glycolysis in the cytoplasm.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "TF2",
+   "kind": "topic sentences only",
+   "pack": "biology-respiration",
+   "recall": "My teacher talked about glucose. She also mentioned oxygen. Then she talked about the mitochondria and ATP.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "TF3",
+   "kind": "right: a topic sentence that explains",
+   "pack": "biology-respiration",
+   "recall": "The lesson covers how cells release energy: glucose and oxygen go in, and the mitochondria release most of the energy as ATP.",
+   "meaning": 69,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria",
+    "atp-energy"
+   ],
+   "conflicts": [],
+   "reviews": 4,
+   "flags": []
+  },
+  {
+   "id": "PR1",
+   "kind": "wrong: both increase while voltage is held",
+   "pack": "physics-ohms-law",
+   "recall": "If you increase the resistance while the voltage stays the same, the current increases too.",
+   "meaning": 41,
+   "key_terms_found": [],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 10
+  },
+  {
+   "id": "PR2",
+   "kind": "right: current decreases while voltage is held",
+   "pack": "physics-ohms-law",
+   "recall": "If you increase the resistance while the voltage stays the same, the current decreases.",
+   "meaning": 66,
+   "key_terms_found": [
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "PR3",
+   "kind": "wrong: plus instead of times",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is current plus resistance.",
+   "meaning": 39,
+   "key_terms_found": [],
+   "conflicts": [
+    "ohms-law"
+   ],
+   "reviews": 10
+  },
+  {
+   "id": "BS1",
+   "kind": "wrong: carbon dioxide and water turned into glucose",
+   "pack": "biology-respiration",
+   "recall": "Cells take in carbon dioxide and water and turn them into glucose and oxygen.",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [
+    "inputs",
+    "waste-products"
+   ],
+   "reviews": 10
   }
  ],
  "listed": [
@@ -6652,6 +6742,36 @@
    "answer": "If resistance doubles at fixed voltage, the current is now half as large.",
    "score_after": 60,
    "status_after": "mastered"
+  },
+  {
+   "id": "SA1",
+   "kind": "right: one name answers a which-branch question",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "legislative",
+   "answer": "Congress",
+   "score_after": 29,
+   "status_after": "mastered"
+  },
+  {
+   "id": "SA2",
+   "kind": "right: one misspelled name",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "legislative",
+   "answer": "parliment",
+   "score_after": 29,
+   "status_after": "mastered"
+  },
+  {
+   "id": "SA3",
+   "kind": "wrong: one wrong name",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "legislative",
+   "answer": "Courts",
+   "score_after": 14,
+   "status_after": "blind_spot"
   }
  ],
  "sequences": [

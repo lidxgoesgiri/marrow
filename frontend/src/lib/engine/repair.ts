@@ -251,7 +251,8 @@ export function applyRepairs(
     // A formula counts each letter: "I = V / R".
     const words = answer.answer_text.includes("=") ? tokens : tokens.filter((w) => cpLen(w.norm) >= 2);
     const source = copied(pack, concept, tokens, shown);
-    if (words.length < (fillIn ? 1 : 2)) {
+    // One word fills a blank or names the answer to "Which branch makes the laws?".
+    if (words.length < (fillIn || namesAnswer(pack.id, concept.id) ? 1 : 2)) {
       message = "Write a few words about this idea, then check again.";
     } else if (source) {
       message = source === "hint" ? HINT_COPY_FEEDBACK : COPIED_FEEDBACK;
