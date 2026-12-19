@@ -48,6 +48,9 @@ const RELATION_MARKS = /->|=>|→|=|\+|:/g;
 // Words and marks that only join listed items: "glucose and oxygen and ATP", "glucose + oxygen".
 const LIST_JOINS = new Set("and dan y e or atau o u plus".split(" "));
 const LIST_MARKS = ["+", ":"];
+const EMPTY_PREDICATES = new Set([
+  "are things", "is a thing", "are words", "is a word", "is a phrase", "exist", "are important",
+]);
 // Articles and possessives add no explanation: "the glucose the oxygen" is still a list.
 export const ARTICLES = new Set(
   "a an the this these those my your our their his her its some any si sang para el la los las un una unos unas su sus".split(
@@ -488,6 +491,9 @@ function deniedWords(tokens: Token[], terms: Set<number>): [Set<number>, Map<num
   return [reached, denied];
 }
 
+// A gap can swap the role: "make energy from glucose" does not mean "make glucose".
+const ADJACENT = new Set(["breathe in", "take in", "oxygen out", "make glucose", "build glucose"]);
+
 /** Where `want` begins and ends inside `have`: in order, at most MISCONCEPTION_GAP words between. */
 function starts(want: string[], have: string[]): [number, number][] {
   const found: [number, number][] = [];
@@ -496,7 +502,8 @@ function starts(want: string[], have: string[]): [number, number][] {
     let at = first;
     let ok = true;
     for (const word of want.slice(1)) {
-      const reach = Math.min(at + 2 + MISCONCEPTION_GAP, have.length);
+      const adjacent = ADJACENT.has(`${have[at]} ${word}`);
+      const reach = Math.min(at + 2 + (adjacent ? 0 : MISCONCEPTION_GAP), have.length);
       let next = -1;
       for (let j = at + 1; j < reach; j++) {
         if (have[j] === word) {
@@ -1064,6 +1071,31 @@ export function copiedFromLesson(pack: StudyPack, allTokens: Token[], minTokens 
   return runs(kept).filter((run) => known.has(run)).length >= COPY_RUNS;
 }
 
+// An introduction can hide a long list. A single vague sentence should not erase a real explanation.
+function namesOnly(text: string, spans: [number, number][]): boolean {
+  // Overlapping hits from different ideas count once. Keep multiword terms together.
+  const terms: [number, number][] = [];
+  for (const [start, end] of [...spans].sort(([a], [b]) => a - b)) {
+    const last = terms.at(-1);
+    if (last && start < last[1]) last[1] = Math.max(end, last[1]);
+    else terms.push([start, end]);
+  }
+  let onlyEmpty = true;
+  for (const [left, right] of sentenceSpans(text)) {
+    const named = terms.filter(([a]) => left <= a && a < right);
+    if (!named.length) continue;
+    const gaps = named.slice(1).map(([c], i) => text.slice(named[i][1], c).trim().toLowerCase());
+    if (gaps.some((gap) => ![",", "+", "and", ", and", ",and"].includes(gap))) {
+      onlyEmpty = false;
+      continue;
+    }
+    const tail = text.slice(named.at(-1)![1], right).replace(/[.!?;\n]+$/, "").trim().toLowerCase().replace(/\s+/g, " ");
+    if (named.length >= 5 && (!tail || EMPTY_PREDICATES.has(tail))) return true;
+    if (text.slice(left, named[0][0]).trim() || !EMPTY_PREDICATES.has(tail)) onlyEmpty = false;
+  }
+  return onlyEmpty;
+}
+
 function keywordList(text: string, tokens: Token[], words: Token[], spans: [number, number][]): boolean {
   if (!tokens.length) return false;
   // Joining words and relation marks in everything written: "Notes:" does not explain a list.
@@ -1088,7 +1120,7 @@ function keywordList(text: string, tokens: Token[], words: Token[], spans: [numb
     5 * named >= 4 * words.length &&
     marks.every((mark) => LIST_MARKS.includes(mark)) &&
     glue.every((t) => LIST_JOINS.has(t.norm));
-  return listing || repeating || joined;
+  return listing || repeating || joined || namesOnly(text, spans);
 }
 
 /**

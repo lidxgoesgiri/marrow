@@ -69,6 +69,8 @@ def test_first_recall(case):
     report = audit_recall(pack, case["recall"], "keyboard", 75)
     items = report.concept_results
     assert report.meaning_score == case["meaning"]
+    if "flags" in case:
+        assert report.anti_gaming_flags == case["flags"]
     assert [i.concept_id for i in items if i.status == "mastered"] == case["key_terms_found"]
     assert [i.concept_id for i in items if i.conflict] == case["conflicts"]
     sealed = SealedAudit(pack=pack, lesson_source="bundled", report=report)
