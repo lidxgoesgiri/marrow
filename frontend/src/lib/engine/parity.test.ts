@@ -64,7 +64,7 @@ describe("personas", () => {
       "Marked 6 misspelled or translated words as missing: “mitokndria”, “pwrhouse”, “gluksa”, “0xygen”, “watr” and 1 more.",
     );
     expect(report.tts_summary).toBe(
-      "Marrow found the key terms of 4 of 5 ideas, for a meaning score of 85 percent. " +
+      "Marrow found the key terms of 4 of 5 ideas, for a score of 85 percent. " +
         "A strict spelling grader would give 19 percent. " +
         "Next, answer this question: What happens to glucose in the cytoplasm, before the mitochondria?",
     );

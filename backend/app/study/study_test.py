@@ -50,6 +50,20 @@ def key_terms(pack: StudyPack) -> set[str]:
     return {kt.term for c in pack.concepts for kt in c.key_terms}
 
 
+def practiced(pack: StudyPack, practice: dict) -> list[list]:
+    """Status, score and feedback for each fill-in answer, after a first recall of the notes."""
+    report = audit_recall(pack, practice["recall"], "keyboard", 50)
+    sealed = SealedAudit(pack=pack, lesson_source="learner_notes", report=report)
+    found = []
+    for index, text in practice["answers"]:
+        answer = RepairAnswer(concept_id=pack.concepts[index].id, answer_text=text)
+        repaired, outcomes = apply_repairs(sealed, [answer])
+        found.append(
+            [outcomes[0].status_after, repaired.repair.updated_score, outcomes[0].feedback]
+        )
+    return found
+
+
 def outcome(case: dict) -> dict:
     """What frontend/src/lib/engine/extract-parity.test.ts compares, from the same file."""
     raw = case["raw_text"]
@@ -58,7 +72,7 @@ def outcome(case: dict) -> dict:
         pack, warnings = extract_study_pack(case["title"], raw, case.get("subject"))
     except AppError as error:
         return {"error": error.detail}
-    return {
+    found = {
         "id": pack.id,
         "subject": pack.subject,
         "concepts": [
@@ -68,6 +82,9 @@ def outcome(case: dict) -> dict:
         "links": [link.id for link in pack.causal_links],
         "warnings": warnings,
     }
+    if "practice" in case:
+        found["practice"] = practiced(pack, case["practice"])
+    return found
 
 
 @pytest.mark.parametrize(
@@ -204,9 +221,46 @@ def test_a_pasted_lesson_keeps_verbs_out_of_its_key_terms(pack_id, verbs):
 
 
 def test_terms_named_with_called_are_found():
-    lesson = find_pack("biology-respiration")
-    pack, _ = extract_study_pack(lesson.title, lesson.source_text)
-    assert "glycolysis" in key_terms(pack)
+    notes = (
+        "Green plants make food in a way called photosynthesis. Their green pigment is called "
+        "chlorophyll. Water leaves through tiny pores called stomata."
+    )
+    pack, _ = extract_study_pack("Plants", notes)
+    assert {"photosynthesis", "chlorophyll", "stomata"} <= key_terms(pack)
+
+
+WATER_CYCLE = (
+    "The water cycle is the process that moves water around the Earth. The sun heats water in "
+    "oceans and lakes, and it evaporates to form water vapour. Water vapour rises, cools and "
+    "condenses to form clouds. Water falls back to the land as precipitation, such as rain, snow "
+    "or hail. Some water runs off the land into rivers, and some soaks into the ground to become "
+    "groundwater. Plants release water vapour from their leaves in a process called transpiration."
+)
+
+
+@pytest.mark.parametrize(
+    ("notes", "generic"),
+    [
+        (WATER_CYCLE, {"process", "form", "land"}),
+        (INDONESIAN, {"proses", "hasil"}),
+        ("Fotosintesis menghasilkan glukosa. " + INDONESIAN, {"proses", "hasil"}),
+    ],
+)
+def test_words_for_any_lesson_are_never_key_terms(notes, generic):
+    pack, _ = extract_study_pack("Notes", notes)
+    assert not key_terms(pack) & generic
+
+
+def test_a_verb_after_that_is_not_a_key_term():
+    notes = (
+        "Photosynthesis is the process plants use to make food. It happens in the leaves, mostly "
+        "in cells that contain chlorophyll. Chlorophyll absorbs light energy from the sun. The "
+        "plant takes in carbon dioxide through small holes called stomata. Water is taken up "
+        "from the soil by the roots."
+    )
+    pack, _ = extract_study_pack("Notes", notes)
+    assert "contain" not in key_terms(pack)
+    assert {"leaves", "cells"} <= key_terms(pack)
 
 
 def test_indonesian_notes_get_two_terms_per_idea_and_causal_links():
@@ -235,14 +289,15 @@ CLOZE_NOTES = NOTES.replace(
 )
 
 
-def cloze_idea(pack: StudyPack):
-    return next(c for c in pack.concepts if "by-[blank]" in c.micro_check.prompt)
+def cloze_idea(pack: StudyPack, words: str = "by-product"):
+    return next(c for c in pack.concepts if words in c.micro_check.prompt)
 
 
 def test_a_fill_in_question_gets_a_hint_that_does_not_give_the_answer_away():
     idea = cloze_idea(extract_study_pack("Photosynthesis", CLOZE_NOTES)[0])
-    assert idea.micro_check.prompt.endswith("“[blank] is released into the air as a by-[blank].”")
-    assert idea.micro_check.plain_hint == "The missing words start with “o” and “p”."
+    # "product" of "by-product" names nothing of its own, so it stays in the sentence.
+    assert idea.micro_check.prompt.endswith("“[blank] is released into the air as a by-product.”")
+    assert idea.micro_check.plain_hint == "The missing word starts with “o”."
 
 
 def test_a_fill_in_answer_may_repeat_the_words_around_the_blanks():
@@ -257,7 +312,83 @@ def test_a_fill_in_answer_may_repeat_the_words_around_the_blanks():
     assert practice("Oxygen is released into the air as a by-product.").status_after == "mastered"
     wrong = practice("Carbon dioxide is released into the air.")
     assert wrong.status_after != "mastered"
-    assert "by-product" not in wrong.feedback
+    assert "oxygen" not in wrong.feedback.lower()
+
+
+def practice_on(notes: str, recall: str, words: str, answers: list[str]) -> list[str]:
+    pack, _ = extract_study_pack("Notes", notes)
+    report = audit_recall(pack, recall, "keyboard", 50)
+    sealed = SealedAudit(pack=pack, lesson_source="learner_notes", report=report)
+    idea = cloze_idea(pack, words)
+    return [
+        apply_repairs(sealed, [RepairAnswer(concept_id=idea.id, answer_text=text)])[1][
+            0
+        ].status_after
+        for text in answers
+    ]
+
+
+@pytest.mark.parametrize(
+    ("answer", "status"),
+    [
+        ("oxygen", "mastered"),
+        ("Oxygen is released as a waste gas.", "mastered"),
+        ("oxygn", "mastered"),
+        ("Oksigen dilepaskan ke udara.", "mastered"),
+        ("Glucose is released as a by-product.", "blind_spot"),
+        ("Glucose is released into the air as a by-product.", "blind_spot"),
+        ("Oxygen is not released into the air.", "blind_spot"),
+        ("No oxygen is released into the air.", "blind_spot"),
+    ],
+)
+def test_a_fill_in_answer_needs_its_own_word_in_the_blank(answer, status):
+    assert practice_on(CLOZE_NOTES, "I like plants.", "by-product", [answer]) == [status]
+
+
+PLANT_NOTES = (
+    "Photosynthesis happens in the chloroplasts of plant cells. Chlorophyll, a green pigment, "
+    "absorbs light energy from the sun. The plant takes in carbon dioxide through small pores "
+    "called stomata and water through its roots. Using the light energy, the plant turns carbon "
+    "dioxide and water into glucose, a sugar it uses for food. Oxygen is released into the air "
+    "as a by-product. The glucose can be stored as starch for later."
+)
+
+
+@pytest.mark.parametrize(
+    ("words", "answer", "status"),
+    [
+        # Judge V19: "glucose and water" closed "...and [water] into [glucose]".
+        ("turns carbon dioxide", "glucose and water", "blind_spot"),
+        ("turns carbon dioxide", "water and glucose", "mastered"),
+        (
+            "turns carbon dioxide",
+            "The plant turns carbon dioxide and water into glucose.",
+            "mastered",
+        ),
+        ("happens in the", "chloroplasts photosynthesis", "blind_spot"),
+        ("happens in the", "photosynthesis, chloroplasts", "mastered"),
+        ("pigment, absorbs", "green, chlorophyll", "blind_spot"),
+        ("pigment, absorbs", "chlorophyll and green", "mastered"),
+    ],
+)
+def test_a_list_of_the_missing_words_fills_the_blanks_in_order(words, answer, status):
+    assert practice_on(PLANT_NOTES, "I like plants.", words, [answer]) == [status]
+
+
+def test_each_blank_needs_its_own_term_even_after_a_first_recall_that_named_one():
+    # The first recall names chlorophyll; the practice answer alone must still fill both blanks.
+    statuses = practice_on(
+        NOTES,
+        "Chlorophyll is green.",
+        "captures the sunlight",
+        [
+            "Chlorophyll in the roots captures the sunlight.",
+            "Leaves in the chlorophyll captures the sunlight.",
+            "chlorophyll, leaves",
+            "Chlorophyll in the leavs captures the sunlight.",
+        ],
+    )
+    assert statuses == ["partial", "partial", "mastered", "mastered"]
 
 
 def test_notes_past_the_paste_limit_are_left_out_with_a_warning():

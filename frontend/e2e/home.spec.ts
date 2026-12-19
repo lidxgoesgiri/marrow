@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import biology from "../src/lib/demo/data/packs/biology_respiration.json";
 
 test("the hero widget grades all three sample learners and the language pill switches", async ({ page }) => {
   await page.goto("/");
@@ -6,6 +7,7 @@ test("the hero widget grades all three sample learners and the language pill swi
   await expect(widget.getByRole("button", { name: "Maya" })).toHaveAttribute("aria-pressed", "true");
   await expect(widget.getByText("19%", { exact: true })).toBeVisible();
   await expect(widget.getByText("85%", { exact: true })).toBeVisible();
+  await expect(widget.getByText(/Marrow does not check every step/)).toBeVisible();
 
   await widget.getByRole("button", { name: "Budi" }).click();
   await expect(widget.getByRole("button", { name: "Budi" })).toHaveAttribute("aria-pressed", "true");
@@ -20,6 +22,7 @@ test("the hero widget grades all three sample learners and the language pill swi
   await langButton.click();
   await expect(page.getByRole("button", { name: /^ID, ganti bahasa/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Ingatan Sam tentang kewarganegaraan" })).toBeVisible();
+  await expect(page.getByText(/Marrow tidak memeriksa setiap langkah/)).toBeVisible();
   await page.getByRole("button", { name: /^ID, ganti bahasa/ }).click();
   await expect(page.getByRole("button", { name: /^EN, switch language/ })).toBeVisible();
 });
@@ -74,4 +77,19 @@ test("pages load under the production security policy without violations", async
     await page.waitForLoadState("networkidle");
   }
   expect(blocked).toEqual([]);
+});
+
+test("a lesson pasted into the hero widget gets a reason, not a silent 0%", async ({ page }) => {
+  await page.goto("/");
+  const widget = page.locator("section", { has: page.getByRole("group", { name: "Choose a sample learner" }) }).last();
+  await expect(widget.getByText(/word for word/)).toHaveCount(0);
+  await widget.getByRole("button", { name: "Edit this text to test live" }).click();
+  await widget.getByRole("textbox").fill(biology.source_text);
+  await expect(
+    widget.getByText("Your recall matches the lesson text word for word. Close the notes and use your own words.", {
+      exact: true,
+    }),
+  ).toBeVisible();
+  await expect(widget.getByText("Not scored yet: read the note below.")).toHaveCount(2);
+  await expect(widget.getByRole("status")).toContainText("word for word", { timeout: 5000 });
 });

@@ -38,7 +38,7 @@ test("opening the samples saves nothing, an own session is saved, and the wipe e
   await page.getByRole("button", { name: /Load a sample recall/ }).click();
   await page.getByRole("button", { name: "Next: rate your confidence" }).click();
   await page.getByRole("button", { name: "I don’t know (50%)" }).click();
-  await page.getByRole("button", { name: "Check my understanding" }).click();
+  await page.getByRole("button", { name: "Check my recall" }).click();
   await expect(page.getByRole("heading", { name: "Two grades for the same answer" })).toBeVisible();
   await page.goto("/review");
   await expect(page.getByRole("heading", { name: "Saved sessions (1)" })).toBeVisible();

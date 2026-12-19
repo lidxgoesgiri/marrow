@@ -23,6 +23,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { personas } from "@/lib/engine";
 import { contentTokens, cpLen, tokenize } from "@/lib/engine/normalize";
+import { unsureWords } from "@/lib/engine/semantic";
 import { useT } from "@/lib/i18n";
 import { useDictationSupported } from "@/lib/speech";
 
@@ -37,6 +38,13 @@ export function meaningWords(text: string) {
   return contentTokens(tokenize(text)).filter((w) => cpLen(w.norm) >= 2).length;
 }
 
+/** Every word says "I don't remember", read the way the grader reads it: nothing to grade yet. */
+export function onlyUnsure(text: string) {
+  const tokens = tokenize(text);
+  const unsure = unsureWords(tokens);
+  return tokens.length > 0 && tokens.every((t) => unsure.has(t.start));
+}
+
 export function StepRecall({
   lesson,
   text,
@@ -46,6 +54,7 @@ export function StepRecall({
   hideSpelling,
   onHideSpelling,
   tooShort,
+  unsure,
   textRef,
   photoReading,
   onPhotoReading,
@@ -59,6 +68,8 @@ export function StepRecall({
   onHideSpelling: (on: boolean) => void;
   /** The recall was too short to go on. */
   tooShort: boolean;
+  /** The recall only says the learner does not remember. */
+  unsure: boolean;
   textRef: RefObject<HTMLTextAreaElement | null>;
   photoReading: boolean;
   onPhotoReading: (reading: boolean) => void;
@@ -74,15 +85,17 @@ export function StepRecall({
   const short = t.studio.recall.tooShort;
   const error = !tooShort
     ? null
-    : method === "paper_photo"
-      ? short.photo
-      : method === "voice"
-        ? voiceSupported
-          ? short.voice
-          : short.voiceUnsupported
-        : sample
-          ? short.keyboardSample
-          : short.keyboard;
+    : unsure
+      ? t.studio.recall.unsure
+      : method === "paper_photo"
+        ? short.photo
+        : method === "voice"
+          ? voiceSupported
+            ? short.voice
+            : short.voiceUnsupported
+          : sample
+            ? short.keyboardSample
+            : short.keyboard;
 
   return (
     <div className="grid gap-6">

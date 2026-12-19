@@ -4,10 +4,14 @@ from datetime import UTC, date, datetime
 import pytest
 
 from app.audit.envelope import SealedAudit, seal
+from app.audit.semantic_engine import grade
 from app.audit.service import audit_recall
-from app.demo.catalog import find_pack
+from app.demo.catalog import find_pack, study_packs
 from app.export.html_proof import build_proof_html
+from app.normalize.tokenizer import tokenize
+from app.repair.relations import relation_verdict
 from app.repair.service import spaced_reviews
+from app.study.model import ConceptNode, KeyTerm, MicroCheck, StudyPack
 from app.testkit.fixtures import tiny_pack
 
 
@@ -17,6 +21,43 @@ def run(text: str, jol: int = 50):
 
 def concept(report, concept_id):
     return next(c for c in report.concept_results if c.concept_id == concept_id)
+
+
+@pytest.mark.parametrize(
+    "phrase",
+    [
+        "do not understand",
+        "don’t understand",
+        "dont understand",
+        "no clue",
+        "tidak mengerti",
+        "belum paham",
+        "kurang paham",
+        "nggak ngerti",
+        "gak ngerti",
+    ],
+)
+def test_unsure_clause_earns_nothing_but_the_explanation_after_but_counts(phrase):
+    text = f"I {phrase} glucose and oxygen, but the mitochondria release energy."
+    report = run(text)
+    assert concept(report, "inputs").status == "blind_spot"
+    assert concept(report, "mitochondria").status == "mastered"
+
+
+def test_contractions_and_sound_alikes_keep_correct_statements():
+    text = "This stops won branch from becoming two powerful."
+    report = audit_recall(find_pack("civics-checks-balances"), text, "keyboard", 75)
+    assert concept(report, "purpose").status == "mastered"
+    physics = find_pack("physics-ohms-law")
+    text = "Resistance doesn't speed up the current, it slows it down."
+    report = audit_recall(physics, text, "keyboard", 75)
+    assert concept(report, "resistance").status == "mastered"
+    text = (
+        "Ohm's law says voltage equals current multiplied by resistance. Current is a flow of "
+        "charge. Voltage is the push. Resistance slows the current down. Higher resistance "
+        "means lower current."
+    )
+    assert audit_recall(physics, text, "keyboard", 75).meaning_score == 100
 
 
 def test_correct_spelling_scores_the_same_on_both_graders():
@@ -366,3 +407,124 @@ def test_calibration_neither_praises_a_paste_nor_claims_ideas_that_were_missed()
 def test_a_short_indonesian_sentence_with_a_verb_is_not_a_keyword_list():
     text = "DPR membuat undang-undang dan presiden menjalankan undang-undang."
     assert audit("civics-checks-balances", text).anti_gaming_flags == []
+
+
+CIVICS = "civics-checks-balances"
+
+
+def test_key_terms_from_different_sentences_earn_partial_credit():
+    report = audit(BIOLOGY, "The energy comes from our food. ATP is a molecule in the cell.")
+    atp = concept(report, "atp-energy")
+    assert atp.status == "partial" and len(atp.matched_terms) == 1
+    # A sentence that points back or adds to the one before goes on with it.
+    report = audit(BIOLOGY, "The mitochondria release energy. It is stored as ATP.")
+    assert concept(report, "atp-energy").status == "mastered"
+    report = audit(BIOLOGY, "The cell takes in glucose. Oxygen is also taken in.")
+    assert concept(report, "inputs").status == "mastered"
+
+
+def test_a_recall_that_negates_every_idea_earns_nothing():
+    text = (
+        "Glucose and oxygen do not go in. Mitochondria do not release energy. Energy is not "
+        "stored as ATP. Carbon dioxide and water are not waste. Glycolysis does not split "
+        "glucose in the cytoplasm."
+    )
+    report = audit(BIOLOGY, text)
+    assert report.meaning_score == report.rigid_baseline.score == 0
+    assert all(item.conflict for item in report.concept_results)
+
+
+def test_a_negation_takes_back_the_rest_of_its_statement_only():
+    report = audit(BIOLOGY, "Mitochondria never release energy. The cell gets ATP somehow.")
+    assert concept(report, "atp-energy").status != "mastered"
+    report = audit(PHYSICS, "Resistance does not block current completely, it just reduces it.")
+    assert concept(report, "resistance").status == "mastered"
+    assert not any(item.conflict for item in report.concept_results)
+    report = audit(CIVICS, "The president, not Congress, carries out the laws.")
+    assert not any(item.conflict for item in report.concept_results)
+    # "Without" turns a negation back: the cell needs both.
+    report = audit(BIOLOGY, "Cells cannot live without glucose and oxygen.")
+    assert concept(report, "inputs").matched_terms == ["glucose", "oxygen"]
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Checks and balances make sure the president is not too powerful.",
+        "Setiap cabang membatasi cabang lain supaya tidak ada yang terlalu berkuasa.",
+        "Each branch can check the others so no branch gets to powerful.",
+    ],
+)
+def test_an_idea_stated_with_a_negation_keeps_its_credit(text):
+    assert concept(audit(CIVICS, text), "purpose").status == "mastered"
+
+
+def test_to_is_only_read_as_too_after_a_linking_verb():
+    report = audit(CIVICS, "Checks and balances give more power to powerful people in charge.")
+    assert concept(report, "purpose").status == "blind_spot"
+
+
+def test_a_sentence_against_the_practice_rule_is_a_conflict():
+    report = audit(BIOLOGY, "Glycolysis happens in the mitochondria and makes oxygen.")
+    assert concept(report, "mitochondria").conflict
+    # Read statement by statement: Congress makes the laws, the president carries them out.
+    sam = "Congress makes the laws and the president carries them out every day."
+    assert concept(audit(CIVICS, sam), "executive").status == "mastered"
+    assert not concept(audit(CIVICS, sam), "executive").conflict
+
+
+def test_no_bundled_rule_calls_the_lesson_own_statement_of_an_idea_a_contradiction():
+    # A first-recall conflict comes only from an "against" verdict, so the label must never get one.
+    for pack in study_packs():
+        for idea in pack.concepts:
+            tokens = tokenize(idea.label)
+            graded = grade(pack, idea.label, tokens, "marrow").concepts
+            verdict = relation_verdict(pack.id, idea.id, list(graded), tokens, idea.label)
+            assert verdict != "against", (pack.id, idea.id)
+
+
+def test_lowering_both_sides_is_a_backwards_relationship_not_a_keyword_list():
+    text = (
+        "Current is a flow of charge. Voltage pushes the current along. Lowering the resistance "
+        "lowers the current. Voltage equals current times resistance."
+    )
+    report = audit(PHYSICS, text)
+    assert concept(report, "inverse").conflict
+    assert report.anti_gaming_flags == []
+    assert concept(report, "ohms-law").status == "mastered"
+
+
+def test_wrong_statements_with_the_right_key_terms_earn_nothing():
+    text = (
+        "Carbon dioxide and water go into the cell as food. Glucose and oxygen are the waste that "
+        "we breathe out. The mitochondria store the energy as glucose. ATP is a waste gas. "
+        "Glycolysis happens in the mitochondria and makes oxygen."
+    )
+    report = audit(BIOLOGY, text)
+    assert report.meaning_score == 0
+    assert all(item.conflict for item in report.concept_results)
+
+
+def test_sound_alike_spellings_in_a_lesson_from_own_notes_are_read():
+    pack = StudyPack(
+        id="own-photosynthesis",
+        title="Photosynthesis",
+        subject="Biology",
+        reading_level="Grade 8",
+        source_text="Chlorophyll in the leaves absorbs sunlight.",
+        concepts=[
+            ConceptNode(
+                id="chlorophyll",
+                label="Chlorophyll in the leaves absorbs sunlight",
+                plain_definition="Chlorophyll in the leaves absorbs sunlight.",
+                weight=1,
+                key_terms=[KeyTerm(term="chlorophyll"), KeyTerm(term="leaves")],
+                micro_check=MicroCheck(
+                    prompt="What absorbs sunlight?", plain_hint="Chlorophyll in the leaves."
+                ),
+            )
+        ],
+    )
+    report = audit_recall(pack, "The chlorofil in the leafs absorbs sunlite.", "keyboard", 50)
+    assert report.meaning_score == 100
+    assert {t.learner_token for t in report.rescued_tokens} == {"chlorofil", "leafs"}

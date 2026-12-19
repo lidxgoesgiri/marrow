@@ -12,6 +12,7 @@ import {
   pySplit,
   pyStrip,
   sentenceSpans,
+  stem,
   termKey,
   tokenize,
   translate,
@@ -29,7 +30,9 @@ const TERMS_PER_CONCEPT = 2;
 // A line this long that goes on in lowercase was cut at the page edge, as in text from a PDF.
 const WRAP_WIDTH = 50;
 export const BLANK = "[blank]";
-// Everyday words that make weak key terms even though they are not function words.
+// Everyday words that make weak key terms even though they are not function words, and words
+// for any lesson's parts and steps, which name no idea of their own: the "process" in "a process
+// called transpiration", the "product" in "by-product" (English, Indonesian, Spanish).
 const WEAK_WORDS = new Set(
   `across always another around away back became become becomes becoming best better big came
   come comes day days different done each even every example first found give given gives going
@@ -37,7 +40,15 @@ const WEAK_WORDS = new Set(
   made main make makes many means more most much need needs new next now number often old one
   other others part parts people place put said see seen several show shows side small something
   sometimes start still take takes think three time times today together turn turns two up use
-  used uses using want ways within without work works year years`.split(/\s+/),
+  used uses using want ways within without work works year years
+  amount amounts area areas basic form forms formed forming kind kinds land material materials
+  molecule molecules process processes product products result results stage stages step steps
+  substance substances type types
+  almost especially finally mainly mostly nearly partly quickly slowly usually
+  bagian bahan bentuk berbentuk biasanya cara daratan hal hasil jenis jumlah langkah macam
+  membentuk molekul proses sebagian tahap tahapan terbentuk terutama zat
+  cantidad etapa etapas forma formas molecula moleculas paso pasos proceso procesos producto
+  productos resultado resultados sustancia tipo tipos`.split(/\s+/),
 );
 // Words a noun comes after (English, Indonesian, Spanish). Not "to": in notes it is mostly
 // followed by a verb ("to move").
@@ -111,9 +122,11 @@ function candidates(sentence: string): [string, string][] {
   const nounLike: boolean[] = [];
   tokens.forEach((token, i) => {
     const gap = i ? sentence.slice(tokens[i - 1].end, token.start) : "";
+    const cue = i ? tokens[i - 1].norm : "";
     nounLike.push(
       i === 0 ||
-        NOUN_CUES.has(tokens[i - 1].norm) ||
+        // "That" right after a noun starts a verb: "cells that contain chlorophyll".
+        (NOUN_CUES.has(cue) && !(cue === "that" && i >= 2 && nounLike[i - 2])) ||
         [":", ";", "("].some((m) => gap.includes(m)) ||
         // After a comma only in a list of nouns: not in "to move, grow, and repair".
         (gap.includes(",") && nounLike[i - 1]),
@@ -145,21 +158,50 @@ function lines(rawText: string): string {
   return parts.join("");
 }
 
+/** The tokens each blank hides: key-term words, words side by side sharing one blank. */
+function blanks(sentence: string, tokens: Token[], hidden: { has(word: string): boolean }): number[][] {
+  const found: number[][] = [];
+  for (const [i, token] of tokens.entries()) {
+    if (!hidden.has(token.stem)) continue;
+    const last = found.at(-1);
+    if (last && pyIsSpace(sentence.slice(tokens[last[last.length - 1]].end, token.start))) last.push(i);
+    else found.push([i]);
+  }
+  return found;
+}
+
 /** The sentence with each key-term word shown as a blank; words side by side share one. */
 function gapped(sentence: string, keys: string[]): [string, string[]] {
-  const hidden = new Set(keys.flatMap((key) => pySplit(key)));
+  const tokens = tokenize(sentence);
   let out = "";
   const letters: string[] = [];
   let end = 0;
-  for (const token of tokenize(sentence)) {
-    if (!hidden.has(token.stem)) continue;
-    if (!(out && pyIsSpace(sentence.slice(end, token.start)))) {
-      out += sentence.slice(end, token.start) + BLANK;
-      letters.push(cpHead(token.norm, 1));
-    }
-    end = token.end;
+  for (const blank of blanks(sentence, tokens, new Set(keys.flatMap((key) => pySplit(key))))) {
+    out += sentence.slice(end, tokens[blank[0]].start) + BLANK;
+    letters.push(cpHead(tokens[blank[0]].norm, 1));
+    end = tokens[blank[blank.length - 1]].end;
   }
   return [out + sentence.slice(end), letters];
+}
+
+/**
+ * Each blank of a fill-in question from notes: the word before it and the word after it (null at
+ * either end of the sentence), and the key terms it hides.
+ */
+export function fillInBlanks(concept: ConceptNode): [string | null, string | null, string[]][] {
+  const sentence = concept.plain_definition;
+  const tokens = tokenize(sentence);
+  const hidden = new Map<string, string>();
+  for (const kt of concept.key_terms) for (const word of pySplit(kt.term)) hidden.set(stem(word), kt.term);
+  return blanks(sentence, tokens, hidden).map((blank) => {
+    const first = blank[0];
+    const last = blank[blank.length - 1];
+    return [
+      first ? tokens[first - 1].norm : null,
+      last + 1 < tokens.length ? tokens[last + 1].norm : null,
+      [...new Set(blank.map((i) => hidden.get(tokens[i].stem)!))],
+    ];
+  });
 }
 
 /** A hint for a fill-in question that leaves the answer to the learner. */

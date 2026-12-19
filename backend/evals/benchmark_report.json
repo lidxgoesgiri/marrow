@@ -1,28 +1,28 @@
 {
-  "rules_version": "marrow-v1.7",
+  "rules_version": "marrow-v1.8",
   "summary": {
-    "cases": 35,
-    "passed": 35,
+    "cases": 40,
+    "passed": 40,
     "anti_gaming_false_passes": 0
   },
   "suites": [
     {
       "suite": "dyslexia_phonetic",
       "label": "Dyslexia: spelling by sound",
-      "cases": 4,
-      "passed": 4,
-      "mean_rigid": 17,
-      "mean_meaning": 89.8,
-      "mean_delta": 72.8
+      "cases": 5,
+      "passed": 5,
+      "mean_rigid": 20.2,
+      "mean_meaning": 89.6,
+      "mean_delta": 69.4
     },
     {
       "suite": "dysgraphia_ocr_noise",
       "label": "Dysgraphia: handwriting read by OCR",
       "cases": 3,
       "passed": 3,
-      "mean_rigid": 43.7,
-      "mean_meaning": 92.3,
-      "mean_delta": 48.7
+      "mean_rigid": 48,
+      "mean_meaning": 89.3,
+      "mean_delta": 41.3
     },
     {
       "suite": "esl_codeswitch",
@@ -36,11 +36,11 @@
     {
       "suite": "partial_understanding",
       "label": "Correct spelling, missing or backwards ideas: no over-credit",
-      "cases": 11,
-      "passed": 11,
-      "mean_rigid": 43.4,
-      "mean_meaning": 45.7,
-      "mean_delta": 2.4
+      "cases": 15,
+      "passed": 15,
+      "mean_rigid": 35,
+      "mean_meaning": 36.7,
+      "mean_delta": 1.7
     },
     {
       "suite": "anti_gaming",
@@ -173,9 +173,9 @@
       "study_pack_id": "physics-ohms-law",
       "channel": "keyboard",
       "recall_text": "voltige is the push that drivs the curent. resistanse slos the curent down. V = I x R so if resistanse gos up the curent gos down.",
-      "rigid_score": 23,
+      "rigid_score": 42,
       "meaning_score": 89,
-      "fairness_recovery_delta": 66,
+      "fairness_recovery_delta": 47,
       "concept_status": {
         "current": "partial",
         "voltage": "mastered",
@@ -305,6 +305,75 @@
       "problems": []
     },
     {
+      "id": "dys-civics-endings",
+      "suite": "dyslexia_phonetic",
+      "study_pack_id": "civics-checks-balances",
+      "channel": "keyboard",
+      "recall_text": "Power is split into three branshes. Congres makes the lawz. The presedent carrys out the lawz. The cort decides what the lawz mean. Each branch can chek the others so no branch gets to powerful.",
+      "rigid_score": 14,
+      "meaning_score": 89,
+      "fairness_recovery_delta": 75,
+      "concept_status": {
+        "three-branches": "mastered",
+        "legislative": "mastered",
+        "executive": "mastered",
+        "judicial": "mastered",
+        "checks": "partial",
+        "purpose": "mastered"
+      },
+      "blind_spot_ids": [],
+      "rescued_tokens": [
+        [
+          "branshes",
+          "branches",
+          "edit_distance"
+        ],
+        [
+          "Congres",
+          "congress",
+          "edit_distance"
+        ],
+        [
+          "makes the lawz",
+          "makes laws",
+          "phonetic_match"
+        ],
+        [
+          "presedent",
+          "president",
+          "phonetic_match"
+        ],
+        [
+          "cort",
+          "courts",
+          "edit_distance"
+        ],
+        [
+          "lawz mean",
+          "laws mean",
+          "phonetic_match"
+        ],
+        [
+          "chek",
+          "checks",
+          "edit_distance"
+        ],
+        [
+          "to powerful",
+          "too powerful",
+          "phonetic_match"
+        ]
+      ],
+      "anti_gaming_flags": [],
+      "expect": {
+        "min_meaning": 75,
+        "min_delta": 30,
+        "blind_spots": []
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
       "id": "ocr-bio",
       "suite": "dysgraphia_ocr_noise",
       "study_pack_id": "biology-respiration",
@@ -357,9 +426,9 @@
       "study_pack_id": "physics-ohms-law",
       "channel": "paper_photo",
       "recall_text": "v0ltage is the push. curr ent is the f1ow of charge. resistance s1ows it. V = I x R.",
-      "rigid_score": 43,
-      "meaning_score": 92,
-      "fairness_recovery_delta": 49,
+      "rigid_score": 56,
+      "meaning_score": 83,
+      "fairness_recovery_delta": 27,
       "concept_status": {
         "current": "mastered",
         "voltage": "mastered",
@@ -1003,17 +1072,18 @@
       "study_pack_id": "physics-ohms-law",
       "channel": "keyboard",
       "recall_text": "Voltage is not the push and current is not a flow of electrons. Resistance does not slow the current.",
-      "rigid_score": 47,
-      "meaning_score": 47,
+      "rigid_score": 21,
+      "meaning_score": 21,
       "fairness_recovery_delta": 0,
       "concept_status": {
-        "current": "partial",
+        "current": "blind_spot",
         "voltage": "blind_spot",
         "resistance": "blind_spot",
         "ohms-law": "partial",
         "inverse": "partial"
       },
       "blind_spot_ids": [
+        "current",
         "voltage",
         "resistance"
       ],
@@ -1021,10 +1091,156 @@
       "anti_gaming_flags": [],
       "expect": {
         "blind_spots": [
+          "current",
           "voltage",
           "resistance"
         ],
         "max_meaning": 63
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "wrong-bio-right-terms",
+      "suite": "partial_understanding",
+      "study_pack_id": "biology-respiration",
+      "channel": "keyboard",
+      "recall_text": "Carbon dioxide and water go into the cell as food. Glucose and oxygen are the waste that we breathe out. The mitochondria store the energy as glucose. ATP is a waste gas. Glycolysis happens in the mitochondria and makes oxygen.",
+      "rigid_score": 0,
+      "meaning_score": 0,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "inputs": "blind_spot",
+        "mitochondria": "blind_spot",
+        "atp-energy": "blind_spot",
+        "waste-products": "blind_spot",
+        "glycolysis": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "inputs",
+        "mitochondria",
+        "atp-energy",
+        "waste-products",
+        "glycolysis"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [],
+      "expect": {
+        "blind_spots": [
+          "inputs",
+          "mitochondria",
+          "atp-energy",
+          "waste-products",
+          "glycolysis"
+        ],
+        "max_meaning": 15
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "negated-bio-every-idea",
+      "suite": "partial_understanding",
+      "study_pack_id": "biology-respiration",
+      "channel": "keyboard",
+      "recall_text": "Glucose and oxygen do not go in. Mitochondria do not release energy. Energy is not stored as ATP. Carbon dioxide and water are not waste. Glycolysis does not split glucose in the cytoplasm.",
+      "rigid_score": 0,
+      "meaning_score": 0,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "inputs": "blind_spot",
+        "mitochondria": "blind_spot",
+        "atp-energy": "blind_spot",
+        "waste-products": "blind_spot",
+        "glycolysis": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "inputs",
+        "mitochondria",
+        "atp-energy",
+        "waste-products",
+        "glycolysis"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [],
+      "expect": {
+        "blind_spots": [
+          "inputs",
+          "mitochondria",
+          "atp-energy",
+          "waste-products",
+          "glycolysis"
+        ],
+        "max_meaning": 15
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "wrong-civics-right-terms",
+      "suite": "partial_understanding",
+      "study_pack_id": "civics-checks-balances",
+      "channel": "keyboard",
+      "recall_text": "Power is held by one branch only. The president makes the laws. Congress carries out the laws. The army interprets the laws. No branch can check the others, so the president becomes too powerful.",
+      "rigid_score": 7,
+      "meaning_score": 7,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "three-branches": "blind_spot",
+        "legislative": "blind_spot",
+        "executive": "blind_spot",
+        "judicial": "partial",
+        "checks": "blind_spot",
+        "purpose": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "three-branches",
+        "legislative",
+        "executive",
+        "checks",
+        "purpose"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [],
+      "expect": {
+        "blind_spots": [
+          "three-branches",
+          "legislative",
+          "executive",
+          "checks",
+          "purpose"
+        ],
+        "max_meaning": 15
+      },
+      "passed": true,
+      "problems": []
+    },
+    {
+      "id": "backwards-physics-lowering",
+      "suite": "partial_understanding",
+      "study_pack_id": "physics-ohms-law",
+      "channel": "keyboard",
+      "recall_text": "Current is a flow of charge. Voltage pushes the current along. Lowering the resistance lowers the current. Voltage equals current times resistance.",
+      "rigid_score": 67,
+      "meaning_score": 67,
+      "fairness_recovery_delta": 0,
+      "concept_status": {
+        "current": "mastered",
+        "voltage": "mastered",
+        "resistance": "partial",
+        "ohms-law": "mastered",
+        "inverse": "blind_spot"
+      },
+      "blind_spot_ids": [
+        "inverse"
+      ],
+      "rescued_tokens": [],
+      "anti_gaming_flags": [],
+      "expect": {
+        "blind_spots": [
+          "inverse"
+        ],
+        "max_meaning": 70
       },
       "passed": true,
       "problems": []

@@ -10,12 +10,18 @@ import {
   osaDistance,
   sentenceSpans,
   skeleton,
+  soundsLike,
   stem,
   tokenize,
   translate,
 } from "./normalize";
 
 describe("normalize", () => {
+  it("drops contraction fragments but keeps won and Ohm's law", () => {
+    const text = "don't isn’t won't can’t didn't doesn’t won Ohm's law";
+    expect(contentTokens(tokenize(text)).map((t) => t.norm)).toEqual(["won", "ohm", "law"]);
+  });
+
   it("folds diacritics and keeps the original offsets", () => {
     const text = "Oxígeno + CO₂";
     const tokens = tokenize(text);
@@ -90,9 +96,24 @@ describe("normalize", () => {
     ["mitokndria", "mitochondria", "phonetic_match"],
     ["gucose", "glucose", "edit_distance"],
     ["lgucose", "glucose", "edit_distance"],
+    // Sound-alike plurals, "f" for "ph", and long words spelled by sound.
+    ["lawz", "law", "phonetic_match"],
+    ["lawes", "law", "phonetic_match"],
+    ["leaf", "leave", "phonetic_match"],
+    // The same sound, another word.
+    ["brake", "break", "phonetic_match"],
+    ["fizic", "physic", "phonetic_match"],
+    ["chlorofil", "chlorophyll", "phonetic_match"],
+    ["mytokondreea", "mitochondria", "phonetic_match"],
+    ["graf", "graph", "edit_distance"],
   ])("classifies %s as %s: %s", (learner, target, reason) =>
     expect(classify(learner, target)).toBe(reason),
   );
+
+  it("drops a w that ends a vowel from the sound skeleton", () => {
+    expect(skeleton("glukows")).toBe(skeleton("glucose"));
+    expect(skeleton("pwrhouse")).toBe(skeleton("powerhouse"));
+  });
 
   it("accepts a matching translation", () => {
     expect(classify("agua", "water", "water")).toBe("bilingual_codeswitch");
@@ -104,7 +125,35 @@ describe("normalize", () => {
     ["banana", "glucose"],
     ["o", "oxygen"],
     ["increase", "decrease"],
+    // A long sound-alike still needs the right first letter.
+    ["sightoplasm", "cytoplasm"],
+    ["lawn", "law"],
   ])("rejects %s as %s", (learner, target) => expect(classify(learner, target)).toBeNull());
+
+  it.each([
+    ["it brakes into too peices", "too", "two"],
+    ["it gets split into to pyruvate", "to", "two"],
+    ["it splits to pieces", "to", "two"],
+    ["no branch gets to powerful", "to", "too"],
+    ["This stops won branch from becoming two powerful.", "won", "one"],
+    ["This stops won branch from becoming two powerful.", "two", "too"],
+    ["They won a prize", "won", null],
+    ["They won’t branch out", "won", null],
+    ["It becomes two molecules", "two", null],
+    ["one branch geting to powerful", "to", "too"],
+    // A preposition, a word "too" does not go with, or a count of something else.
+    ["glucose goes to the cells", "to", null],
+    ["glucose is converted to pyruvate", "to", null],
+    ["power goes to powerful people", "to", null],
+    ["power going to powerful people", "to", null],
+    ["no branch gets to vote", "to", null],
+    ["no branch gets too powerful", "too", null],
+    ["too much power", "too", null],
+  ])("reads %s with %s as %s", (text, word, read) => {
+    const tokens = tokenize(text);
+    const i = tokens.findIndex((t) => t.norm === word);
+    expect(soundsLike(tokens, i, (after) => after.norm === "powerful")).toBe(read);
+  });
 });
 
 const tiny: StudyPack = {
@@ -166,6 +215,12 @@ const tiny: StudyPack = {
 const run = (text: string, jol = 50) => auditRecall(tiny, text, "keyboard", jol);
 
 describe("audit", () => {
+  it("keeps the explanation after an unsure clause", () => {
+    const report = run("I don’t understand glucose and oxygen, but the mitochondria release energy.");
+    expect(report.concept_results.find((c) => c.concept_id === "inputs")?.status).toBe("blind_spot");
+    expect(report.concept_results.find((c) => c.concept_id === "mitochondria")?.status).toBe("mastered");
+  });
+
   it("scores correct spelling the same on both graders", () => {
     const report = run(
       "Cells take glucose and oxygen to the mitochondria, which leave carbon dioxide and water.",
@@ -278,12 +333,13 @@ describe("extractStudyPack", () => {
     "Oxygen is released as a waste product, so plants give us the oxygen we breathe.",
     "Oxygen is released into the air as a by-product.",
   );
-  const clozeIdea = (pack: StudyPack) => pack.concepts.find((c) => c.micro_check.prompt.includes("by-[blank]"))!;
+  const clozeIdea = (pack: StudyPack) => pack.concepts.find((c) => c.micro_check.prompt.includes("by-product"))!;
 
   it("gives a fill-in question a hint that does not give the answer away", () => {
     const idea = clozeIdea(extractStudyPack("Photosynthesis", CLOZE_NOTES).pack);
-    expect(idea.micro_check.prompt.endsWith("“[blank] is released into the air as a by-[blank].”")).toBe(true);
-    expect(idea.micro_check.plain_hint).toBe("The missing words start with “o” and “p”.");
+    // "product" of "by-product" names nothing of its own, so it stays in the sentence.
+    expect(idea.micro_check.prompt.endsWith("“[blank] is released into the air as a by-product.”")).toBe(true);
+    expect(idea.micro_check.plain_hint).toBe("The missing word starts with “o”.");
   });
 
   it("lets a fill-in answer repeat the words around the blanks", () => {
@@ -300,7 +356,7 @@ describe("extractStudyPack", () => {
     expect(practice("Oxygen is released into the air as a by-product.").status_after).toBe("mastered");
     const wrong = practice("Carbon dioxide is released into the air.");
     expect(wrong.status_after).not.toBe("mastered");
-    expect(wrong.feedback).not.toContain("by-product");
+    expect(wrong.feedback.toLowerCase()).not.toContain("oxygen");
   });
 
   it("builds the same pack as the backend", () => {
@@ -476,5 +532,106 @@ describe("honest feedback", () => {
     ]);
     expect(outcomes[0].status_after).toBe("blind_spot");
     expect(outcomes[0].feedback).toMatch(/^Check this idea/);
+  });
+});
+
+describe("an idea counts only where the recall states it", () => {
+  const physics = findPack("physics-ohms-law")!;
+  const biology = findPack("biology-respiration")!;
+  const civics = findPack("civics-checks-balances")!;
+  const audit = (pack: StudyPack, text: string) => auditRecall(pack, text, "keyboard", 50);
+  const idea = (pack: StudyPack, text: string, id: string) =>
+    audit(pack, text).concept_results.find((c) => c.concept_id === id)!;
+
+  it("gives key terms from different sentences partial credit, unless a sentence points back", () => {
+    const atp = idea(biology, "The energy comes from our food. ATP is a molecule in the cell.", "atp-energy");
+    expect([atp.status, atp.matched_terms.length]).toEqual(["partial", 1]);
+    expect(idea(biology, "The mitochondria release energy. It is stored as ATP.", "atp-energy").status).toBe(
+      "mastered",
+    );
+    expect(idea(biology, "The cell takes in glucose. Oxygen is also taken in.", "inputs").status).toBe("mastered");
+  });
+
+  it("gives a recall that negates every idea nothing", () => {
+    const report = audit(
+      biology,
+      "Glucose and oxygen do not go in. Mitochondria do not release energy. Energy is not stored as ATP. " +
+        "Carbon dioxide and water are not waste. Glycolysis does not split glucose in the cytoplasm.",
+    );
+    expect([report.meaning_score, report.rigid_baseline.score]).toEqual([0, 0]);
+    expect(report.concept_results.every((c) => c.conflict)).toBe(true);
+  });
+
+  it("takes back only the rest of a negated statement", () => {
+    expect(idea(biology, "Mitochondria never release energy. The cell gets ATP somehow.", "atp-energy").status).not.toBe(
+      "mastered",
+    );
+    const report = audit(physics, "Resistance does not block current completely, it just reduces it.");
+    expect(report.concept_results.find((c) => c.concept_id === "resistance")!.status).toBe("mastered");
+    expect(report.concept_results.some((c) => c.conflict)).toBe(false);
+    expect(audit(civics, "The president, not Congress, carries out the laws.").concept_results.some((c) => c.conflict)).toBe(
+      false,
+    );
+    // "Without" turns a negation back: the cell needs both.
+    expect(idea(biology, "Cells cannot live without glucose and oxygen.", "inputs").matched_terms).toEqual([
+      "glucose",
+      "oxygen",
+    ]);
+  });
+
+  it.each([
+    "Checks and balances make sure the president is not too powerful.",
+    "This stops won branch from becoming two powerful.",
+    "Setiap cabang membatasi cabang lain supaya tidak ada yang terlalu berkuasa.",
+    "Each branch can check the others so no branch gets to powerful.",
+  ])("keeps the credit of an idea stated with a negation: %j", (text) => {
+    expect(idea(civics, text, "purpose").status).toBe("mastered");
+  });
+
+  it("reads to as too only after a linking verb", () => {
+    expect(idea(civics, "Checks and balances give more power to powerful people in charge.", "purpose").status).toBe(
+      "blind_spot",
+    );
+  });
+
+  it("calls a sentence against the practice rule a conflict, statement by statement", () => {
+    expect(idea(biology, "Glycolysis happens in the mitochondria and makes oxygen.", "mitochondria").conflict).toBe(true);
+    const executive = idea(civics, "Congress makes the laws and the president carries them out every day.", "executive");
+    expect([executive.status, executive.conflict]).toEqual(["mastered", false]);
+  });
+
+  it("calls lowering both sides backwards, not a keyword list", () => {
+    const report = audit(
+      physics,
+      "Current is a flow of charge. Voltage pushes the current along. Lowering the resistance lowers the current. " +
+        "Voltage equals current times resistance.",
+    );
+    expect(report.concept_results.find((c) => c.concept_id === "inverse")!.conflict).toBe(true);
+    expect(report.anti_gaming_flags).toEqual([]);
+  });
+
+  it("reads sound-alike spellings in a lesson from the learner's own notes", () => {
+    const pack: StudyPack = {
+      id: "own-photosynthesis",
+      title: "Photosynthesis",
+      subject: "Biology",
+      reading_level: "Grade 8",
+      source_text: "Chlorophyll in the leaves absorbs sunlight.",
+      concepts: [
+        {
+          id: "chlorophyll",
+          label: "Chlorophyll in the leaves absorbs sunlight",
+          plain_definition: "Chlorophyll in the leaves absorbs sunlight.",
+          weight: 1,
+          key_terms: [{ term: "chlorophyll" }, { term: "leaves" }],
+          micro_check: { prompt: "What absorbs sunlight?", plain_hint: "Chlorophyll in the leaves." },
+        },
+      ],
+      causal_links: [],
+      is_synthetic: true,
+    };
+    const report = auditRecall(pack, "The chlorofil in the leafs absorbs sunlite.", "keyboard", 50);
+    expect(report.meaning_score).toBe(100);
+    expect(new Set(report.rescued_tokens.map((t) => t.learner_token))).toEqual(new Set(["chlorofil", "leafs"]));
   });
 });

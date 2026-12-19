@@ -3,10 +3,13 @@ from datetime import date
 import pytest
 
 from app.audit.envelope import SealedAudit
-from app.audit.service import audit_recall
-from app.demo.catalog import find_pack
+from app.audit.semantic_engine import grade
+from app.audit.service import COPIED_FEEDBACK, audit_recall
+from app.demo.catalog import find_pack, study_packs
+from app.normalize.tokenizer import sentence_spans, tokenize
 from app.platform.apperr import AppError
 from app.repair.model import RepairAnswer
+from app.repair.relations import _rules, answers_relation, relation_verdict
 from app.repair.service import apply_repairs, spaced_reviews
 from app.testkit.fixtures import sealed_for
 
@@ -115,3 +118,105 @@ def test_backwards_repair_answer_is_not_counted():
     )
     assert outcomes[0].status_after == "blind_spot"
     assert outcomes[0].feedback.startswith("Check this idea")
+
+
+def physics_start(recall: str = "Voltage is the push that drives things.") -> SealedAudit:
+    pack = find_pack("physics-ohms-law")
+    return SealedAudit(
+        pack=pack, lesson_source="bundled", report=audit_recall(pack, recall, "keyboard", 50)
+    )
+
+
+def test_an_answer_that_repeats_its_question_is_not_a_copy():
+    # Judge V18: "That matches the hint word for word", although the hint was never opened.
+    for text in (
+        "If the resistance goes up the current goes down.",
+        "If the voltage stays the same and the resistance goes up, the current goes down.",
+        "The current goes down. More resistance means less current.",
+    ):
+        _, outcomes = apply_repairs(physics_start(), [answer("inverse", text)])
+        assert outcomes[0].status_after == "mastered", text
+
+
+def test_a_copy_names_where_it_was_copied_from():
+    # Judge V19: "That matches the hint word for word" for lesson text, with the hint unopened.
+    lesson = (
+        "First, in the cytoplasm, each glucose molecule is split into two smaller molecules "
+        "called pyruvate."
+    )
+    hint = (
+        "ok In the cytoplasm, glucose is split into pyruvate. This first step is called glycolysis."
+    )
+    _, outcomes = apply_repairs(sealed_for("maya"), [answer("glycolysis", lesson)])
+    assert outcomes[0].feedback == COPIED_FEEDBACK
+    _, outcomes = apply_repairs(sealed_for("maya"), [answer("glycolysis", hint)])
+    assert outcomes[0].feedback.startswith("That matches the hint word for word")
+
+
+def test_a_long_hint_pasted_whole_is_still_a_copy():
+    pack = find_pack("civics-checks-balances")
+    for concept in ("judicial", "purpose"):
+        hint = pack.concept(concept).micro_check.plain_hint
+        _, outcomes = apply_repairs(sealed_for("sam"), [answer(concept, f"Okay. {hint}")])
+        assert outcomes[0].status_after == "blind_spot"
+        assert "word for word" in outcomes[0].feedback
+
+
+def test_rise_and_fall_are_read_as_directions():
+    # Judge V18: "When resistance rises, current falls." got "You named a key term".
+    said = ["When resistance rises, current falls.", "Kalau hambatan naik, arus turun."]
+    backwards = [
+        "When resistance rises, current rises.",
+        "Lowering the resistance lowers the current.",
+    ]
+    for text in said:
+        _, outcomes = apply_repairs(physics_start(), [answer("inverse", text)])
+        assert outcomes[0].status_after == "mastered", text
+    for text in backwards:
+        _, outcomes = apply_repairs(physics_start(), [answer("inverse", text)])
+        assert outcomes[0].status_after == "blind_spot", text
+        assert outcomes[0].feedback.startswith("Check this idea"), text
+
+
+def test_every_bundled_idea_has_a_relation_rule():
+    ideas = {f"{pack.id}/{c.id}" for pack in study_packs() for c in pack.concepts}
+    assert len(ideas) == 16
+    assert ideas == set(_rules())
+
+
+def test_the_relation_verdict_tells_a_wrong_relation_from_a_missing_one():
+    pack = find_pack("physics-ohms-law")
+
+    def verdict(concept: str, text: str):
+        tokens = tokenize(text)
+        graded = list(grade(pack, text, tokens, "marrow").concepts)
+        found = relation_verdict(pack.id, concept, graded, tokens, text)
+        assert answers_relation(pack.id, concept, graded, tokens, text) == (
+            None if found is None else found == "said"
+        )
+        return found
+
+    assert verdict("inverse", "More resistance means less current.") == "said"
+    assert verdict("inverse", "More resistance means more current.") == "against"
+    assert verdict("inverse", "The current does not go down.") == "against"
+    assert verdict("inverse", "Resistance and current are in a circuit.") == "absent"
+    assert relation_verdict("notes-x", "idea", [], [], "") is None
+
+
+@pytest.mark.parametrize("pack", study_packs(), ids=lambda pack: pack.id)
+def test_no_sentence_of_a_lesson_goes_against_its_own_rules(pack):
+    # The first recall reads these verdicts too: a lesson's own words must never be flagged.
+    texts = [pack.source_text] + [
+        pack.source_text[s:e] for s, e in sentence_spans(pack.source_text)
+    ]
+    texts += [
+        t for c in pack.concepts for t in (c.label, c.plain_definition, c.micro_check.plain_hint)
+    ]
+    for text in texts:
+        tokens = tokenize(text)
+        graded = list(grade(pack, text, tokens, "marrow").concepts)
+        for concept in pack.concepts:
+            assert relation_verdict(pack.id, concept.id, graded, tokens, text) != "against", (
+                concept.id,
+                text,
+            )

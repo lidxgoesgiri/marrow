@@ -75,30 +75,92 @@ export function tidyReading(text: string): string {
     .join("\n");
 }
 
-async function startReader(onRecognizing: (fraction: number) => void = () => {}) {
-  const { createWorker } = await import("tesseract.js");
-  const base = `${window.location.origin}/ocr`;
-  return createWorker("eng", 1, {
-    workerPath: `${base}/worker.min.js`,
-    corePath: base,
-    langPath: base,
-    logger: (m: { status: string; progress: number }) => {
-      if (m.status === "recognizing text") onRecognizing(m.progress);
-    },
-  });
+/** The device reader did not start: its files are not saved here, or did not download. */
+export class ReaderUnavailable extends Error {}
+
+// What the reader needs. Tesseract loads the one core build that suits the device.
+const READER_FILES = ["worker.min.js", "eng.traineddata.gz"];
+const CORE_FILES = ["", "-simd", "-relaxedsimd"].map((build) => `tesseract-core${build}-lstm.wasm.js`);
+
+/** The offline cache holds everything the device reader needs. */
+export async function readerSaved(): Promise<boolean> {
+  if (typeof caches === "undefined") return false;
+  const saved = (name: string) => caches.match(`/ocr/${name}`).then(Boolean, () => false);
+  const [files, cores] = await Promise.all([
+    Promise.all(READER_FILES.map(saved)),
+    Promise.all(CORE_FILES.map(saved)),
+  ]);
+  return files.every(Boolean) && cores.some(Boolean);
 }
 
-let warming: Promise<unknown> | null = null;
+// The share of the download behind each loading step: the core build is about 4 MB of the 7.
+const LOADING: Record<string, [number, number]> = {
+  "loading tesseract core": [0, 0.55],
+  "loading language traineddata": [0.55, 1],
+};
 
-/** Downloads the reader's files (about 7 MB) while online, so reading works offline later. */
-export function warmReader(): Promise<unknown> {
-  warming ??= startReader()
-    .then((worker) => worker.terminate())
-    .catch((err) => {
-      warming = null;
-      throw err;
+async function startReader(
+  onRecognizing: (fraction: number) => void = () => {},
+  onLoading: (fraction: number) => void = () => {},
+) {
+  const { createWorker } = await import("tesseract.js");
+  const base = `${window.location.origin}/ocr`;
+  let fail: (reason: unknown) => void = () => {};
+  const failed = new Promise<never>((_, reject) => (fail = reject));
+  try {
+    // shortcut: a start that fails after the core loaded leaves Tesseract's idle worker until the
+    // page closes (Tesseract hands out no way to end it); upgrade if a later Tesseract does.
+    return await Promise.race([
+      createWorker("eng", 1, {
+        workerPath: `${base}/worker.min.js`,
+        // A missing worker file then fails the start, instead of throwing inside a blob worker.
+        workerBlobURL: false,
+        corePath: base,
+        langPath: base,
+        // Only the offline cache keeps the language file, so readerSaved() tells the truth.
+        cacheMethod: "none",
+        // Without a handler Tesseract throws in the page, and a language file that fails to load
+        // never settles the start.
+        errorHandler: fail,
+        logger: ({ status, progress }) => {
+          if (status === "recognizing text") onRecognizing(progress);
+          const step = LOADING[status];
+          if (step) onLoading(step[0] + (step[1] - step[0]) * progress);
+        },
+      }),
+      failed,
+    ]);
+  } catch (err) {
+    throw new ReaderUnavailable(String(err), { cause: err });
+  }
+}
+
+let saving: Promise<void> | null = null;
+let savedSoFar = 0;
+const watchers = new Set<(fraction: number) => void>();
+
+/**
+ * Downloads the reader's files (about 7 MB) into the offline cache by starting it once.
+ * A call while a download runs joins it; `onProgress` follows it from where it is.
+ */
+export function saveReader(onProgress?: (fraction: number) => void): Promise<void> {
+  if (onProgress) {
+    watchers.add(onProgress);
+    onProgress(savedSoFar);
+  }
+  saving ??= startReader(undefined, (fraction) => {
+    savedSoFar = fraction;
+    watchers.forEach((watch) => watch(fraction));
+  })
+    .then(async (worker) => {
+      await worker.terminate();
+    })
+    .finally(() => {
+      saving = null;
+      savedSoFar = 0;
+      watchers.clear();
     });
-  return warming;
+  return saving;
 }
 
 /** `signal` stops the reader when the learner leaves the photo step; the result never comes. */
@@ -107,6 +169,8 @@ export async function readOnDevice(
   onProgress: (fraction: number) => void,
   signal?: AbortSignal,
 ): Promise<PhotoReading> {
+  // Offline, a reader whose files are not saved cannot start: say so without trying.
+  if (navigator.onLine === false && !(await readerSaved())) throw new ReaderUnavailable("not saved");
   let pass = 0;
   const worker = await startReader((fraction) => onProgress((pass + fraction) / 2));
   const stop = () => void worker.terminate();

@@ -68,7 +68,7 @@ test("a full session from lesson to results with the keyboard", async ({ page })
   await hold(page, "ArrowRight");
   await hold(page, "ArrowRight");
   await expect(slider).toHaveAttribute("aria-valuenow", "60");
-  await tabTo(page, page.getByRole("button", { name: "Check my understanding" }));
+  await tabTo(page, page.getByRole("button", { name: "Check my recall" }));
   await page.keyboard.press("Enter");
 
   // Step 4: results, with the misspelled words rescued.

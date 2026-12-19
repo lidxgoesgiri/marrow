@@ -40,6 +40,9 @@ LEXICON: dict[str, str] = {
     "pecah": "split",
     "dipecah": "split",
     "memecah": "split",
+    "masuk": "go",
+    "melepaskan": "released",
+    "dilepaskan": "released",
     # Indonesian: physics
     "arus": "current",
     "listrik": "electric",

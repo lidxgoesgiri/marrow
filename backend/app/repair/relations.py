@@ -2,13 +2,15 @@
 
 import json
 import re
+from dataclasses import replace
 from functools import cache
+from typing import Literal
 
-from app.audit.semantic_engine import DENIALS, RANK, ConceptGrade
+from app.audit.semantic_engine import ARTICLES, DENIALS, NUMBERS, RANK, ConceptGrade, rather_than
 from app.demo.catalog import DATA
 from app.normalize.bilingual import translate
-from app.normalize.compare import classify
-from app.normalize.tokenizer import Token, stem
+from app.normalize.compare import classify, sounds_like
+from app.normalize.tokenizer import STOPWORDS, Token, stem
 
 # Words that deny the rest of their clause: "no glucose splits", "nothing slows the current".
 NO = DENIALS | frozenset("cannot no nothing none nobody neither nor nada".split())
@@ -24,6 +26,10 @@ RELATIVE = frozenset("which that who then before after where when while because 
 SYMBOLS = re.compile(r"->|→|=>|=|×|\*|·|/|÷|\+")
 SYMBOL_WORDS = {"->": "into", "→": "into", "=>": "into", "=": "equal", "+": "plus"}
 SYMBOL_WORDS |= dict.fromkeys(("×", "*", "·"), "times") | dict.fromkeys(("/", "÷"), "divide")
+FLIP = {"up": "down", "down": "up"}
+# "said": the answer states the idea. "against": it states the opposite, or denies the idea.
+# "absent": it does neither.
+Verdict = Literal["said", "against", "absent"]
 
 
 @cache
@@ -40,6 +46,35 @@ def _vocabulary(key: str) -> tuple[str, ...]:
     for phrase in (*phrases, *rule.get("extras", [])):
         words += phrase.split()
     return tuple(dict.fromkeys(w for w in words if w != "!"))
+
+
+@cache
+def _phrases(key: str) -> tuple[tuple[tuple[str, ...], bool], ...]:
+    """Each phrase of a rule, with True when it states the idea and False when it goes against it.
+
+    "moves" names two things and the way each goes, the first one up: {"resistance": "up",
+    "current": "down"}. Both written that way, or both the other way, in any order and with the
+    direction word before or after each ("more resistance, less current", "current falls as
+    resistance rises"), states the idea; only one of them turned round goes against it. So does
+    "resistance lowers the current". "verbs" are groups that move the second thing a way when
+    they act on it: {"slow": "down"} reads "resistance slows the current down" as one move, not
+    as two things going down.
+    """
+    rule = _rules()[key]
+    phrases = [(p, True) for p in rule["relations"]] + [(p, False) for p in rule["conflicts"]]
+    if "moves" in rule:
+        (first, up), (second, way) = rule["moves"].items()
+        for word, turn in {way: way, FLIP[way]: FLIP[way], **rule.get("verbs", {})}.items():
+            right = turn == way
+            phrases.append((f"{first} {word} {second}", right))
+            for one in (up, FLIP[up]):
+                sides = (
+                    (f"{one} {first}", f"{first} {one}"),
+                    (f"{word} {second}", f"{second} {word}"),
+                )
+                for left, other in (sides, sides[::-1]):
+                    phrases += [(f"{a} {b}", right == (one == up)) for a in left for b in other]
+    return tuple((tuple(p.split()), right) for p, right in phrases)
 
 
 def _role(
@@ -61,7 +96,10 @@ def _role(
         return groups.get(word, word)
     best = None
     for word in (*_vocabulary(key), *ignore):
-        reason = classify(token.stem, word)
+        # An ending the stem cut off can be part of the sound: "lawes" is laws.
+        reason = classify(token.stem, word) or (
+            "phonetic_match" if classify(token.norm, word) == "phonetic_match" else None
+        )
         if reason and (best is None or RANK[reason] < RANK[best[0]]):
             best = (reason, word)
     if best is None:
@@ -70,9 +108,21 @@ def _role(
     return None if best[1] in ignore else groups.get(best[1], best[1])
 
 
-def _at(words: list[str], phrase: str) -> list[int]:
-    want = phrase.split()
-    return [i for i in range(len(words)) if words[i : i + len(want)] == want]
+def _at(words: list[str], phrase: tuple[str, ...]) -> list[tuple[int, int, bool]]:
+    """(first, last, denied) for each place the phrase is said. A denial inside it is passed
+    over and denies it: "glucose does not split"."""
+    found = []
+    for i in range(len(words)):
+        j, denied = i, False
+        for k, want in enumerate(phrase):
+            while k and want != "!" and j < len(words) and words[j] == "!":
+                j, denied = j + 1, True
+            if j == len(words) or words[j] != want:
+                break
+            j += 1
+        else:
+            found.append((i, j - 1, denied))
+    return found
 
 
 def _said(words: list[str], clauses: list[int], i: int) -> bool:
@@ -85,22 +135,37 @@ def _said(words: list[str], clauses: list[int], i: int) -> bool:
     return True
 
 
-def _products(rule: dict, words: list[str], clauses: list[int], i: int) -> bool:
-    """What follows a product slot lists products and side products, at least one product."""
+def _products(key: str, words: list[str], clauses: list[int], i: int) -> bool:
+    """What follows a product slot lists products and side products, at least one product. A
+    later item that starts with a function word or a word the rule does not name says something
+    else: "pyruvate, this is called glycolysis", "pyruvate, releasing a little energy"."""
+    rule, known = _rules()[key], _vocabulary(key)
     items: list[list[str]] = [[]]
     for j in range(i + 1, len(words)):
-        if words[j] in RELATIVE or words[j] == "|":
+        word = words[j]
+        if word in RELATIVE or word == "|":
             break
-        if words[j] in AND or clauses[j] != clauses[j - 1]:
+        if word in AND or clauses[j] != clauses[j - 1]:
             items.append([])
-        else:
-            items[-1].append(words[j])
+        if word in AND:
+            continue
+        if len(items) > 1 and not items[-1] and (word in STOPWORDS or word not in known):
+            break
+        items[-1].append(word)
     listed = [" ".join(item) + " " for item in items if item]
 
-    def named(item: str, names: list[str]) -> bool:
-        return any(item.startswith(name + " ") for name in names)
-
     products = rule["products"]
+    wrong = set(rule.get("not_products", []))
+
+    def named(item: str, names: list[str]) -> bool:
+        # A count alone names the pieces, their unit ignored: "split into two pieces". "Two
+        # oxygen" names oxygen, and so does "two smaller molecules of oxygen".
+        return any(
+            (item == name + " " if name in NUMBERS else item.startswith(name + " "))
+            and not wrong.intersection(item[len(name) :].split())
+            for name in names
+        )
+
     return (
         bool(listed)
         and any(named(item, products) for item in listed)
@@ -108,17 +173,15 @@ def _products(rule: dict, words: list[str], clauses: list[int], i: int) -> bool:
     )
 
 
-def answers_relation(
-    pack_id: str, concept_id: str, graded: list[ConceptGrade], tokens: list[Token], text: str
-) -> bool | None:
-    """Match ordered roles in one sentence. None delegates to the generic question grader."""
-    key = f"{pack_id}/{concept_id}"
-    rule = _rules().get(key)
-    if not rule:
-        return None
-
+def _sentences(
+    key: str, graded: list[ConceptGrade], tokens: list[Token], text: str
+) -> tuple[dict[int, tuple[list[str], list[int]]], set[int]]:
+    """The rule's words for each sentence, with the clause of each, and the sentences that call
+    themselves false."""
+    rule = _rules()[key]
     groups = {word: group for group, words in rule["groups"].items() for word in words.split()}
     ignore = rule["ignore"].split()
+    source = rule.get("source", "").split()
     # A key term of any idea read through a typo or another language. Single words only: a
     # phrase match cannot change word order.
     rescued = {
@@ -127,10 +190,19 @@ def answers_relation(
         for hit in g.hits
         if " " not in hit.surface and " " not in hit.form and hit.reason != "exact"
     }
+    follows_too = {p[k + 1] for p, _ in _phrases(key) for k in range(len(p) - 1) if p[k] == "too"}
+
+    def too(after: Token) -> bool:
+        return _role(after, key, groups, rescued, ignore) in follows_too
+
+    def ignored(token: Token) -> bool:
+        return token.norm in ignore or token.stem in ignore
+
     sentences: dict[int, tuple[list[str], list[int]]] = {}
     false: set[int] = set()
     before: Token | None = None
-    for token in tokens:
+    rather = rather_than(tokens)
+    for i, (token, after) in enumerate(zip(tokens, [*tokens[1:], None], strict=False)):
         words, clauses = sentences.setdefault(token.sentence, ([], []))
         if before and before.sentence == token.sentence:
             for symbol in SYMBOLS.findall(text[before.end : token.start]):
@@ -139,11 +211,23 @@ def answers_relation(
         before = token
         if token.norm in FALSE:
             false.add(token.sentence)
-        if token.norm in NO:
+        # "used up rather than stored" reads "used up ! stored", as "not stored" does.
+        if after and after.start in rather:
+            continue
+        if read := sounds_like(tokens, i, too):
+            token = replace(token, norm=read, stem=read, stop=read in STOPWORDS)
+        if token.norm in NO or token.start in rather:
             word = "!"
         elif token.norm in BUT:
             word = "|"
-        elif token.norm in ignore or token.stem in ignore:
+        elif token.norm in source:
+            # "Made from carbon dioxide" says what goes in; "oxygen from the air" only says
+            # which oxygen.
+            what = next((t for t in tokens[i + 1 :] if t.norm not in ARTICLES), None)
+            if what is None or what.sentence != token.sentence or ignored(what):
+                continue
+            word = "from"
+        elif ignored(token):
             continue
         else:
             word = _role(token, key, groups, rescued, ignore)
@@ -153,23 +237,85 @@ def answers_relation(
         if not words or words[-1] != word:
             words.append(word)
             clauses.append(token.clause)
+    return sentences, false
 
-    matched = False
+
+def _hold(rule: dict, words: list[str], clauses: list[int]) -> None:
+    """Drop the conditions an answer holds constant: in "with the same voltage, more resistance
+    means less current" only the rest says which way things go."""
+    for phrase in rule.get("held", []):
+        wanted = tuple(phrase.split())
+        while found := [
+            (first, last)
+            for first, last, denied in _at(words, wanted)
+            if not denied and _said(words, clauses, first)
+        ]:
+            first, last = found[0]
+            del words[first : last + 1], clauses[first : last + 1]
+
+
+def relation_verdict(
+    pack_id: str, concept_id: str, graded: list[ConceptGrade], tokens: list[Token], text: str
+) -> Verdict | None:
+    """Match ordered roles in one sentence. None: no rule decides, so key terms do.
+
+    Where phrases overlap, the longest one is read: "resistance goes up, current goes down" holds
+    "up current", but says more than that.
+    """
+    key = f"{pack_id}/{concept_id}"
+    rule = _rules().get(key)
+    if not rule:
+        return None
+    sentences, false = _sentences(key, graded, tokens, text)
+    said = against = False
     for sentence, (words, clauses) in sentences.items():
-        if any(
-            _said(words, clauses, i) for phrase in rule["conflicts"] for i in _at(words, phrase)
-        ):
-            return False
+        _hold(rule, words, clauses)
+        found = [
+            (first, last, right, denied or sentence in false or not _said(words, clauses, first))
+            for phrase, right in _phrases(key)
+            for first, last, denied in _at(words, phrase)
+        ]
+        for first, last, right, denied in found:
+            if any(a <= first and last <= b and b - a > last - first for a, b, *_ in found):
+                continue
+            if not right and not denied:
+                return "against"
+            if right:
+                said, against = said or not denied, against or denied
         # A stated product is evidence too. An otherwise valid verb cannot override it.
         if "products" in rule:
             for i, word in enumerate(words):
                 if word in RELATIVE:
                     break
                 slot = word == "into" or (word == "to" and i and words[i - 1] == "convert")
-                if slot and _said(words, clauses, i) and not _products(rule, words, clauses, i):
-                    return False
-        if sentence not in false and any(
-            _said(words, clauses, i) for phrase in rule["relations"] for i in _at(words, phrase)
-        ):
-            matched = True
-    return matched
+                # Not about this step's products: "glucose + oxygen -> ATP" sums up the whole
+                # process, "the pyruvate moves into the mitochondria" is the next step.
+                elsewhere = any(w in rule.get("elsewhere", []) for w in words[:i])
+                if (
+                    slot
+                    and not elsewhere
+                    and _said(words, clauses, i)
+                    and not _products(key, words, clauses, i)
+                ):
+                    return "against"
+    if rule.get("list"):
+        # "Which two things…?" is answered by naming them; the rule only catches an answer that
+        # goes against the idea ("glucose and oxygen come out"), and key terms decide the rest.
+        return "against" if against else None
+    if said:
+        return "said"
+    return "against" if against else "absent"
+
+
+def names_answer(pack_id: str, concept_id: str) -> bool:
+    """The question is answered by naming things ("Which branch makes the laws?"), so a short
+    list of the right key terms is a whole answer."""
+    return bool(_rules().get(f"{pack_id}/{concept_id}", {}).get("list"))
+
+
+def answers_relation(
+    pack_id: str, concept_id: str, graded: list[ConceptGrade], tokens: list[Token], text: str
+) -> bool | None:
+    """Whether the answer states the idea's relation. None delegates to the generic grader."""
+    verdict = relation_verdict(pack_id, concept_id, graded, tokens, text)
+    return None if verdict is None else verdict == "said"

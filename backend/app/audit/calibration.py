@@ -1,5 +1,5 @@
 """Judgment of learning: compare the confidence a learner set before seeing
-results with the meaning score they earned."""
+results with the score they earned."""
 
 from app.audit.model import CalibrationInsight
 
@@ -7,7 +7,7 @@ BAND_WIDTH = 12
 
 _ADVICE = {
     "overconfident": "You felt more sure than your recall showed. Start with the blind spots below.",
-    "underconfident": "You know more than you thought. Trust what you remember.",
+    "underconfident": "Your recall covered more key ideas than you expected.",
     "well_calibrated": "Your confidence matched your recall. Keep checking yourself this way.",
 }
 

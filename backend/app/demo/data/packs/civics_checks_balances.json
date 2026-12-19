@@ -26,7 +26,11 @@
       "micro_check": {
         "prompt": "How is power divided in many democracies?",
         "plain_hint": "Power is split into three branches: legislative, executive, and judicial."
-      }
+      },
+      "misconceptions": [
+        "held by one branch",
+        "one branch only"
+      ]
     },
     {
       "id": "legislative",
@@ -65,7 +69,9 @@
         "judges make laws",
         "congress carries out",
         "congress interprets",
-        "parliament carries out"
+        "parliament carries out",
+        "legislative carries out",
+        "legislative interprets"
       ]
     },
     {
@@ -105,7 +111,8 @@
         "courts enforce",
         "president interprets",
         "president makes laws",
-        "legislative carries out"
+        "legislative carries out",
+        "executive interprets"
       ]
     },
     {
@@ -127,7 +134,8 @@
           "aliases": [
             "constitution",
             "constitutional",
-            "unconstitutional"
+            "unconstitutional",
+            "laws mean"
           ]
         }
       ],
@@ -158,7 +166,13 @@
         "congress interprets",
         "president interprets",
         "judges make laws",
-        "courts write laws"
+        "courts write laws",
+        "judicial makes laws",
+        "executive interprets",
+        "legislative interprets",
+        "courts write constitution",
+        "courts make constitution",
+        "judges write constitution"
       ]
     },
     {
@@ -219,7 +233,12 @@
         "so that can become too powerful",
         "so can get too powerful",
         "so that can get too powerful",
-        "help one branch get"
+        "help one branch get",
+        "so become too powerful",
+        "so get too powerful",
+        "so that become too powerful",
+        "so that get too powerful",
+        "make too powerful"
       ]
     }
   ],

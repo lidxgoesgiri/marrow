@@ -72,7 +72,7 @@ def build_proof_html(
     )
     rows = [
         f'<tr><th scope="row">Strict spelling grader</th><td class="score">{rigid}%</td></tr>',
-        f'<tr><th scope="row">Marrow meaning score</th><td class="score">{report.meaning_score}%</td></tr>',
+        f'<tr><th scope="row">Marrow, spelling-tolerant grader</th><td class="score">{report.meaning_score}%</td></tr>',
         f'<tr><th scope="row">Difference from the strict check</th><td>+{report.fairness_recovery_delta}</td></tr>',
     ]
     if recall_source is not None:

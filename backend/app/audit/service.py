@@ -12,18 +12,23 @@ from app.audit.model import (
     SemanticAuditReport,
 )
 from app.audit.semantic_engine import (
+    DOWN,
+    UP,
     ConceptGrade,
     Hit,
     grade,
+    in_one_sentence,
     misstated,
     reversed_ideas,
     screen,
-    unsure_sentences,
+    statements,
+    unsure_words,
     without,
 )
-from app.normalize.tokenizer import sentence_spans, tokenize
+from app.normalize.tokenizer import Token, content_tokens, sentence_spans, tokenize
 from app.platform.config import RULES_VERSION
-from app.study.model import StudyPack
+from app.repair.relations import relation_verdict
+from app.study.model import ConceptNode, StudyPack
 
 Note = Literal["copied", "reversed", "listed"] | None
 
@@ -194,7 +199,7 @@ def _tts(
     mastered = sum(item.status == "mastered" for item in items)
     lines = [
         f"Marrow found the key terms of {mastered} of {len(items)} ideas, "
-        f"for a meaning score of {meaning} percent.",
+        f"for a score of {meaning} percent.",
         f"A strict spelling grader would give {rigid} percent.",
     ]
     # The question, never the label: the label of an open idea is its answer.
@@ -210,13 +215,67 @@ def _tts(
     return " ".join(lines)
 
 
+def _reads_a_direction(concept: ConceptNode) -> bool:
+    return any(
+        len(stems := [t.stem for t in content_tokens(tokenize(kt.term))]) == 1
+        and stems[0] in UP | DOWN
+        for kt in concept.key_terms
+    )
+
+
+def _against_rules(
+    pack: StudyPack, text: str, said: list[Token], graded: tuple[ConceptGrade, ...]
+) -> set[str]:
+    """Ideas a sentence states against the rule their practice question is checked with:
+    "Glycolysis happens in the mitochondria" is not where the energy is released.
+
+    Read in the fewest statements of a sentence that hold every key term of the idea: in
+    "Congress makes laws and the courts interpret them" the courts make nothing. Only a
+    contradiction counts: words the rule does not check leave the idea to its key terms. Ideas
+    the recall reads another way are left to that reading: a direction ("less
+    current") to reversed_ideas, counted products to misstated, since their rules assume the
+    question's own setting.
+    """
+    sentences: dict[int, list[Token]] = {}
+    for token in said:
+        sentences.setdefault(token.sentence, []).append(token)
+    part = {
+        t.start: p
+        for words in sentences.values()
+        for t, p in zip(words, statements(words), strict=True)
+    }
+    found = set()
+    for g in graded:
+        concept = g.concept
+        if concept.counts or _reads_a_direction(concept):
+            continue
+        terms: dict[tuple[int, int], set[str]] = {}
+        for hit in g.hits:
+            terms.setdefault((hit.sentence, part[hit.start]), set()).add(hit.key_term)
+        for sentence, first in terms:
+            held: set[str] = set()
+            for at, named in terms.items():
+                if at[0] != sentence or at[1] < first:
+                    continue
+                held |= named
+                if len(held) == len(concept.key_terms):
+                    window = [t for t in sentences[sentence] if first <= part[t.start] <= at[1]]
+                    if (
+                        relation_verdict(pack.id, concept.id, list(graded), window, text)
+                        == "against"
+                    ):
+                        found.add(concept.id)
+                    break
+    return found
+
+
 def audit_recall(
     pack: StudyPack, recall_text: str, channel: Channel, jol_confidence: int
 ) -> SemanticAuditReport:
     tokens = tokenize(recall_text)
     # "I do not know what glycolysis means" names a term and states nothing.
-    unsure = unsure_sentences(tokens)
-    said = [t for t in tokens if t.sentence not in unsure]
+    unsure = unsure_words(tokens)
+    said = [t for t in tokens if t.start not in unsure]
     marrow = grade(pack, recall_text, said, "marrow")
     # A backwards idea earns nothing from either grader, so the comparison stays fair.
     # Before backwards ideas are blanked, so their key terms still count as written.
@@ -224,9 +283,10 @@ def audit_recall(
     flags, cap = screen(pack, recall_text, tokens, hits)
     backwards = reversed_ideas(marrow.concepts, said)
     backwards |= misstated(pack, recall_text, said, marrow.concepts)
+    backwards |= _against_rules(pack, recall_text, said, marrow.concepts)
     backwards |= {g.concept.id for g in marrow.concepts if g.denied}
-    rigid = without(grade(pack, recall_text, said, "rigid"), backwards)
-    marrow = without(marrow, backwards)
+    rigid = without(in_one_sentence(grade(pack, recall_text, said, "rigid"), said), backwards)
+    marrow = without(in_one_sentence(marrow, said), backwards)
     copied = "copied_from_lesson" in flags
     if copied:
         # Pasted text proves nothing: no idea counts as recalled, so each one is reviewed again.

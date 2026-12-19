@@ -20,12 +20,13 @@ const TONE = {
   },
 };
 
-/** The before/after pair: a strict spelling grader next to Marrow's reading for meaning. */
+/** The before/after pair: a strict spelling grader next to Marrow's spelling-tolerant one. */
 export function ScoreDuel({
   rigid,
   meaning,
   penalized,
   repaired,
+  flagged = false,
   headingLevel = "h3",
   className,
 }: {
@@ -33,6 +34,8 @@ export function ScoreDuel({
   meaning: number;
   penalized: number;
   repaired?: number | null;
+  /** A check such as copying the lesson stopped the grading; a note below says why. */
+  flagged?: boolean;
   headingLevel?: "h2" | "h3" | "h4";
   className?: string;
 }) {
@@ -49,11 +52,13 @@ export function ScoreDuel({
         title={t.scoreDuel.rigidTitle}
         score={rigid}
         note={
-          penalized > 0
-            ? t.scoreDuel.penalized(penalized)
-            : rigid === 0
-              ? t.studio.results.duelNoKeyTerms
-              : t.scoreDuel.noPenalty
+          flagged && rigid === 0
+            ? t.scoreDuel.notScored
+            : penalized > 0
+              ? t.scoreDuel.penalized(penalized)
+              : rigid === 0
+                ? t.studio.results.duelNoKeyTerms
+                : t.scoreDuel.noPenalty
         }
       />
       <ScoreCard
@@ -62,15 +67,18 @@ export function ScoreDuel({
         title={t.scoreDuel.marrowTitle}
         score={shownMeaning}
         note={
-          repaired != null && repaired !== meaning
-            ? t.scoreDuel.repairedFrom(meaning)
-            : delta > 0
-              ? t.scoreDuel.fairer(delta)
-              : meaning === 0
-                ? t.studio.results.duelBothEmpty
-                : t.scoreDuel.sameScore
+          flagged && shownMeaning === 0
+            ? t.scoreDuel.notScored
+            : repaired != null && repaired !== meaning
+              ? t.scoreDuel.repairedFrom(meaning)
+              : delta > 0
+                ? t.scoreDuel.fairer(delta)
+                : meaning === 0
+                  ? t.studio.results.duelBothEmpty
+                  : t.scoreDuel.sameScore
         }
       />
+      <p className="text-sm text-muted-foreground sm:col-span-2">{t.scoreDuel.keyTermsNote}</p>
     </div>
   );
 }

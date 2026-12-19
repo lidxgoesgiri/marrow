@@ -42,7 +42,8 @@
         "co2 into glucose",
         "carbon dioxide into oxygen",
         "water into oxygen",
-        "co2 into oxygen"
+        "co2 into oxygen",
+        "oxygen are waste"
       ]
     },
     {
@@ -65,7 +66,8 @@
       },
       "misconceptions": [
         "energy released in cytoplasm",
-        "energy released inside cytoplasm"
+        "energy released inside cytoplasm",
+        "mitochondria use sunlight"
       ]
     },
     {
@@ -88,7 +90,11 @@
       "micro_check": {
         "prompt": "Which molecule stores the energy the cell can spend?",
         "plain_hint": "ATP stores the energy. The cell spends it to move, grow, and repair itself."
-      }
+      },
+      "misconceptions": [
+        "atp is waste",
+        "energy as glucose"
+      ]
     },
     {
       "id": "waste-products",

@@ -140,14 +140,15 @@ export function tokenize(text: string): Token[] {
     const norm = fold(match[0]);
     if (!norm) continue;
     const start = match.index;
+    const end = start + match[0].length;
     tokens.push({
       surface: match[0],
       norm,
       stem: stem(norm),
       start,
-      end: start + match[0].length,
+      end,
       sentence: spanIndex(starts, start),
-      stop: STOPWORDS.has(norm),
+      stop: STOPWORDS.has(norm) || /^['’]t(?![\p{L}\p{N}_])/iu.test(text.slice(end)),
       clause: spanIndex(clauses, start),
     });
   }
@@ -209,6 +210,8 @@ const SOUND_RULES: [RegExp, string][] = [
   [/^wr/g, "r"],
   [/^ps/g, "s"],
   [/(?<=.)h/g, ""],
+  // A "w" that ends a vowel is not sounded: "glukows" sounds like glucose.
+  [/(?<=[aeiouy])w(?![aeiouy])/g, ""],
   [/(.)\1+/g, "$1"],
 ];
 
@@ -254,6 +257,9 @@ export const LEXICON = new Map<string, string>(
     pecah: "split",
     dipecah: "split",
     memecah: "split",
+    masuk: "go",
+    melepaskan: "released",
+    dilepaskan: "released",
     // Indonesian: physics
     arus: "current",
     listrik: "electric",
@@ -414,6 +420,19 @@ export function translate(norm: string): string | null {
 // Handwriting OCR confusions: 0/o, 1 and | for l (or i), 5/s, "rn" for "m", "vv" for "w".
 const OCR_AS_L: Record<string, string> = { "0": "o", "1": "l", "5": "s", "|": "l" };
 const OCR_AS_I: Record<string, string> = { "0": "o", "1": "i", "5": "s", "|": "i" };
+// From this length a sound-alike spelling with the right first letter counts however many
+// letters differ: "chlorofil" is chlorophyll. Shorter words share sound patterns too often.
+const LONG_WORD = 8;
+// A word written for another with the same sound: "it brakes into two".
+const SOUND_ALIKES = new Map([
+  ["brake", "break"],
+  ["braking", "breaking"],
+]);
+// Verbs after which "to" can be "too" by sound: "no branch gets to powerful".
+const LINKING = `is are was were be been being get gets got gotten getting become becomes becoming became
+  grow grows growing grew`.split(/\s+/);
+// What a count of two is made of: "it brakes into too peices" is two pieces.
+const PIECES = ["piece", "molecule", "part", "half", "halve"];
 
 function ocrReadings(word: string): string[] {
   const readings = [];
@@ -455,17 +474,63 @@ function compare(learner: string, target: string, translated: string | null): Re
   if (learner === target) return "exact";
   if (ocrReadings(learner).includes(target)) return "ocr_noise_fix";
   if (translated !== null && translated === target) return "bilingual_codeswitch";
-  const l = chars(learner);
-  const t = chars(target);
-  const size = t.length;
+  // A plural spelled by sound: "lawz" or "lawes" for laws, "leafs" for leaves.
+  if (
+    (learner.endsWith("z") && stem(learner.slice(0, -1) + "s") === target) ||
+    (learner.endsWith("es") && stem(learner.slice(0, -2) + "s") === target) ||
+    (learner.endsWith("f") && target.endsWith("ve") && learner.slice(0, -1) === target.slice(0, -2)) ||
+    SOUND_ALIKES.get(learner) === target
+  ) {
+    return "phonetic_match";
+  }
+  const size = chars(target).length;
+  const length = chars(learner).length;
   // Terms of three letters or less (atp, co2, dna) only match exactly or by alias.
-  if (size <= 3 || l.length < 3 || Math.abs(l.length - size) > 3) return null;
-  const distance = osaDistance(learner, target, 3);
-  if (size >= 6 && distance <= 3 && skeleton(learner) === skeleton(target)) {
+  if (size <= 3 || length < 3 || Math.abs(length - size) > 3) return null;
+  // "f" for "ph" is one sound, not two typos: "fizics", "chlorofil".
+  const said = learner.replaceAll("ph", "f");
+  const meant = target.replaceAll("ph", "f");
+  const distance = osaDistance(said, meant, 3);
+  const l = chars(said);
+  const t = chars(meant);
+  if (
+    size >= 6 &&
+    skeleton(learner) === skeleton(target) &&
+    (distance <= 3 || (size >= LONG_WORD && l[0] === t[0]))
+  ) {
     return "phonetic_match";
   }
   // A typo keeps the first letter, or swaps the first two ("increase" is not "decrease").
   const sameStart = l[0] === t[0] || (l[0] === t[1] && l[1] === t[0]);
   const limit = size <= 5 ? 1 : size <= 9 ? 2 : 3;
   return distance <= limit && sameStart ? "edit_distance" : null;
+}
+
+/**
+ * Read a sound-alike from its neighbours in the same clause.
+ *
+ * "two" right after "into" or before what is counted: "split into to pyruvate", "too peices".
+ * "too" after a linking verb, or one spelled by sound, and before a word `too` accepts: "no branch
+ * gets to powerful", "geting to powerful". Null: the word as written.
+ */
+export function soundsLike(tokens: Token[], i: number, too: (after: Token) => boolean): string | null {
+  const token = tokens[i];
+  if (!["to", "too", "two", "won"].includes(token.norm)) return null;
+  const [before, after] = [i - 1, i + 1].map((j) =>
+    j >= 0 && j < tokens.length && tokens[j].clause === token.clause ? tokens[j] : null,
+  );
+  if (token.norm === "won") return !token.stop && after?.norm === "branch" ? "one" : null;
+  if (
+    before?.norm === "into" ||
+    (after &&
+      (PIECES.some((piece) => classify(after.stem, piece) !== null) ||
+        (token.norm === "too" && !after.stop && after.stem !== after.norm)))
+  ) {
+    return token.norm === "two" ? null : "two";
+  }
+  // Only a sound-alike: "going" is one letter from "growing" but is another word.
+  const linked =
+    before !== null &&
+    LINKING.some((verb) => ["exact", "phonetic_match"].includes(classify(before.norm, verb) ?? ""));
+  return (token.norm === "to" || token.norm === "two") && linked && after && too(after) ? "too" : null;
 }
