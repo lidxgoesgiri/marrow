@@ -210,6 +210,8 @@ export function StepResults({
           flagged={flags.length > 0}
           headingLevel="h4"
         />
+        {/* Own notes have no list of wrong statements, so a false sentence can still earn credit. */}
+        {!bundled && <p className="text-sm text-muted-foreground">{t.studio.results.ownNotesCheck}</p>}
         {/* Mounted empty and filled only when an answer changes the score. */}
         <p role="status" className="sr-only">
           {practiced != null &&

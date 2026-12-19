@@ -49,7 +49,14 @@
         "co2 enter",
         "absorb carbon dioxide",
         "make glucose and oxygen",
-        "build glucose"
+        "build glucose",
+        "give out glucose",
+        "give out oxygen",
+        "release glucose",
+        "release oxygen",
+        "produce glucose",
+        "produce oxygen",
+        "make oxygen"
       ]
     },
     {
@@ -100,7 +107,13 @@
       "misconceptions": [
         "atp is waste",
         "energy as glucose",
-        "atp build glucose"
+        "atp build glucose",
+        "atp thrown away",
+        "atp throw away",
+        "atp as waste",
+        "atp breathed out",
+        "carbon dioxide store energy",
+        "co2 store energy"
       ]
     },
     {

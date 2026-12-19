@@ -50,7 +50,11 @@ const LIST_JOINS = new Set("and dan y e or atau o u plus".split(" "));
 const LIST_MARKS = ["+", ":"];
 const EMPTY_PREDICATES = new Set([
   "are things", "is a thing", "are words", "is a word", "is a phrase", "exist", "are important",
+  "is important", "matter", "matters", "are related", "is related", "are connected", "is connected",
+  "are interesting", "is interesting",
 ]);
+// Words that only pad an empty predicate: "are all important too", "matter as well".
+const PADDING = new Set("all too also really very both so as well just".split(" "));
 // Articles and possessives add no explanation: "the glucose the oxygen" is still a list.
 export const ARTICLES = new Set(
   "a an the this these those my your our their his her its some any si sang para el la los las un una unos unas su sus".split(
@@ -146,7 +150,33 @@ const UNSURE = [
   "no clue",
   "no idea",
   "not sure",
+  "not really sure",
   "unsure",
+  "dunno",
+  "donno",
+  // Vague on purpose: "something about glucose", "they were in there somewhere".
+  "something about",
+  "something to do with",
+  "kayaknya tentang",
+  "sepertinya tentang",
+  "in there somewhere",
+  "somewhere in there",
+  "i could not tell",
+  "i couldn t tell",
+  "i couldnt tell",
+  "i cannot tell",
+  "i can t tell",
+  "i cant tell",
+  // "I don't get how ..." (a question word follows, so "current does not get through" stays).
+  "not get what",
+  "not get how",
+  "not get why",
+  "t get what",
+  "t get how",
+  "t get why",
+  "dont get what",
+  "dont get how",
+  "dont get why",
   "forgot",
   "forget",
   "forgotten",
@@ -1089,7 +1119,13 @@ function namesOnly(text: string, spans: [number, number][]): boolean {
       onlyEmpty = false;
       continue;
     }
-    const tail = text.slice(named.at(-1)![1], right).replace(/[.!?;\n]+$/, "").trim().toLowerCase().replace(/\s+/g, " ");
+    const tail = text
+      .slice(named.at(-1)![1], right)
+      .replace(/[.!?;\n]+$/, "")
+      .toLowerCase()
+      .split(/\s+/)
+      .filter((w) => w && !PADDING.has(w))
+      .join(" ");
     if (named.length >= 5 && (!tail || EMPTY_PREDICATES.has(tail))) return true;
     if (text.slice(left, named[0][0]).trim() || !EMPTY_PREDICATES.has(tail)) onlyEmpty = false;
   }

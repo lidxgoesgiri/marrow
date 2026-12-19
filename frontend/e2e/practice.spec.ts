@@ -123,7 +123,7 @@ test("with two open ideas, closing one moves on to the other question", async ({
   await expect(page.getByRole("button", { name: "Practice 2 open ideas" })).toBeVisible();
   await page.getByRole("textbox", { name: courts }).fill("The courts can disregard the constitution.");
   await page.getByRole("button", { name: "Check my answer" }).first().click();
-  await expect(page.getByText(/^You named a key term\./)).toBeVisible();
+  await expect(page.getByText(/^Marrow could not match this to the lesson check\./)).toBeVisible();
   await expect(page.getByText("Strict check 64% · Marrow 64%")).toBeVisible();
   await page.getByRole("textbox", { name: courts }).fill("The courts interpret laws and check that they follow the constitution.");
   await page.getByRole("button", { name: "Check my answer" }).first().click();

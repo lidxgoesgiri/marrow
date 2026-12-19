@@ -1083,7 +1083,7 @@
    "id": "V19-1",
    "persona": "maya",
    "concept": "glycolysis",
-   "kind": "judge V19: a second clause names the step",
+   "kind": "a second clause names the step",
    "answer": "glucose splits into pyruvate, this is called glycolysis",
    "score_after": 100,
    "status_after": "mastered"
@@ -1092,7 +1092,7 @@
    "id": "V19-2",
    "persona": "maya",
    "concept": "glycolysis",
-   "kind": "judge V19: a second clause names the step",
+   "kind": "a second clause names the step",
    "answer": "glucose splits into pyruvate, this is called photosynthesis",
    "score_after": 85,
    "status_after": "blind_spot"
@@ -1101,7 +1101,7 @@
    "id": "V19-3",
    "persona": "maya",
    "concept": "glycolysis",
-   "kind": "judge V19: a second clause names the step",
+   "kind": "a second clause names the step",
    "answer": "glucose is broken into 2 pyruvate in the cytoplasm, called glycolysis",
    "score_after": 100,
    "status_after": "mastered"
@@ -1119,7 +1119,7 @@
    "id": "V19-5",
    "persona": "maya",
    "concept": "glycolysis",
-   "kind": "judge V19: pyruvic acid",
+   "kind": "pyruvic acid",
    "answer": "glucose is split into two pyruvic acid molecules",
    "score_after": 100,
    "status_after": "mastered"
@@ -1137,7 +1137,7 @@
    "id": "V19-7",
    "persona": "maya",
    "concept": "glycolysis",
-   "kind": "judge V19: not a copy",
+   "kind": "not a copy",
    "answer": "it is split into two smaller molecules called pyruvate",
    "score_after": 100,
    "status_after": "mastered"
@@ -1146,7 +1146,7 @@
    "id": "V19-8",
    "persona": "maya",
    "concept": "glycolysis",
-   "kind": "judge V19: not a copy",
+   "kind": "not a copy",
    "answer": "In the cytoplasm glucose is split into two pyruvate. That is glycolysis.",
    "score_after": 100,
    "status_after": "mastered"
@@ -1155,7 +1155,7 @@
    "id": "V19-9",
    "persona": "maya",
    "concept": "glycolysis",
-   "kind": "judge V19: not a copy",
+   "kind": "not a copy",
    "answer": "Glucose is split into two smaller molecules called pyruvate. This first step is called glycolysis.",
    "score_after": 100,
    "status_after": "mastered"
@@ -1507,6 +1507,294 @@
    "answer": "Glucose splits into two three-carbon molecules of oxygen.",
    "score_after": 85,
    "status_after": "blind_spot"
+  },
+  {
+   "id": "GP1",
+   "kind": "wrong: glycolysis place",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvate molecules in the nucleus.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "GP2",
+   "kind": "wrong: glycolysis place",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvate in the ribosomes.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "GP3",
+   "kind": "wrong: glycolysis place",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvate in the cell membrane.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "GP4",
+   "kind": "wrong: glycolysis place",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvate molecules outside the cell.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "GP5",
+   "kind": "wrong: glycolysis place",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose is split into two pyruvate after it enters the mitochondria.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "GP6",
+   "kind": "wrong: glycolysis place",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose is turned into two pyruvate molecules by the mitochondria.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "GP7",
+   "kind": "wrong: glycolysis place",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose turns into 2 pyruvate in the nucleus of the cell.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "GP8",
+   "kind": "right: a denied wrong place",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvate in the cytoplasm, not in the nucleus.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "GC1",
+   "kind": "right: glycolysis count",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "One glucose molecule yields a pair of pyruvates.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "GC2",
+   "kind": "right: glycolysis count",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose is split in two, forming a pair of pyruvate molecules, in the cytoplasm.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "GC3",
+   "kind": "right: glycolysis count",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "In the cytoplasm glucose breaks into a couple of pyruvate molecules.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "GC4",
+   "kind": "right: halved",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "In the cytoplasm glucose is halved into 2 pyruvate.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "GC5",
+   "kind": "wrong: glycolysis count or product",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into a pair of oxygen molecules.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "CP1",
+   "kind": "right: too much power",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "So that no single branch gets too much power.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "CP2",
+   "kind": "right: too much power",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "So no single branch gets too much power.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "CP3",
+   "kind": "right: controlling everything",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "They stop one group from controlling everything.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "CP4",
+   "kind": "wrong: helps one group",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "They help one group control everything.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "CP5",
+   "kind": "wrong: power named, purpose missing",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "So that a single branch gets all the power.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "CJ1",
+   "kind": "right: fair and constitutional",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "The courts decide if a law is fair and constitutional.",
+   "score_after": 79,
+   "status_after": "mastered"
+  },
+  {
+   "id": "CJ2",
+   "kind": "open: fair alone",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "The courts decide if a law is fair.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "GP9",
+   "kind": "wrong: glycolysis place",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Inside the nucleus every glucose splits into two pyruvate.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "GP10",
+   "kind": "wrong: glycolysis place",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose is broken into two pyruvate while it travels in the bloodstream.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "GP11",
+   "kind": "right: a wrong place ruled out",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvate in the cytoplasm, outside the nucleus.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "CP6",
+   "kind": "right: grab too much power",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "So no branch can grab too much power.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "GP12",
+   "kind": "wrong: glycolysis place",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "In the mitochondria, glycolysis splits glucose into two pyruvate.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "GP13",
+   "kind": "right: split it into",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glycolysis splits it into two pyruvate, then the pyruvate moves into the mitochondria.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "CP7",
+   "kind": "right: too much power",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "So that no branch ends up with too much power.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "CP8",
+   "kind": "right: too strong",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "It stops any part of the government from getting too strong.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "CP9",
+   "kind": "right: Indonesian word order",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "Agar tidak ada cabang yang punya kekuasaan terlalu besar.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "GP14",
+   "kind": "right: takes place in the cytoplasm",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "It is the splitting of glucose into two pyruvate, which takes place in the cytoplasm.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "GP15",
+   "kind": "wrong: glycolysis place",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "The splitting of glucose into two pyruvate takes place in the nucleus.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "CP10",
+   "kind": "right: Indonesian with pun and menjadi",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "Tujuannya agar tidak ada cabang pun yang menjadi terlalu kuat.",
+   "score_after": 86,
+   "status_after": "mastered"
   }
  ],
  "recalls": [
@@ -1874,9 +2162,10 @@
    "id": "X1",
    "pack": "biology-respiration",
    "recall": "I am not joking, glycolysis produces glucose and splits into six pyruvate in the cytoplasm.",
-   "meaning": 12,
+   "meaning": 0,
    "key_terms_found": [],
    "conflicts": [
+    "inputs",
     "glycolysis"
    ],
    "reviews": 10
@@ -1967,9 +2256,10 @@
    "id": "MS2",
    "pack": "biology-respiration",
    "recall": "The cell takes in karbondioksida and gives out oxygen.",
-   "meaning": 12,
+   "meaning": 0,
    "key_terms_found": [],
    "conflicts": [
+    "inputs",
     "waste-products"
    ],
    "reviews": 10
@@ -2897,7 +3187,7 @@
   {
    "id": "V19-R1",
    "pack": "biology-respiration",
-   "kind": "judge V19: does not remember",
+   "kind": "does not remember",
    "recall": "Sorry, I really do not remember anything about glucose, oxygen, mitochondria or ATP from this lesson.",
    "meaning": 0,
    "key_terms_found": [],
@@ -2952,7 +3242,7 @@
   {
    "id": "V19-R6",
    "pack": "biology-respiration",
-   "kind": "judge V19: reversed roles",
+   "kind": "reversed roles",
    "recall": "Oxygen and glucose are what the cell produces and gets rid of, while carbon dioxide and water are the fuel it absorbs. The energy in ATP is used up by the mitochondria rather than stored.",
    "meaning": 23,
    "key_terms_found": [
@@ -3622,6 +3912,250 @@
    "flags": [
     "keyword_list_without_explanation"
    ]
+  },
+  {
+   "id": "HU1",
+   "kind": "unsure: forgot, then terms",
+   "pack": "biology-respiration",
+   "recall": "I forgot most of it. Glucose, oxygen, mitochondria and ATP were in there somewhere.",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10
+  },
+  {
+   "id": "HU2",
+   "kind": "unsure: no clue, something about",
+   "pack": "biology-respiration",
+   "recall": "No clue honestly. Something about glucose and oxygen and the mitochondria and ATP, but I could not tell you what.",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10
+  },
+  {
+   "id": "HU3",
+   "kind": "unsure: dunno",
+   "pack": "physics-ohms-law",
+   "recall": "Dunno how voltage and current and resistance connect.",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10
+  },
+  {
+   "id": "HU4",
+   "kind": "unsure: do not get what",
+   "pack": "civics-checks-balances",
+   "recall": "I really do not get what the legislative, executive and judicial branches do.",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 12
+  },
+  {
+   "id": "HU5",
+   "kind": "unsure, then a stated idea",
+   "pack": "biology-respiration",
+   "recall": "I am not sure, but glucose and oxygen go into the cell and the mitochondria release the energy.",
+   "meaning": 58,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria"
+   ],
+   "conflicts": [],
+   "reviews": 6
+  },
+  {
+   "id": "RA1",
+   "kind": "wrong: ATP thrown away",
+   "pack": "biology-respiration",
+   "recall": "ATP is thrown away as waste, while carbon dioxide stores the energy for the cell. Glucose and oxygen go in and the mitochondria release energy.",
+   "meaning": 54,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria"
+   ],
+   "conflicts": [
+    "atp-energy"
+   ],
+   "reviews": 6
+  },
+  {
+   "id": "RT1",
+   "kind": "wrong: rise together",
+   "pack": "physics-ohms-law",
+   "recall": "Current is moving charge and voltage is the push. Resistance slows current. At a fixed voltage, current and resistance rise together.",
+   "meaning": 69,
+   "key_terms_found": [
+    "current",
+    "voltage",
+    "resistance"
+   ],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 4
+  },
+  {
+   "id": "RT2",
+   "kind": "wrong: rise and fall together",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes current through a circuit, and current and resistance rise and fall together.",
+   "meaning": 49,
+   "key_terms_found": [
+    "voltage"
+   ],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 8
+  },
+  {
+   "id": "RT3",
+   "kind": "right: voltage and current together",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes the current. With the same resistance, voltage and current rise together.",
+   "meaning": 66,
+   "key_terms_found": [
+    "voltage"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "RT4",
+   "kind": "wrong: both double",
+   "pack": "physics-ohms-law",
+   "recall": "When resistance doubles, current doubles at constant voltage.",
+   "meaning": 41,
+   "key_terms_found": [],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 10
+  },
+  {
+   "id": "GN1",
+   "kind": "right: another place named in its own sentence",
+   "pack": "biology-respiration",
+   "recall": "The nucleus controls the cell. Glucose and oxygen go in. Glycolysis splits glucose into two pyruvate in the cytoplasm. Mitochondria release energy stored as ATP. Carbon dioxide and water come out.",
+   "meaning": 100,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria",
+    "atp-energy",
+    "waste-products",
+    "glycolysis"
+   ],
+   "conflicts": [],
+   "reviews": 0
+  },
+  {
+   "id": "RT5",
+   "kind": "right: voltage doubles the current",
+   "pack": "physics-ohms-law",
+   "recall": "If the resistance stays the same, doubling the voltage doubles the current.",
+   "meaning": 58,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10
+  },
+  {
+   "id": "FP1",
+   "kind": "key terms with padded empty predicates",
+   "pack": "biology-respiration",
+   "recall": "Glucose, oxygen and ATP are all important. Mitochondria and glycolysis are important too. Carbon dioxide and water matter as well.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "FP2",
+   "kind": "right: important, with a reason",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen are important because the cell uses them to release energy in the mitochondria.",
+   "meaning": 58,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria"
+   ],
+   "conflicts": [],
+   "reviews": 6,
+   "flags": []
+  },
+  {
+   "id": "RA2",
+   "kind": "wrong: inputs and waste swapped",
+   "pack": "biology-respiration",
+   "recall": "The cell takes in water and carbon dioxide and gives out oxygen and glucose.",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [
+    "inputs",
+    "waste-products"
+   ],
+   "reviews": 10
+  },
+  {
+   "id": "RT7",
+   "kind": "right: double the voltage",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes the current. Double the voltage and you get double the current when the resistance stays the same.",
+   "meaning": 66,
+   "key_terms_found": [
+    "voltage"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "RT6",
+   "kind": "wrong: both double",
+   "pack": "physics-ohms-law",
+   "recall": "Double the resistance means double the current.",
+   "meaning": 26,
+   "key_terms_found": [],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 10
+  },
+  {
+   "id": "HU6",
+   "kind": "unsure: something to do with",
+   "pack": "biology-respiration",
+   "recall": "I think it had something to do with ATP and the mitochondria, but I can't remember.",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10
+  },
+  {
+   "id": "HU7",
+   "kind": "unsure: sepertinya tentang",
+   "pack": "physics-ohms-law",
+   "recall": "Sepertinya tentang arus, tegangan dan hambatan, tapi aku lupa.",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10
+  },
+  {
+   "id": "RT8",
+   "kind": "right: cut in half",
+   "pack": "physics-ohms-law",
+   "recall": "Doubling the resistance cuts the current in half, because voltage pushes the charge.",
+   "meaning": 72,
+   "key_terms_found": [
+    "voltage"
+   ],
+   "conflicts": [],
+   "reviews": 8
   }
  ],
  "listed": [
@@ -4809,7 +5343,7 @@
    "pack": "physics-ohms-law",
    "recall": "Voltage is the push that drives the current.",
    "concept": "inverse",
-   "kind": "judge V18: not a hint copy",
+   "kind": "not a hint copy",
    "answer": "If the resistance goes up the current goes down.",
    "score_after": 60,
    "status_after": "mastered"
@@ -4819,7 +5353,7 @@
    "pack": "physics-ohms-law",
    "recall": "Voltage is the push that drives the current.",
    "concept": "inverse",
-   "kind": "judge V18: rises and falls",
+   "kind": "rises and falls",
    "answer": "When resistance rises, current falls.",
    "score_after": 60,
    "status_after": "mastered"
@@ -4889,7 +5423,7 @@
    "pack": "physics-ohms-law",
    "recall": "Voltage is the push that drives the current.",
    "concept": "inverse",
-   "kind": "judge V17: reversed direction",
+   "kind": "reversed direction",
    "answer": "Lowering the resistance lowers the current.",
    "score_after": 43,
    "status_after": "partial"
@@ -4977,7 +5511,7 @@
   {
    "id": "V19-F1",
    "pack": "physics-ohms-law",
-   "kind": "judge V19: a bare formula",
+   "kind": "a bare formula",
    "recall": "Current is the flow of charge through a wire, and voltage is the push that drives it.",
    "concept": "ohms-law",
    "answer": "I = V / R",
@@ -4987,7 +5521,7 @@
   {
    "id": "V19-F2",
    "pack": "physics-ohms-law",
-   "kind": "judge V19: a bare formula",
+   "kind": "a bare formula",
    "recall": "Current is the flow of charge through a wire, and voltage is the push that drives it.",
    "concept": "ohms-law",
    "answer": "V = I / R",
@@ -4997,7 +5531,7 @@
   {
    "id": "V19-F3",
    "pack": "physics-ohms-law",
-   "kind": "judge V19: a bare formula",
+   "kind": "a bare formula",
    "recall": "Current is the flow of charge through a wire, and voltage is the push that drives it.",
    "concept": "ohms-law",
    "answer": "V = IR",
@@ -5007,7 +5541,7 @@
   {
    "id": "V19-F4",
    "pack": "physics-ohms-law",
-   "kind": "judge V19: a bare formula",
+   "kind": "a bare formula",
    "recall": "Current is the flow of charge through a wire, and voltage is the push that drives it.",
    "concept": "ohms-law",
    "answer": "V = I x R",
@@ -5017,7 +5551,7 @@
   {
    "id": "V19-F5",
    "pack": "physics-ohms-law",
-   "kind": "judge V19: a bare formula",
+   "kind": "a bare formula",
    "recall": "Current is the flow of charge through a wire, and voltage is the push that drives it.",
    "concept": "ohms-law",
    "answer": "R = I / V",
@@ -5362,6 +5896,136 @@
    "concept": "inverse",
    "answer": "Fewer electrons get through each second.",
    "score_after": 88,
+   "status_after": "mastered"
+  },
+  {
+   "id": "CE1",
+   "kind": "right: into action",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "executive",
+   "answer": "The president puts the laws into action.",
+   "score_after": 29,
+   "status_after": "mastered"
+  },
+  {
+   "id": "CE2",
+   "kind": "right: makes sure laws are followed",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "executive",
+   "answer": "The executive branch makes sure laws are followed.",
+   "score_after": 29,
+   "status_after": "mastered"
+  },
+  {
+   "id": "CE3",
+   "kind": "wrong: executive makes laws",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "executive",
+   "answer": "The executive branch makes the laws.",
+   "score_after": 14,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "CE4",
+   "kind": "open: a sentence the rule cannot read",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "executive",
+   "answer": "The executive branch has something to do with laws.",
+   "score_after": 14,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "PI1",
+   "kind": "right: doubling and halving",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "Doubling R halves I.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "PI2",
+   "kind": "right: doubling and halving",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "If the resistance doubles, the current halves.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "PI3",
+   "kind": "wrong: both double",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "If the resistance doubles, the current doubles.",
+   "score_after": 43,
+   "status_after": "partial"
+  },
+  {
+   "id": "PI4",
+   "kind": "wrong: rise together",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "Current and resistance rise together.",
+   "score_after": 43,
+   "status_after": "partial"
+  },
+  {
+   "id": "PI5",
+   "kind": "right: cut in half",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "Doubling the resistance cuts the current in half.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "PI6",
+   "kind": "right: drops to half",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "If you double the resistance, the current drops to half.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "PO1",
+   "kind": "right: multiply to get the voltage",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "Multiply the current by the resistance to get the voltage.",
+   "score_after": 56,
+   "status_after": "mastered"
+  },
+  {
+   "id": "PO2",
+   "kind": "wrong: multiply to get the current",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "Multiply the voltage by the resistance to get the current.",
+   "score_after": 43,
+   "status_after": "partial"
+  },
+  {
+   "id": "PO3",
+   "kind": "right: by multiplying",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "You find the voltage by multiplying current and resistance.",
+   "score_after": 56,
    "status_after": "mastered"
   }
  ],
