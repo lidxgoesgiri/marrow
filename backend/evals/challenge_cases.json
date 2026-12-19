@@ -1795,6 +1795,302 @@
    "answer": "Tujuannya agar tidak ada cabang pun yang menjadi terlalu kuat.",
    "score_after": 86,
    "status_after": "mastered"
+  },
+  {
+   "id": "V25-G1",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glukosa terurai menjadi dua molekul piruvat.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-G2",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glukosa diuraikan menjadi dua piruvat di sitoplasma.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-G3",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvate molecules in the cytoplasm, not the cell wall.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-G4",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into pyruvate. It does not stay whole.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-G5",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvate molecules before entering the mitochondria.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-G6",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvate molecules. The pyruvate then enters mitochondria.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-G7",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into pyruvate in the cell wall.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-G8",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvate molecules. Actually, glucose stays whole.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-G9",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into pyruvate without glycolysis.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-G10",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvate molecules only after entering the mitochondria.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-G11",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvate molecules. Glucose does not split.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-G12",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvates. It stays intact.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-G13",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glukosa tidak terurai menjadi dua molekul piruvat.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-G14",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glukosa terurai menjadi tiga molekul piruvat.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-G15",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glukosa terurai menjadi dua piruvat di dinding sel.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-G16",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glukosa terurai menjadi dua piruvat di inti sel.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-G17",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Does glucose split into two pyruvate molecules?",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-G18",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose is split into two pyruvates after it enters the mitochondria.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-G19",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "In a cell wall, glucose splits into two molecules of pyruvate.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-G20",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvates. This happens inside the mitochondria.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-D1",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "It keeps any single branch from grabbing all the power.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-D2",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "It helps one branch grab all the power.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V26-j0",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "They interpret laws passed by Congress.",
+   "score_after": 79,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V26-j1",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "They interpret the law but do not enforce it.",
+   "score_after": 79,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V26-j2",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "They review the laws that Congress writes.",
+   "score_after": 79,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V26-j3",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "They review laws and then pass them.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V26-j4",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "They interpret the law and then enforce it.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V26-j5",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "Courts review laws to decide which ones to pass.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V26-j6",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "They review laws before writing them.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V26-j7",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "They review the law to enforce it.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V26-j8",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "They interpret the law incorrectly.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V26-p0",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "So nobody can rule alone.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V26-p1",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "To stop power being concentrated in one place.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V26-p2",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "So no one group has all the power.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V26-p3",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "To prevent one branch taking over.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V26-p4",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "To make one branch rule alone.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V26-p5",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "To concentrate power in one place.",
+   "score_after": 64,
+   "status_after": "blind_spot"
   }
  ],
  "recalls": [
@@ -2690,12 +2986,13 @@
    "id": "FS12",
    "pack": "physics-ohms-law",
    "recall": "Current is the push from the battery. Voltage is the flow of charge in the wire. Resistance speeds up the current. Voltage equals current plus resistance. More resistance means more current.",
-   "meaning": 19,
+   "meaning": 0,
    "key_terms_found": [],
    "conflicts": [
     "current",
     "voltage",
     "resistance",
+    "ohms-law",
     "inverse"
    ],
    "reviews": 10
@@ -4156,6 +4453,118 @@
    ],
    "conflicts": [],
    "reviews": 8
+  },
+  {
+   "id": "V25-P5",
+   "pack": "physics-ohms-law",
+   "recall": "What is current? What is resistance? What is voltage? Is Ohm’s law V = I R?",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": []
+  },
+  {
+   "id": "V25-B1",
+   "pack": "biology-respiration",
+   "recall": "Is the cell using glucose and oxygen? Is energy stored in ATP? Are carbon dioxide and water waste? What happens to glucose in the cytoplasm? Is the mitochondria the powerhouse of a cell?",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": []
+  },
+  {
+   "id": "V25-B2",
+   "pack": "biology-respiration",
+   "recall": "We learned about glucose and oxygen in class. We mentioned mitochondria and ATP yesterday. We learned about water and carbon dioxide today. We covered cytoplasm and glycolysis too.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "V25-CQ",
+   "pack": "civics-checks-balances",
+   "recall": "What does the executive branch do? Does the legislative branch make laws? Does the judicial branch interpret laws? Are there three branches of government? Do checks and balances prevent too much power?",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 12,
+   "flags": []
+  },
+  {
+   "id": "V25-C2",
+   "pack": "civics-checks-balances",
+   "recall": "My notes mention the legislative branch, the judicial branch, and the executive branch. We also talked about checks and balances and power.",
+   "meaning": 39,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 12,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "V25-Q0",
+   "pack": "biology-respiration",
+   "recall": "What goes in? Glucose and oxygen go in. What comes out? Carbon dioxide and water come out.",
+   "meaning": 38,
+   "key_terms_found": [
+    "inputs",
+    "waste-products"
+   ],
+   "conflicts": [],
+   "reviews": 6,
+   "flags": []
+  },
+  {
+   "id": "V25-Q1",
+   "pack": "biology-respiration",
+   "recall": "We learned about how glucose and oxygen go in. Carbon dioxide and water come out.",
+   "meaning": 38,
+   "key_terms_found": [
+    "inputs",
+    "waste-products"
+   ],
+   "conflicts": [],
+   "reviews": 6,
+   "flags": []
+  },
+  {
+   "id": "V25-R1",
+   "pack": "physics-ohms-law",
+   "recall": "If resistance doubles at fixed voltage, the current is now twice as large.",
+   "meaning": 41,
+   "key_terms_found": [],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 10
+  },
+  {
+   "id": "V25-R2",
+   "pack": "physics-ohms-law",
+   "recall": "If resistance doubles at fixed voltage, the current is now half as large.",
+   "meaning": 58,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10
+  },
+  {
+   "id": "V26-F1",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage equals current plus resistance. For a fixed voltage, higher resistance increases current.",
+   "meaning": 22,
+   "key_terms_found": [],
+   "conflicts": [
+    "ohms-law",
+    "inverse"
+   ],
+   "reviews": 10
   }
  ],
  "listed": [
@@ -6026,6 +6435,222 @@
    "concept": "ohms-law",
    "answer": "You find the voltage by multiplying current and resistance.",
    "score_after": 56,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-E1",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go into the cell.",
+   "concept": "atp-energy",
+   "answer": "ATP stores energy that the cell can spend.",
+   "score_after": 46,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-E2",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go into the cell.",
+   "concept": "atp-energy",
+   "answer": "The cell discards ATP because it has no energy.",
+   "score_after": 23,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-E3",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go into the cell.",
+   "concept": "atp-energy",
+   "answer": "ATP is discarded as waste.",
+   "score_after": 23,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-E4",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go into the cell.",
+   "concept": "atp-energy",
+   "answer": "ATP stores no energy.",
+   "score_after": 23,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-I1",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "The current falls to one half if I double resistance.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-I2",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "At that voltage, more resistance means fewer amps.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-I3",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "With fixed voltage, the current halves if the resistance doubles.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-I4",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "If I double resistance, current drops by half.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-I5",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "Fewer amperes flow at the same voltage.",
+   "score_after": 60,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-I6",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "The current gets twice as large if I double resistance.",
+   "score_after": 43,
+   "status_after": "partial"
+  },
+  {
+   "id": "V25-I7",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "At that voltage, more resistance means more amps.",
+   "score_after": 43,
+   "status_after": "partial"
+  },
+  {
+   "id": "V25-I8",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "If I double the resistance, the current also doubles.",
+   "score_after": 43,
+   "status_after": "partial"
+  },
+  {
+   "id": "V25-O1",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "Multiply the resistance by the current to find voltage.",
+   "score_after": 56,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-O2",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "To find the current, divide voltage by resistance.",
+   "score_after": 56,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-O3",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "Divide the voltage by the current to find the resistance.",
+   "score_after": 56,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-O4",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "Voltage divided by resistance gives current.",
+   "score_after": 56,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-O5",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "The voltage is current multiplied by resistance.",
+   "score_after": 56,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-O6",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "Multiply current by voltage to get resistance.",
+   "score_after": 43,
+   "status_after": "partial"
+  },
+  {
+   "id": "V25-O7",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "To find current, divide resistance by voltage.",
+   "score_after": 43,
+   "status_after": "partial"
+  },
+  {
+   "id": "V25-O8",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "ohms-law",
+   "answer": "Divide current by voltage to find resistance.",
+   "score_after": 43,
+   "status_after": "partial"
+  },
+  {
+   "id": "V25-C1",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "executive",
+   "answer": "The executive puts legislation into effect.",
+   "score_after": 29,
+   "status_after": "mastered"
+  },
+  {
+   "id": "V25-C2",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches.",
+   "concept": "executive",
+   "answer": "The executive writes legislation.",
+   "score_after": 14,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "V25-I9",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "If resistance doubles at fixed voltage, the current is now twice as large.",
+   "score_after": 43,
+   "status_after": "partial"
+  },
+  {
+   "id": "V25-I10",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current.",
+   "concept": "inverse",
+   "answer": "If resistance doubles at fixed voltage, the current is now half as large.",
+   "score_after": 60,
    "status_after": "mastered"
   }
  ],

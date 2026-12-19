@@ -20,14 +20,15 @@ test("Maya's sample: grade, fix the blind spot, download proof and calendar", as
   await page.keyboard.press("Tab");
   await expect(page.getByRole("button", { name: "Check my answer" })).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByText("The score is now 100%.")).toBeAttached();
-  await expect(page.getByText("100%", { exact: true })).toBeVisible();
+  await expect(page.getByText("After practice, the score is 100%, up 15 points.")).toBeAttached();
+  await expect(page.getByText("After practice 100% (+15 points)")).toBeVisible();
 
   await tabTo(page, page.getByRole("button", { name: "Download offline proof" }));
   const [proof] = await Promise.all([page.waitForEvent("download"), page.keyboard.press("Enter")]);
   const html = await readFile((await proof.path())!, "utf8");
   expect(Buffer.byteLength(html)).toBeLessThan(15_000);
   expect(html).toContain("mitochondria");
+  expect(html).toContain("85% to 100% (+15 points)");
 
   await tabTo(page, page.getByRole("button", { name: "Add review reminders to my calendar" }));
   const [ics] = await Promise.all([page.waitForEvent("download"), page.keyboard.press("Enter")]);

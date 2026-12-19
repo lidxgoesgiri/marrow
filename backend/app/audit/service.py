@@ -274,7 +274,7 @@ def audit_recall(
 ) -> SemanticAuditReport:
     tokens = tokenize(recall_text)
     # "I do not know what glycolysis means" names a term and states nothing.
-    unsure = unsure_words(tokens)
+    unsure = unsure_words(tokens, recall_text)
     said = [t for t in tokens if t.start not in unsure]
     marrow = grade(pack, recall_text, said, "marrow")
     # A backwards idea earns nothing from either grader, so the comparison stays fair.

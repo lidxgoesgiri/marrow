@@ -485,3 +485,22 @@ if __name__ == "__main__":
     CASES_FILE.write_text(
         json.dumps(cases, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n"
     )
+
+
+@pytest.mark.parametrize(
+    "case",
+    json.loads(
+        (Path(__file__).parents[2] / "evals/notes_relations.json").read_text(encoding="utf-8")
+    ),
+)
+def test_reversing_the_same_words_in_notes_keeps_the_ideas_open(case):
+    pack, _ = extract_study_pack(case["title"], case["raw"])
+    correct = audit_recall(pack, case["correct"], "keyboard", 70)
+    wrong = audit_recall(pack, case["reversed"], "keyboard", 70)
+    assert correct.meaning_score == 100
+    assert not any(c.conflict for c in correct.concept_results)
+    assert all(c.conflict for c in wrong.concept_results)
+    assert wrong.meaning_score == wrong.rigid_baseline.score == 0
+    # Synonyms, passive sentences and equivalent comparisons stay right.
+    for text in case.get("controls", []):
+        assert not any(c.conflict for c in audit_recall(pack, text, "keyboard", 70).concept_results)

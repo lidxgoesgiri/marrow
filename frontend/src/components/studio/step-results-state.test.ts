@@ -13,12 +13,12 @@ const { ScoreDuel } = await import("@/components/results/score-duel");
 const { StepResults } = await import("@/components/studio/step-results");
 const engine = await import("@/lib/engine");
 
-const duel = (rigid: number, meaning: number, repaired: number | null = null, penalized = 0) =>
-  renderToStaticMarkup(createElement(ScoreDuel, { rigid, meaning, repaired, penalized }));
+const duel = (rigid: number, meaning: number, penalized = 0) =>
+  renderToStaticMarkup(createElement(ScoreDuel, { rigid, meaning, penalized }));
 
 describe("the two grades", () => {
   it("marks the strict check red and Marrow green only when Marrow gave more", () => {
-    const html = duel(19, 85, null, 6);
+    const html = duel(19, 85, 6);
     expect(html).toContain("text-penalty");
     expect(html).toContain("text-rescued");
   });
@@ -38,11 +38,14 @@ describe("the two grades", () => {
     expect(html).not.toContain("nothing was lost to spelling");
   });
 
-  it("turns Marrow green after practice raises an equal score, and leaves the strict check plain", () => {
-    const html = duel(64, 64, 79);
-    expect(html).toContain("text-rescued");
-    expect(html).not.toContain("text-penalty");
-    expect(html).toContain("Up from 64% after fixing gaps.");
+  it("keeps the original comparison when one of two questions closes", () => {
+    const { sealed, outcomes } = engine.applyRepairs(first.sealed, [
+      { concept_id: "judicial", answer_text: "Courts interpret the laws." },
+    ]);
+    const html = results({ graded: { ...first, sealed }, outcomes: { judicial: outcomes[0] } });
+    expect(html).toContain(`After practice ${sealed.repair.updated_score}% (+${sealed.repair.score_gain} points)`);
+    expect(html).toContain("Same score: nothing was lost to spelling.");
+    expect(html).not.toContain("Strict check 64% · Marrow 79%");
   });
 });
 
@@ -147,7 +150,7 @@ describe("results for a sample session", () => {
   });
 
   it("fills the score announcement only when practice changed the score", () => {
-    expect(results({ graded: after(report.meaning_score) })).not.toContain("The score is now");
-    expect(results({ graded: after(79), outcomes: fixed([open[0].concept_id]) })).toContain("The score is now 79%.");
+    expect(results({ graded: after(report.meaning_score) })).not.toContain("After practice, the score is");
+    expect(results({ graded: after(79), outcomes: fixed([open[0].concept_id]) })).toContain("After practice, the score is 79%, up 15 points.");
   });
 });

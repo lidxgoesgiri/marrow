@@ -257,7 +257,7 @@ export function applyRepairs(
       message = source === "hint" ? HINT_COPY_FEEDBACK : COPIED_FEEDBACK;
     } else {
       // "I do not know what glycolysis means" names a term and states nothing.
-      const unsure = unsureWords(tokens);
+      const unsure = unsureWords(tokens, answer.answer_text);
       const said = tokens.filter((t) => !unsure.has(t.start));
       const graded = grade(pack, answer.answer_text, said, "marrow").concepts;
       const found = graded.find((g) => g.concept.id === concept.id)!;
@@ -279,7 +279,10 @@ export function applyRepairs(
         misstated(pack, answer.answer_text, said, graded).has(concept.id);
       const answered = verdict === null ? answersQuestion(concept, found, said) : verdict === "said";
       if (conflict) {
-        message = reversedFeedback(concept.plain_definition);
+        message = new Set(said.map((t) => t.sentence)).size > 1
+          ? "Check the claims together. One part conflicts with the lesson. " +
+            "Try one consistent explanation. " + concept.plain_definition
+          : reversedFeedback(concept.plain_definition);
       } else if (unsure.size && !found.hits.length && !answered) {
         message = UNSURE_FEEDBACK;
       } else if (

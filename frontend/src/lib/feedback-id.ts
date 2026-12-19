@@ -16,6 +16,10 @@ const RULES: [RegExp, (m: RegExpMatchArray) => [string, string]][] = [
     (m) => [`Kamu menyebut ${list(m[1])}. Sebagian gagasan ini masih kurang. Tanyakan pada dirimu:`, m[2]],
   ],
   [
+    /^Check the claims together\. One part conflicts with the lesson\. Try one consistent explanation\. (.+)$/,
+    (m) => ["Periksa semua pernyataanmu. Ada bagian yang bertentangan dengan pelajaran. Coba jelaskan lagi secara konsisten.", m[1]],
+  ],
+  [
     /^Check this idea: your answer goes against the lesson\. (.+)$/,
     (m) => ["Periksa gagasan ini: jawabanmu bertentangan dengan pelajaran.", m[1]],
   ],

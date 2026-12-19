@@ -183,7 +183,8 @@
         "current equals resistance times",
         "current equals resistance multiplied",
         "times resistance gives current",
-        "times resistance equals current"
+        "times resistance equals current",
+        "voltage equals current plus resistance"
       ]
     },
     {
@@ -246,7 +247,11 @@
         "resistance halves current halves",
         "current halves resistance halves",
         "double resistance double current",
-        "double current double resistance"
+        "double current double resistance",
+        "resistance doubles voltage current twice",
+        "resistance doubles current twice",
+        "higher resistance increases current",
+        "more resistance increases current"
       ]
     }
   ],

@@ -214,6 +214,28 @@ def _sentences(
         # "used up rather than stored" reads "used up ! stored", as "not stored" does.
         if after and after.start in rather:
             continue
+        # "If I double resistance" uses a pronoun, unlike "I doubles".
+        if (
+            token.norm == "i"
+            and after
+            and after.sentence == token.sentence
+            and after.norm in {"double", "halve", "increase", "decrease", "raise", "lower"}
+            and key == "physics-ohms-law/inverse"
+        ):
+            continue
+        # "Cuts the current in half" is one decrease, not two.
+        if token.norm == "half" and words[-2:] == ["down", "current"]:
+            continue
+        # "Half as large" and "twice as large" each indicate just one direction.
+        if (
+            key == "physics-ohms-law/inverse"
+            and token.norm in {"large", "much", "high", "big"}
+            and i >= 2
+            and tokens[i - 1].norm == "as"
+            and tokens[i - 2].norm in {"twice", "half"}
+            and tokens[i - 2].sentence == token.sentence
+        ):
+            continue
         if read := sounds_like(tokens, i, too):
             token = replace(token, norm=read, stem=read, stop=read in STOPWORDS)
         if token.norm in NO or token.start in rather:
@@ -275,13 +297,18 @@ def relation_verdict(
             for phrase, right in _phrases(key)
             for first, last, denied in _at(words, phrase)
         ]
+        # A qualified denial can precede a correction in the same sentence.
+        # A separate denial still needs resolving, even after an earlier valid sentence.
+        affirmed = rejected = False
         for first, last, right, denied in found:
             if any(a <= first and last <= b and b - a > last - first for a, b, *_ in found):
                 continue
             if not right and not denied:
                 return "against"
             if right:
-                said, against = said or not denied, against or denied
+                affirmed, rejected = affirmed or not denied, rejected or denied
+        said |= affirmed
+        against |= rejected and not affirmed
         # A stated product is evidence too. An otherwise valid verb cannot override it.
         if "products" in rule:
             for i, word in enumerate(words):
@@ -302,9 +329,9 @@ def relation_verdict(
         # "Which two things…?" is answered by naming them; the rule only catches an answer that
         # goes against the idea ("glucose and oxygen come out"), and key terms decide the rest.
         return "against" if against else None
-    if said:
-        return "said"
-    return "against" if against else "absent"
+    if against:
+        return "against"
+    return "said" if said else "absent"
 
 
 def names_answer(pack_id: str, concept_id: str) -> bool:

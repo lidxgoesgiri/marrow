@@ -15,7 +15,7 @@ test("after one visit, Marrow opens, grades, and repairs with no connection", as
 
   await page.getByLabel("What do the courts do with the laws?").fill("The courts decide if laws follow the constitution.");
   await page.getByRole("button", { name: "Check my answer" }).first().click();
-  await expect(page.getByText(/^The score is now \d+%\.$/)).toBeAttached();
+  await expect(page.getByText(/^After practice, the score is \d+%, up \d+ points?\.$/)).toBeAttached();
   await page.getByRole("button", { name: "Save to my review queue" }).click();
 
   await page.goto("/review");

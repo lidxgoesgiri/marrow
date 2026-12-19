@@ -51,7 +51,7 @@ describe("HTML study proof", () => {
       { concept_id: "glycolysis", answer_text: "glucose is split in the sitoplasm, glycolisis" },
     ]);
     const html = buildProofHtml(sealed, null, "2026-12-14");
-    expect(html).toContain("85% to 100%");
+    expect(html).toContain("85% to 100% (+15 points)");
     expect(html).toContain("Key terms found in a practice answer");
   });
 });

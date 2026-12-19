@@ -751,14 +751,19 @@ def _number(stem: str) -> int | None:
     return NUMBERS.get(stem)
 
 
-def unsure_words(tokens: list[Token]) -> set[int]:
+def unsure_words(tokens: list[Token], text: str) -> set[int]:
     """Where the words start of each sentence part in which the learner says they do not know.
     A contrast word ends the part: "I am not sure, but glucose goes in" says glucose goes in."""
     sentences: dict[int, list[Token]] = {}
     for token in tokens:
         sentences.setdefault(token.sentence, []).append(token)
     found: set[int] = set()
-    for words in sentences.values():
+    spans = sentence_spans(text)
+    for sentence, words in sentences.items():
+        # A question supplies context, not evidence. Its answer starts a new sentence.
+        if "?" in text[words[-1].end : spans[sentence][1]]:
+            found.update(t.start for t in words)
+            continue
         norms = [t.norm for t in words]
         cuts = [i for i, norm in enumerate(norms) if norm in CONTRAST]
         for phrase in map(str.split, UNSURE):
@@ -791,6 +796,381 @@ def answers_question(concept: ConceptNode, found: ConceptGrade, tokens: list[Tok
                 if not any(t.norm in DENIALS or t.norm == "cannot" for t in before):
                     return True
     return False
+
+
+# Read only explicit relations in a note. Require the same subject and both
+# endpoints before calling a transformation backwards. Shared words (e.g.
+# "water" on both sides) cannot identify either endpoint.
+OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}
+TRANSFORMS = {
+    "turns",
+    "turn",
+    "converts",
+    "convert",
+    "changes",
+    "change",
+    "transforms",
+    "transform",
+}
+
+
+def _notes_reversed(definition: str, sentences: Iterable[list[Token]]) -> bool:
+    source = tokenize(definition)
+    if not source or any(t.norm in NEGATIONS for t in source):
+        return False
+    parts = [t.norm for t in source]
+    candidates = [s for s in sentences if not any(t.norm in NEGATIONS for t in s)]
+    for i, word in enumerate(parts):
+        if word not in OPPOSITE or parts[i + 1 : i + 2] != ["of"]:
+            continue
+        subject, reference = content_tokens(source[:i]), content_tokens(source[i + 2 :])
+        if not subject or not reference:
+            return False
+        # "A is north of B" and "North of B is A" share the same reference.
+        for sentence in candidates:
+            for j, token in enumerate(sentence):
+                if token.norm != OPPOSITE[word]:
+                    continue
+                if j + 1 < len(sentence) and sentence[j + 1].norm == "of":
+                    other = content_tokens(sentence[j + 2 :])
+                    if (
+                        other
+                        and other[0].stem == reference[0].stem
+                        and any(t.stem == subject[-1].stem for t in sentence)
+                    ):
+                        return True
+                # "B has A to its south" keeps B as the reference.
+                if j >= 2 and [t.norm for t in sentence[j - 2 : j]] == ["to", "its"]:
+                    before = [t.stem for t in sentence[: j - 2]]
+                    if (
+                        reference[0].stem in before
+                        and subject[-1].stem in before[before.index(reference[0].stem) + 1 :]
+                    ):
+                        return True
+        return False
+
+    verb = next((i for i, w in enumerate(parts) if w in TRANSFORMS), None)
+    if verb is None or "into" not in parts[verb + 1 :]:
+        return False
+    pivot = parts.index("into", verb + 1)
+    start = {t.stem for t in content_tokens(source[verb + 1 : pivot])}
+    end = {t.stem for t in content_tokens(source[pivot + 1 :])}
+    start, end = start - end, end - start
+    for sentence in candidates:
+        if not any(t.norm == parts[0] for t in sentence[:3]):
+            continue
+        for i, token in enumerate(sentence):
+            if token.norm not in {"from", "into", "becomes", "become", "makes", "make", "to"}:
+                continue
+            left = {t.stem for t in sentence[:i]}
+            right = {t.stem for t in sentence[i + 1 :]}
+            if token.norm == "from":
+                left, right = right, left
+            if end & (left - right) and start & right and not start & (left - right):
+                return True
+    return False
+
+
+# Words that block versus let something through: "valves prevent backflow" against "allow".
+BLOCKING = frozenset(
+    "prevent prevents prevented stop stops stopped block blocks blocked keep keeps kept "
+    "hold holds held forbid forbids forbidden ban bans banned".split()
+)
+ALLOWING = frozenset(
+    "allow allows allowed let lets permit permits permitted enable enables enabled".split()
+)
+# Which way something goes: "carry blood away from the heart" against "bring it back".
+AWAY = frozenset("away out outward outwards".split())
+BACK = frozenset("back toward towards inward inwards".split())
+RISE = frozenset("up upward upwards rise rises rising rose".split())
+SINK = frozenset("down downward downwards fall falls falling fell sink sinks sank sinking".split())
+# Verbs and comparisons whose opposite says the reverse: "a resistor reduces the current".
+PAIRS = (
+    (
+        "increase increases increased raise raises raised boost boosts boosted",
+        "decrease decreases decreased reduce reduces reduced lower lowers lowered",
+    ),
+    ("push pushes pushed", "pull pulls pulled"),
+    ("absorb absorbs absorbed", "release releases released reflect reflects reflected emit emits"),
+    ("store stores stored", "release releases released"),
+    ("help helps helped protect protects protected", "harm harms harmed hurt hurts damage damages"),
+    ("encourage encourages encouraged", "discourage discourages discouraged"),
+    ("attract attracts attracted", "repel repels repelled"),
+    ("heat heats heated warm warms warmed", "cool cools cooled"),
+    ("open opens opened", "close closes closed"),
+    ("add adds added", "remove removes removed"),
+    ("gain gains gained", "lose loses lost"),
+    ("buy buys bought", "sell sells sold"),
+    ("lend lends lent", "borrow borrows borrowed"),
+    ("faster quicker", "slower"),
+    ("stronger", "weaker"),
+    ("bigger larger", "smaller"),
+    ("cheaper", "dearer costlier expensive"),
+)
+OPPOSED = tuple(
+    pair
+    for mine, theirs in (
+        (BLOCKING, ALLOWING),
+        (AWAY, BACK),
+        (RISE, SINK),
+        *((frozenset(a.split()), frozenset(b.split())) for a, b in PAIRS),
+    )
+    for pair in ((mine, theirs), (theirs, mine))
+)
+# "Up" and "down" give a direction only after a verb of motion: "the diaphragm moves down",
+# not "enzymes speed up the breakdown" or "food breaks down".
+MOVES = frozenset(
+    "move moves moved moving go goes went going flow flows flowed travel travels travelled "
+    "climb climbs climbed drift drifts drifted slide slides slid swim swims swam fly flies flew "
+    "pass passes passed come comes came".split()
+)
+# Words that state the same relation from the other side: "Black moves after White" is
+# "White moves before Black".
+CONVERSES = (
+    ("before", "after"),
+    ("above", "below"),
+    ("over", "under"),
+    ("more", "less"),
+    ("earlier", "later"),
+    ("first", "last"),
+    ("older", "younger"),
+    ("higher", "lower"),
+    ("closer", "farther"),
+    ("closer", "further"),
+    ("nearer", "farther"),
+    ("bigger", "smaller"),
+    ("larger", "smaller"),
+    ("heavier", "lighter"),
+    ("faster", "slower"),
+    ("stronger", "weaker"),
+    ("taller", "shorter"),
+    ("longer", "shorter"),
+    ("hotter", "colder"),
+    ("warmer", "cooler"),
+    ("denser", "less"),
+)
+# Every word with an opposite, as stems: they are what changes, not what the sentence is about.
+OPPOSITES = frozenset(stem(w) for pair in OPPOSED for side in pair for w in side)
+# Words of motion join a sentence as "from" and "to" do: "carry blood away from the heart".
+MOTION = AWAY | BACK | frozenset("through across around along onto inside outside".split())
+# A note can open with when or where: "When you breathe in, the diaphragm moves down."
+LEADING = frozenset("when if in during after before while because as on at once".split())
+# Where something goes: "from the lungs into the blood".
+TARGETS = frozenset("into to toward towards onto".split())
+
+
+@dataclass(frozen=True, slots=True)
+class _Note:
+    """One sentence of a learner's notes, read for the checks below."""
+
+    subject: str | None  # None when no word of it can stand for this sentence alone
+    terms: frozenset[str]  # the idea's key terms, which also tie a sentence to it
+    verb: str | None  # the first content word after the subject
+    own: frozenset[str]
+    norms: frozenset[str]
+    denied: str | None  # what a negation in the note denies: "not allowed" -> "allowed"
+    flow: tuple[str, str] | None  # "from X into Y"
+    than: tuple[str, str] | None  # "longer than Y": the comparison and Y
+
+
+def _directions(words: list[Token]) -> set[str]:
+    """The words of a sentence, with "up" and "down" kept only as directions of motion."""
+    return {
+        t.norm
+        for i, t in enumerate(words)
+        if t.norm not in {"up", "down"} or (i and words[i - 1].norm in MOVES)
+    }
+
+
+def _main(words: list[Token]) -> list[Token]:
+    """The words after a leading clause: "When you breathe in, the diaphragm moves down"."""
+    if words and words[0].norm in LEADING and words[-1].clause != words[0].clause:
+        return [t for t in words if t.clause != words[0].clause] or words
+    return words
+
+
+def _first(words: list[Token]) -> Token | None:
+    found = content_tokens(words)
+    return found[0] if found else None
+
+
+def _source(words: list[Token], i: int) -> int:
+    """How many words mark a source at i: "from" is one, "out of" two, anything else none."""
+    if words[i].norm == "from":
+        return 1
+    if words[i].norm == "out" and words[i + 1 : i + 2] and words[i + 1].norm == "of":
+        return 2
+    return 0
+
+
+def _flow(words: list[Token]) -> tuple[str, str] | None:
+    """(X, Y) of "from X into Y" or "out of X into Y". With two sources, the one right before
+    the destination: "heat from the sun evaporates water from the ocean into the air"."""
+    for i in range(len(words)):
+        size = _source(words, i)
+        if not size:
+            continue
+        rest = words[i + size :]
+        source = _first(rest)
+        if source is None:
+            return None
+        after = rest[rest.index(source) + 1 :]
+        at = next((k for k, t in enumerate(after) if t.norm in TARGETS), None)
+        if at is None:
+            return None
+        if any(_source(after, k) for k in range(at)):
+            continue
+        target = _first(after[at + 1 :])
+        if target is None or target.stem == source.stem:
+            return None
+        return source.stem, target.stem
+    return None
+
+
+def _compared(words: list[Token]) -> tuple[str, str, str] | None:
+    """(comparison, first thing, second thing) of "summer days are longer than winter days"."""
+    norms = [t.norm for t in words]
+    if "than" not in norms or norms.index("than") == 0:
+        return None
+    at = norms.index("than")
+    first, second = _first(words[:at]), _first(words[at + 1 :])
+    # The comparison is the nearest comparative before "than": "closer to the Sun than".
+    word = next(
+        (
+            n
+            for n in reversed(norms[:at])
+            if n in {"more", "less", "fewer", "better", "worse"}
+            or (len(n) > 4 and n.endswith("er"))
+        ),
+        None,
+    )
+    if first is None or second is None or word is None:
+        return None
+    return word, first.stem, second.stem
+
+
+def _note(concept: ConceptNode, elsewhere: set[str]) -> _Note | None:
+    """The note's subject, the content words after it and how the sentence relates them. Only
+    a key term of the idea or a word no other note uses can be the subject ("water" in a water
+    cycle cannot), tried on the first two content words: "Root hairs" stands as "hairs"."""
+    words = [t for t in _main(tokenize(concept.plain_definition)) if t.norm not in ARTICLES]
+    terms = frozenset(t.stem for kt in concept.key_terms for t in tokenize(kt.term))
+    if len(words) < 3:
+        return None
+    subject = next(
+        (t for t in content_tokens(words)[:2] if t.stem in terms or t.stem not in elsewhere), None
+    )
+    after = words[words.index(subject) + 1 :] if subject else words
+    # "Not" or "never" deny the verb; "without a stamp" is a condition, not a denial.
+    denials = [i for i, t in enumerate(after) if t.norm in DENIALS]
+    denied = _first(after[denials[0] + 1 :]) if denials and subject else None
+    verb = _first(after)
+    compared = _compared(words)
+    return _Note(
+        subject.stem if subject else None,
+        terms,
+        verb.stem if verb and subject else None,
+        frozenset(t.stem for t in content_tokens(after)),
+        frozenset(_directions(words)),
+        denied.stem if denied else None,
+        _flow(words),
+        (compared[0], compared[2])
+        if compared and subject and compared[1] == subject.stem
+        else None,
+    )
+
+
+def notes_swapped(pack: StudyPack, sentences: Iterable[list[Token]]) -> set[str]:
+    """Ideas of a learner's own notes said the other way round, in a sentence about the idea:
+    another idea's predicate ("Arteries bring blood back to the heart" when the veins do that),
+    the opposite verb or direction ("Valves allow ...", "A resistor increases the current"),
+    the two sides of the verb swapped ("Lenders pay interest to borrowers"), the ends of a
+    movement swapped ("from the blood into the lungs"), a comparison turned round, or a denial
+    dropped ("Phones are allowed" against "not allowed"). A synonym of its own verb ("The veins
+    carry blood back") keeps a word only its own note has, so it stays right; so does a passive
+    sentence, which names the doer after "by"."""
+    stems_of = {c.id: {t.stem for t in tokenize(c.plain_definition)} for c in pack.concepts}
+    notes: dict[str, _Note] = {}
+    for c in pack.concepts:
+        elsewhere = set().union(*(v for k, v in stems_of.items() if k != c.id))
+        if found := _note(c, elsewhere):
+            notes[c.id] = found
+    swapped: set[str] = set()
+    for words in sentences:
+        if any(t.norm in NEGATIONS for t in words):
+            continue
+        stems = [t.stem for t in words]
+        content = [t.stem for t in content_tokens(words)]
+        passive = any(t.norm == "by" for t in words)
+        flow, compared = _flow(words), _compared(words)
+        for cid, note in notes.items():
+            # The swapped ends of a movement, in a sentence about this idea: its subject, or a
+            # key term other than the two ends when the note has no subject of its own ("In
+            # osmosis, water moves from a dilute solution into a concentrated one").
+            if note.flow is not None and flow == note.flow[::-1]:
+                anchor = {note.subject} if note.subject else note.terms - set(note.flow)
+                if anchor & set(stems):
+                    swapped.add(cid)
+                    continue
+            if note.subject is None or note.subject not in stems:
+                continue
+            after = words[stems.index(note.subject) + 1 :]
+            if note.denied is not None:
+                if note.denied in {t.stem for t in after}:
+                    swapped.add(cid)
+                continue
+            said = {t.stem for t in content_tokens(after)}
+            said_norms = _directions(after)
+            # The sentence is about this subject when it opens its main clause: "The burner
+            # warms up the air" is not about a note whose subject is "warm".
+            leads = (_first(_main(words)) or words[0]).stem == note.subject
+            whole = {t.norm for t in words}
+            converse = any(
+                (a in note.norms and b in whole) or (b in note.norms and a in whole)
+                for a, b in CONVERSES
+            )
+            # Another note that mentions this subject too may be the one the sentence restates.
+            borrowed = (
+                leads
+                and not passive
+                and any(
+                    len(said & (other.own - note.own)) >= 2 and not said & (note.own - other.own)
+                    for oid, other in notes.items()
+                    if oid != cid and other.denied is None and note.subject not in stems_of[oid]
+                )
+            )
+            # An opposite verb says the reverse only about the same thing: "The membrane lets
+            # nutrients in" is not the reverse of "keeps harmful substances out".
+            rest = note.own - {note.verb} - OPPOSITES
+            same_thing = len(said & rest) >= min(2, len(rest))
+            opposed = (
+                leads
+                and same_thing
+                and any(
+                    note.norms & mine and said_norms & theirs and not said_norms & mine
+                    for mine, theirs in OPPOSED
+                )
+            )
+            # The other side of the verb comes first, then the verb: "Lenders pay interest to
+            # borrowers" against "Borrowers pay interest to lenders".
+            # A comparison has its own check: "Guidebooks cost more than tickets" is right.
+            sides = (
+                not passive
+                and not converse
+                and compared is None
+                and len(content) >= 3
+                and content[0] in note.own - {note.subject, note.verb}
+                and content[1] == note.verb
+                and note.subject in content[2:]
+            )
+            turned = note.than is not None and compared == (
+                note.than[0],
+                note.than[1],
+                note.subject,
+            )
+            if borrowed or opposed or sides or turned:
+                swapped.add(cid)
+    return swapped
 
 
 def misstated(
@@ -844,7 +1224,12 @@ def misstated(
                 said.extend(stems)
         candidates += [english, read]
     found = set()
+    swapped = set() if pack.is_synthetic else notes_swapped(pack, sentences.values())
     for concept in pack.concepts:
+        if not pack.is_synthetic and (
+            concept.id in swapped or _notes_reversed(concept.plain_definition, sentences.values())
+        ):
+            found.add(concept.id)
         for phrase in concept.misconceptions:
             want = [t.stem for t in tokenize(phrase)]
             changes = any(word in UP or word in DOWN for word in want)
@@ -1078,6 +1463,12 @@ def copied_from_lesson(pack: StudyPack, tokens: list[Token], min_tokens: int = 1
     return sum(run in known for run in _runs(kept)) >= COPY_RUNS
 
 
+# Short lists spread across sentences can have an introduction and a time or place.
+TOPIC_INTRO = re.compile(
+    r"(?:^| )(?:talked about|learned about|learnt about|read about|discussed|mention|mentioned|mentions|covered|studied|reviewed|membahas|belajar tentang|mempelajari|menyebutkan)(?: the)?$"
+)
+
+
 def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
     """An introduction can hide a long list. Short lists need an empty predicate in every
     sentence that names terms, so one vague sentence does not erase a real explanation."""
@@ -1094,7 +1485,11 @@ def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
         if not named:
             continue
         gaps = [text[b:c].strip().lower() for (_, b), (c, _) in zip(named, named[1:], strict=False)]
-        if any(gap not in {",", "+", "and", ", and", ",and"} for gap in gaps):
+        prefix = " ".join(text[left : named[0][0]].lower().split())
+        topic = TOPIC_INTRO.search(prefix)
+        if topic:
+            gaps = [re.sub(r"\bthe\b", "", gap).strip() for gap in gaps if gap]
+        if any(gap not in {",", "+", "and", ", and", ",and", "dan", ", dan"} for gap in gaps):
             only_empty = False
             continue
         tail = " ".join(
@@ -1104,7 +1499,12 @@ def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
         )
         if len(named) >= 5 and (not tail or tail in EMPTY_PREDICATES):
             return True
-        if text[left : named[0][0]].strip() or tail not in EMPTY_PREDICATES:
+        if topic and re.fullmatch(
+            r"(?:(?:and|dan) [a-z]+|today|yesterday|in class|last week|in the lesson|hari ini|kemarin|di kelas)?",
+            tail,
+        ):
+            continue
+        if prefix or tail not in EMPTY_PREDICATES:
             only_empty = False
     return only_empty
 
@@ -1125,6 +1525,7 @@ def _keyword_list(
         if (t.stop and t.norm not in ARTICLES)
         or t.stem in UP
         or t.stem in DOWN
+        or t.norm in MOTION
         or t.norm in CAUSAL_WORDS
         or translate(t.norm) in CAUSAL_WORDS
     ]

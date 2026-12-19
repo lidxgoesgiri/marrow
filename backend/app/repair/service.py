@@ -243,7 +243,7 @@ def apply_repairs(
             feedback = HINT_COPY_FEEDBACK if copied == "hint" else COPIED_FEEDBACK
         else:
             # "I do not know what glycolysis means" names a term and states nothing.
-            unsure = unsure_words(tokens)
+            unsure = unsure_words(tokens, answer.answer_text)
             said = [t for t in tokens if t.start not in unsure]
             graded = grade(pack, answer.answer_text, said, "marrow").concepts
             found = next(g for g in graded if g.concept.id == concept.id)
@@ -271,7 +271,13 @@ def apply_repairs(
                 answers_question(concept, found, said) if verdict is None else verdict == "said"
             )
             if conflict:
-                feedback = reversed_feedback(concept.plain_definition)
+                if len({t.sentence for t in said}) > 1:
+                    feedback = (
+                        "Check the claims together. One part conflicts with the lesson. "
+                        "Try one consistent explanation. " + concept.plain_definition
+                    )
+                else:
+                    feedback = reversed_feedback(concept.plain_definition)
             elif unsure and not found.hits and not answered:
                 feedback = UNSURE_FEEDBACK
             elif (

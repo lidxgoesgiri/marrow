@@ -27,7 +27,7 @@ import {
   without,
 } from "./semantic";
 
-export const RULES_VERSION = "marrow-v1.9";
+export const RULES_VERSION = "marrow-v1.10";
 
 const QUOTE_LIMIT = 160;
 const MAX_RESCUES = 30;
@@ -308,7 +308,7 @@ export function auditRecall(
 ): SemanticAuditReport {
   const tokens = tokenize(recallText);
   // "I do not know what glycolysis means" names a term and states nothing.
-  const unsure = unsureWords(tokens);
+  const unsure = unsureWords(tokens, recallText);
   const said = tokens.filter((t) => !unsure.has(t.start));
   let marrow = grade(pack, recallText, said, "marrow");
   // A backwards idea earns nothing from either grader, so the comparison stays fair.

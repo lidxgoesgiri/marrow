@@ -78,7 +78,8 @@ export function buildProofHtml(
   if (repair.updated_score !== null) {
     rows.push(
       `<tr><th scope="row">After practice answers</th>` +
-        `<td>${num(report.meaning_score)}% to ${num(repair.updated_score)}%</td></tr>`,
+        `<td>${num(report.meaning_score)}% to ${num(repair.updated_score)}% ` +
+        `(+${num(repair.score_gain)} ${repair.score_gain === 1 ? "point" : "points"})</td></tr>`,
     );
   }
   const calibration = report.calibration;
@@ -115,7 +116,7 @@ export function buildProofHtml(
   const origin =
     sealed.lesson_source === "learner_notes"
       ? "<p>Lesson source: the learner's own notes. Marrow built the answer key from them " +
-        "and did not check the notes themselves.</p>"
+        "and did not check the notes themselves. Scores show key term coverage. Compare each explanation with the source before relying on it.</p>"
       : "";
   const sample = pack.is_synthetic
     ? '<p><span class="tag">Synthetic sample</span> This lesson is a bundled synthetic example, ' +

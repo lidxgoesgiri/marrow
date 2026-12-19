@@ -55,7 +55,10 @@ test("an open idea asks its question first, and a denied answer does not close i
 
   await card.getByRole("textbox", { name: QUESTION }).fill("glucose gets split in the sitoplasm first. that is glycolisis");
   await card.getByRole("button", { name: "Check my answer" }).click();
-  await expect(page.getByText("Strict check 19% · Marrow 100%")).toBeVisible();
+  await expect(page.locator("#res-summary")).toHaveText("After practice 100% (+15 points)");
+  await expect(page.getByText("85%", { exact: true })).toBeVisible();
+  await expect(page.getByText("19%", { exact: true })).toBeVisible();
+  await expect(page.getByText("Strict check 19% · Marrow 100%")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: ANSWER })).toBeVisible();
 });
 
@@ -109,9 +112,10 @@ test("reading aloud asks the open question and never says the lesson's answer", 
 
   await card.getByRole("textbox").fill("Glucose breaks down into two pyruvate molecules.");
   await card.getByRole("button", { name: "Check my answer" }).click();
-  await expect(page.getByText("Strict check 19% · Marrow 100%")).toBeFocused();
+  await expect(page.locator("#res-summary")).toBeFocused();
   const afterRight = await heard();
   expect(afterRight).toContain("the score is 100 percent");
+  expect(afterRight).toContain("up 15 points");
   expect(afterRight).toContain("No idea is left open.");
   expect(afterRight).not.toContain("Next, answer this question");
 });
@@ -127,7 +131,37 @@ test("with two open ideas, closing one moves on to the other question", async ({
   await expect(page.getByText("Strict check 64% · Marrow 64%")).toBeVisible();
   await page.getByRole("textbox", { name: courts }).fill("The courts interpret laws and check that they follow the constitution.");
   await page.getByRole("button", { name: "Check my answer" }).first().click();
-  await expect(page.getByText("Strict check 64% · Marrow 79%")).toBeVisible();
+  await expect(page.locator("#res-summary")).toHaveText("After practice 79% (+15 points)");
+  await expect(page.getByText("64%", { exact: true })).toHaveCount(2);
   await expect(page.getByRole("textbox", { name: why })).toBeFocused();
   await expect(page.getByRole("button", { name: "Practice 1 open idea" })).toBeVisible();
+});
+
+test("a learner can compare a full term match with the source offline and revise it", async ({ page, context }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/studio");
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await context.setOffline(true);
+  await page.getByRole("tab", { name: "Your own notes" }).click();
+  await page.getByRole("textbox", { name: "Lesson title" }).fill("A map of a fictional park");
+  await page.getByRole("textbox", { name: "Your notes" }).fill(
+    "The red bridge is north of the library. The blue lake is east of the market. The yellow tower is south of the station. The green playground is west of the museum.",
+  );
+  await page.getByRole("button", { name: "Build my lesson" }).click();
+  await expect(page.getByText("A map of a fictional park", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Hide notes and start recall" }).click();
+  const text = "I remember the library has a red bridge to its north. East of the market is the blue lake. South of the station is a yellow tower. West of the museum is a green playground.";
+  await page.getByRole("textbox", { name: "Your recall" }).fill(text);
+  await page.getByRole("button", { name: "Next: rate your confidence" }).click();
+  await page.getByRole("button", { name: "I don’t know (50%)" }).click();
+  await page.getByRole("button", { name: "Check my recall" }).click();
+  await expect(page.locator("#res-summary")).toHaveText("Key term coverage 100%");
+  const compare = page.locator("details").filter({ hasText: "Compare with your notes" });
+  await compare.locator("summary").press("Enter");
+  await expect(compare.getByText(/The red bridge is north of the library/)).toBeVisible();
+  await expect(compare.getByText(/I remember the library/)).toBeVisible();
+  await compare.getByRole("button", { name: "The meaning matches" }).click();
+  await expect(compare.getByRole("status")).toContainText("Your score has not changed");
+  await compare.getByRole("button", { name: "Revise my answer" }).click();
+  await expect(page.getByRole("textbox", { name: "Your recall" })).toHaveValue(text);
 });
