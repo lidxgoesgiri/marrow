@@ -1643,12 +1643,22 @@ def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
             terms[-1] = (terms[-1][0], max(end, terms[-1][1]))
         else:
             terms.append((start, end))
-    only_empty = True
+    # A list can run across semicolons: "three branches; legislative; executive".
+    sentences: list[tuple[int, int]] = []
     for left, right in sentence_spans(text):
+        if sentences and text[sentences[-1][1] - 1] == ";":
+            sentences[-1] = (sentences[-1][0], right)
+        else:
+            sentences.append((left, right))
+    only_empty = True
+    for left, right in sentences:
         named = [(a, b) for a, b in terms if left <= a < right]
         if not named:
             continue
         gaps = [text[b:c].strip().lower() for (_, b), (c, _) in zip(named, named[1:], strict=False)]
+        # A colon, semicolon or dash between terms joins them like a comma: "three branches:
+        # legislative, executive, judicial".
+        gaps = [re.sub(r",+", ",", re.sub(r"\s*[:;\u2013\u2014-]\s*", ",", gap)) for gap in gaps]
         prefix = " ".join(text[left : named[0][0]].lower().split())
         topic = TOPIC_INTRO.search(prefix)
         if topic:

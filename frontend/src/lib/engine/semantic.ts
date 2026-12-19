@@ -1629,13 +1629,23 @@ function namesOnly(text: string, spans: [number, number][]): boolean {
     if (last && start < last[1]) last[1] = Math.max(end, last[1]);
     else terms.push([start, end]);
   }
-  let onlyEmpty = true;
+  // A list can run across semicolons: "three branches; legislative; executive".
+  const sentences: [number, number][] = [];
   for (const [left, right] of sentenceSpans(text)) {
+    const last = sentences.at(-1);
+    if (last && text[last[1] - 1] === ";") last[1] = right;
+    else sentences.push([left, right]);
+  }
+  let onlyEmpty = true;
+  for (const [left, right] of sentences) {
     const named = terms.filter(([a]) => left <= a && a < right);
     if (!named.length) continue;
     const prefix = text.slice(left, named[0][0]).trim().toLowerCase().replace(/\s+/g, " ");
     const topic = TOPIC_INTRO.test(prefix);
     let gaps = named.slice(1).map(([c], i) => text.slice(named[i][1], c).trim().toLowerCase());
+    // A colon, semicolon or dash between terms joins them like a comma: "three branches:
+    // legislative, executive, judicial".
+    gaps = gaps.map((gap) => gap.replace(/\s*[:;\u2013\u2014-]\s*/g, ",").replace(/,+/g, ","));
     if (topic) gaps = gaps.filter(Boolean).map((gap) => gap.replace(/\bthe\b/g, "").trim());
     const joins = [",", "+", "and", ", and", ",and", "dan", ", dan", ...(topic ? TOPIC_GAPS : [])];
     if (gaps.some((gap) => !joins.includes(gap))) {
