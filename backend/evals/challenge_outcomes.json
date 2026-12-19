@@ -973,7 +973,7 @@
     "slows"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: What does resistance do to the current?"
+   "feedback": "Check this idea: your answer goes against the lesson. Resistance is how much a material slows the current down. It is measured in ohms."
   }
  },
  "R1": {
@@ -1031,7 +1031,7 @@
     "glycolysis"
    ],
    "rescued_tokens": [],
-   "feedback": "Not yet. Hint: In the cytoplasm, glucose is split into pyruvate. This first step is called glycolysis."
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
   }
  },
  "R3": {
@@ -1118,7 +1118,7 @@
     "glycolysis"
    ],
    "rescued_tokens": [],
-   "feedback": "Not yet. Hint: In the cytoplasm, glucose is split into pyruvate. This first step is called glycolysis."
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
   }
  },
  "R6": {
@@ -1176,7 +1176,7 @@
     "glycolysis"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: What happens to glucose in the cytoplasm, before the mitochondria?"
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
   }
  },
  "R8": {
@@ -1578,7 +1578,7 @@
     "slows"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: What does resistance do to the current?"
+   "feedback": "Check this idea: your answer goes against the lesson. Resistance is how much a material slows the current down. It is measured in ohms."
   }
  },
  "R20": {
@@ -1608,7 +1608,7 @@
     "slows"
    ],
    "rescued_tokens": [],
-   "feedback": "Not yet. Hint: Resistance slows the current down, like a narrow pipe slows water."
+   "feedback": "Check this idea: your answer goes against the lesson. Resistance is how much a material slows the current down. It is measured in ohms."
   }
  },
  "R21": {
@@ -1712,7 +1712,7 @@
     "glycolysis"
    ],
    "rescued_tokens": [],
-   "feedback": "Not yet. Hint: In the cytoplasm, glucose is split into pyruvate. This first step is called glycolysis."
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
   }
  },
  "R24": {
@@ -2511,7 +2511,7 @@
     "glycolysis"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: What happens to glucose in the cytoplasm, before the mitochondria?"
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
   }
  },
  "G2": {
@@ -2540,7 +2540,7 @@
     "glycolysis"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: What happens to glucose in the cytoplasm, before the mitochondria?"
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
   }
  },
  "G3": {
@@ -2569,7 +2569,7 @@
     "glycolysis"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: What happens to glucose in the cytoplasm, before the mitochondria?"
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
   }
  },
  "G4": {
@@ -2627,7 +2627,7 @@
     "glycolysis"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: What happens to glucose in the cytoplasm, before the mitochondria?"
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
   }
  },
  "G6": {
@@ -2827,7 +2827,7 @@
     "slows"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: What does resistance do to the current?"
+   "feedback": "Check this idea: your answer goes against the lesson. Resistance is how much a material slows the current down. It is measured in ohms."
   }
  },
  "RS2": {
@@ -2857,7 +2857,7 @@
     "slows"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: What does resistance do to the current?"
+   "feedback": "Check this idea: your answer goes against the lesson. Resistance is how much a material slows the current down. It is measured in ohms."
   }
  },
  "RS3": {
@@ -2887,7 +2887,7 @@
     "slows"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: What does resistance do to the current?"
+   "feedback": "Check this idea: your answer goes against the lesson. Resistance is how much a material slows the current down. It is measured in ohms."
   }
  },
  "RS4": {
@@ -2917,7 +2917,7 @@
     "slows"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: What does resistance do to the current?"
+   "feedback": "Check this idea: your answer goes against the lesson. Resistance is how much a material slows the current down. It is measured in ohms."
   }
  },
  "RS5": {
@@ -2947,7 +2947,7 @@
     "slows"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: What does resistance do to the current?"
+   "feedback": "Check this idea: your answer goes against the lesson. Resistance is how much a material slows the current down. It is measured in ohms."
   }
  },
  "RS6": {
@@ -3142,7 +3142,7 @@
     "interprets"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: What do the courts do with the laws?"
+   "feedback": "Check this idea: your answer goes against the lesson. The courts interpret the laws and decide whether they follow the constitution."
   }
  },
  "J2": {
@@ -3172,7 +3172,7 @@
     "interprets"
    ],
    "rescued_tokens": [],
-   "feedback": "Not yet. Hint: The courts interpret the laws and decide whether they follow the constitution."
+   "feedback": "Check this idea: your answer goes against the lesson. The courts interpret the laws and decide whether they follow the constitution."
   }
  },
  "J3": {
@@ -3202,7 +3202,7 @@
     "interprets"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: What do the courts do with the laws?"
+   "feedback": "Check this idea: your answer goes against the lesson. The courts interpret the laws and decide whether they follow the constitution."
   }
  },
  "J4": {
@@ -3232,7 +3232,7 @@
     "interprets"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: What do the courts do with the laws?"
+   "feedback": "Check this idea: your answer goes against the lesson. The courts interpret the laws and decide whether they follow the constitution."
   }
  },
  "J5": {
@@ -3461,7 +3461,7 @@
     "too powerful"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: Why do democracies use checks and balances?"
+   "feedback": "Check this idea: your answer goes against the lesson. Checks and balances stop any one branch from becoming too powerful."
   }
  },
  "P5": {
@@ -3693,7 +3693,7 @@
     "too powerful"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: Why do democracies use checks and balances?"
+   "feedback": "Check this idea: your answer goes against the lesson. Checks and balances stop any one branch from becoming too powerful."
   }
  },
  "W4": {
@@ -3745,6 +3745,2103 @@
     }
    ],
    "feedback": "Your answer matches the lesson check. Marrow read “glucoze splits” as “glucose split”."
+  }
+ },
+ "GL-1": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "GL-2": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "glucose spilts",
+     "matched_term": "glucose split",
+     "key_term": "glycolysis",
+     "concept_id": "glycolysis",
+     "rescue_reason": "edit_distance",
+     "rigid_grader_penalized": false
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “glucose spilts” as “glucose split”."
+  }
+ },
+ "GL-3": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
+  }
+ },
+ "GL-4": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
+  }
+ },
+ "GL-5": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "JU-1": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [
+     "judicial",
+     "interprets"
+    ],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 79,
+   "score_gain": 15,
+   "repaired_ids": [
+    "judicial"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "judicial",
+   "label": "The judicial branch interprets the laws",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "judicial",
+    "interprets"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "JU-2": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [
+     "judicial",
+     "interprets"
+    ],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 79,
+   "score_gain": 15,
+   "repaired_ids": [
+    "judicial"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "judicial",
+   "label": "The judicial branch interprets the laws",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "judicial",
+    "interprets"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "Pengadilan",
+     "matched_term": "courts",
+     "key_term": "judicial",
+     "concept_id": "judicial",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    },
+    {
+     "learner_token": "menafsirkan",
+     "matched_term": "interprets",
+     "key_term": "interprets",
+     "concept_id": "judicial",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “Pengadilan” as “courts”."
+  }
+ },
+ "JU-3": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 64,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "judicial",
+   "label": "The judicial branch interprets the laws",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "judicial",
+    "interprets"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The courts interpret the laws and decide whether they follow the constitution."
+  }
+ },
+ "JU-4": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 64,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "judicial",
+   "label": "The judicial branch interprets the laws",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "judicial",
+    "interprets"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The courts interpret the laws and decide whether they follow the constitution."
+  }
+ },
+ "PU-1": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": [
+     "too powerful"
+    ]
+   },
+   "updated_score": 86,
+   "score_gain": 22,
+   "repaired_ids": [
+    "purpose"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "purpose",
+   "label": "No branch becomes too powerful",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "too powerful"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "PU-2": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": [
+     "too powerful"
+    ]
+   },
+   "updated_score": 86,
+   "score_gain": 22,
+   "repaired_ids": [
+    "purpose"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "purpose",
+   "label": "No branch becomes too powerful",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "too powerful"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "tyrany",
+     "matched_term": "tyranny",
+     "key_term": "too powerful",
+     "concept_id": "purpose",
+     "rescue_reason": "phonetic_match",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “tyrany” as “tyranny”."
+  }
+ },
+ "PU-3": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 64,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "purpose",
+   "label": "No branch becomes too powerful",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "too powerful"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Checks and balances stop any one branch from becoming too powerful."
+  }
+ },
+ "PU-4": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 64,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "purpose",
+   "label": "No branch becomes too powerful",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "too powerful"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Checks and balances stop any one branch from becoming too powerful."
+  }
+ },
+ "RE-1": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [
+     "slows"
+    ],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 100,
+   "score_gain": 8,
+   "repaired_ids": [
+    "resistance"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "resistance",
+   "label": "Resistance slows the current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "slows"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "RE-2": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [
+     "slows"
+    ],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 100,
+   "score_gain": 8,
+   "repaired_ids": [
+    "resistance"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "resistance",
+   "label": "Resistance slows the current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "slows"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "RE-3": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 92,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "resistance",
+   "label": "Resistance slows the current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "resistance"
+   ],
+   "missing_terms": [
+    "slows"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Resistance is how much a material slows the current down. It is measured in ohms."
+  }
+ },
+ "RE-4": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 92,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "resistance",
+   "label": "Resistance slows the current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "resistance"
+   ],
+   "missing_terms": [
+    "slows"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Resistance is how much a material slows the current down. It is measured in ohms."
+  }
+ },
+ "GL-6": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "GL-7": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Not yet. Hint: In the cytoplasm, glucose is split into pyruvate. This first step is called glycolysis."
+  }
+ },
+ "JU-5": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [
+     "judicial",
+     "interprets"
+    ],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 79,
+   "score_gain": 15,
+   "repaired_ids": [
+    "judicial"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "judicial",
+   "label": "The judicial branch interprets the laws",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "judicial",
+    "interprets"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "RE-5": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [
+     "slows"
+    ],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 100,
+   "score_gain": 8,
+   "repaired_ids": [
+    "resistance"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "resistance",
+   "label": "Resistance slows the current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "slows"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "RE-6": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 92,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "resistance",
+   "label": "Resistance slows the current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "resistance"
+   ],
+   "missing_terms": [
+    "slows"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Resistance is how much a material slows the current down. It is measured in ohms."
+  }
+ },
+ "V19-1": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-2": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
+  }
+ },
+ "V19-3": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "2 pyruvate",
+     "matched_term": "pyruvate",
+     "key_term": "glycolysis",
+     "concept_id": "glycolysis",
+     "rescue_reason": "edit_distance",
+     "rigid_grader_penalized": false
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “2 pyruvate” as “pyruvate”."
+  }
+ },
+ "V19-4": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
+  }
+ },
+ "V19-5": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-6": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
+  }
+ },
+ "V19-7": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-8": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-9": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-10": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "This matches the lesson word for word, so it does not count yet. Explain it in your own words."
+  }
+ },
+ "V19-11": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "Glukosa dipecah",
+     "matched_term": "glucose split",
+     "key_term": "glycolysis",
+     "concept_id": "glycolysis",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    },
+    {
+     "learner_token": "piruvat",
+     "matched_term": "pyruvate",
+     "key_term": "glycolysis",
+     "concept_id": "glycolysis",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    },
+    {
+     "learner_token": "glikolisis",
+     "matched_term": "glycolysis",
+     "key_term": "glycolysis",
+     "concept_id": "glycolysis",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “Glukosa dipecah” as “glucose split”."
+  }
+ },
+ "V19-12": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
+  }
+ },
+ "V19-13": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "gluckose is splitted",
+     "matched_term": "glucose split",
+     "key_term": "glycolysis",
+     "concept_id": "glycolysis",
+     "rescue_reason": "phonetic_match",
+     "rigid_grader_penalized": true
+    },
+    {
+     "learner_token": "pyruvat",
+     "matched_term": "pyruvate",
+     "key_term": "glycolysis",
+     "concept_id": "glycolysis",
+     "rescue_reason": "phonetic_match",
+     "rigid_grader_penalized": true
+    },
+    {
+     "learner_token": "glycolisis",
+     "matched_term": "glycolysis",
+     "key_term": "glycolysis",
+     "concept_id": "glycolysis",
+     "rescue_reason": "phonetic_match",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “gluckose is splitted” as “glucose split”."
+  }
+ },
+ "V19-14": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-15": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-16": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
+  }
+ },
+ "V19-17": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-18": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-19": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
+  }
+ },
+ "V19-20": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
+  }
+ },
+ "V19-21": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
+  }
+ },
+ "V19-22": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-23": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "That is fine. Open the hint, read it once, then say the idea in your own words."
+  }
+ },
+ "V19-24": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-25": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-26": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "That is fine. Open the hint, read it once, then say the idea in your own words."
+  }
+ },
+ "HO-1": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "HO-2": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "HO-3": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "HO-4": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
+  }
+ },
+ "HO-5": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
+  }
+ },
+ "HO-6": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [
+     "judicial",
+     "interprets"
+    ],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 79,
+   "score_gain": 15,
+   "repaired_ids": [
+    "judicial"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "judicial",
+   "label": "The judicial branch interprets the laws",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "judicial",
+    "interprets"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "HO-7": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 64,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "judicial",
+   "label": "The judicial branch interprets the laws",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "judicial",
+    "interprets"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The courts interpret the laws and decide whether they follow the constitution."
+  }
+ },
+ "HO-8": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": [
+     "too powerful"
+    ]
+   },
+   "updated_score": 86,
+   "score_gain": 22,
+   "repaired_ids": [
+    "purpose"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "purpose",
+   "label": "No branch becomes too powerful",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "too powerful"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "to powerful",
+     "matched_term": "too powerful",
+     "key_term": "too powerful",
+     "concept_id": "purpose",
+     "rescue_reason": "phonetic_match",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “to powerful” as “too powerful”."
+  }
+ },
+ "HO-9": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": [
+     "too powerful"
+    ]
+   },
+   "updated_score": 86,
+   "score_gain": 22,
+   "repaired_ids": [
+    "purpose"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "purpose",
+   "label": "No branch becomes too powerful",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "too powerful"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "to powerful",
+     "matched_term": "too powerful",
+     "key_term": "too powerful",
+     "concept_id": "purpose",
+     "rescue_reason": "phonetic_match",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “to powerful” as “too powerful”."
+  }
+ },
+ "HO-10": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 64,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "purpose",
+   "label": "No branch becomes too powerful",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "too powerful"
+   ],
+   "rescued_tokens": [],
+   "feedback": "You named a key term. Now answer the question in a sentence: Why do democracies use checks and balances?"
+  }
+ },
+ "HO-11": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "sitoplasm",
+     "matched_term": "cytoplasm",
+     "key_term": "cytoplasm",
+     "concept_id": "glycolysis",
+     "rescue_reason": "phonetic_match",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “sitoplasm” as “cytoplasm”."
+  }
+ },
+ "MY-OX1": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
+  }
+ },
+ "MY-OX2": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": [
+     "cytoplasm",
+     "glycolysis"
+    ]
+   },
+   "updated_score": 100,
+   "score_gain": 15,
+   "repaired_ids": [
+    "glycolysis"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "MY-OX3": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 85,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "glycolysis",
+   "label": "Glycolysis splits glucose in the cytoplasm",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "cytoplasm",
+    "glycolysis"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Before the mitochondria, glucose is split into pyruvate in the cytoplasm. This first step is glycolysis."
   }
  },
  "L1": {
@@ -3888,7 +5985,7 @@
     "mitochondria"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: Where in the cell is most of the energy released?"
+   "feedback": "Check this idea: your answer goes against the lesson. Most of the energy is released inside the mitochondria, the powerhouse of the cell."
   }
  },
  "MT2": {
@@ -3916,7 +6013,7 @@
     "mitochondria"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: Where in the cell is most of the energy released?"
+   "feedback": "Check this idea: your answer goes against the lesson. Most of the energy is released inside the mitochondria, the powerhouse of the cell."
   }
  },
  "MT3": {
@@ -3944,7 +6041,7 @@
     "mitochondria"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: Where in the cell is most of the energy released?"
+   "feedback": "Check this idea: your answer goes against the lesson. Most of the energy is released inside the mitochondria, the powerhouse of the cell."
   }
  },
  "MT4": {
@@ -3972,7 +6069,7 @@
     "mitochondria"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: Where in the cell is most of the energy released?"
+   "feedback": "Check this idea: your answer goes against the lesson. Most of the energy is released inside the mitochondria, the powerhouse of the cell."
   }
  },
  "MT5": {
@@ -4000,7 +6097,7 @@
     "mitochondria"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: Where in the cell is most of the energy released?"
+   "feedback": "Check this idea: your answer goes against the lesson. Most of the energy is released inside the mitochondria, the powerhouse of the cell."
   }
  },
  "MT6": {
@@ -4194,7 +6291,7 @@
     "carries out"
    ],
    "rescued_tokens": [],
-   "feedback": "Not yet. Hint: The executive branch, led by a president or prime minister, carries out the laws."
+   "feedback": "Check this idea: your answer goes against the lesson. The executive branch, led by a president or prime minister, carries out the laws."
   }
  },
  "E5": {
@@ -4308,7 +6405,7 @@
     "multiplied"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: How do voltage, current, and resistance connect in Ohm's law?"
+   "feedback": "Check this idea: your answer goes against the lesson. Ohm's law: voltage equals current multiplied by resistance, written V = I × R."
   }
  },
  "O2": {
@@ -4481,7 +6578,7 @@
     "multiplied"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: How do voltage, current, and resistance connect in Ohm's law?"
+   "feedback": "Check this idea: your answer goes against the lesson. Ohm's law: voltage equals current multiplied by resistance, written V = I × R."
   }
  },
  "O6": {
@@ -4548,7 +6645,7 @@
     "decreases"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: If the voltage stays the same and the resistance goes up, what happens to the current?"
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
   }
  },
  "I2": {
@@ -4701,7 +6798,7 @@
     "decreases"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: If the voltage stays the same and the resistance goes up, what happens to the current?"
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
   }
  },
  "I6": {
@@ -4809,15 +6906,13 @@
   "repair": {
    "covered": {
     "current": [],
-    "voltage": [
-     "push"
-    ],
+    "voltage": [],
     "resistance": [],
     "ohms-law": [],
     "inverse": []
    },
-   "updated_score": 68,
-   "score_gain": 8,
+   "updated_score": 60,
+   "score_gain": 0,
    "repaired_ids": [],
    "explained": []
   },
@@ -4826,15 +6921,14 @@
    "label": "Voltage pushes the current",
    "repaired": false,
    "status_before": "blind_spot",
-   "status_after": "partial",
-   "matched_terms": [
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "voltage",
     "push"
    ],
-   "missing_terms": [
-    "voltage"
-   ],
    "rescued_tokens": [],
-   "feedback": "Closer. Part of this idea is still missing. Hint: Voltage is the push that drives the current around the circuit."
+   "feedback": "You named a key term. Now answer the question in a sentence: What does voltage do to the current?"
   }
  },
  "V2": {
@@ -5089,7 +7183,7 @@
     "decreases"
    ],
    "rescued_tokens": [],
-   "feedback": "You named a key term. Now answer the question in a sentence: If the voltage stays the same and the resistance goes up, what happens to the current?"
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
   }
  },
  "W9": {
@@ -5203,6 +7297,4376 @@
     }
    ],
    "feedback": "Your answer matches the lesson check. Marrow read “voltige” as “voltage”."
+  }
+ },
+ "IN-1": {
+  "repair": {
+   "covered": {
+    "inputs": [
+     "glucose",
+     "oxygen"
+    ],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 58,
+   "score_gain": 23,
+   "repaired_ids": [
+    "inputs"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "IN-2": {
+  "repair": {
+   "covered": {
+    "inputs": [
+     "glucose",
+     "oxygen"
+    ],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 58,
+   "score_gain": 23,
+   "repaired_ids": [
+    "inputs"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "IN-3": {
+  "repair": {
+   "covered": {
+    "inputs": [
+     "glucose",
+     "oxygen"
+    ],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 58,
+   "score_gain": 23,
+   "repaired_ids": [
+    "inputs"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "oxigen",
+     "matched_term": "oxygen",
+     "key_term": "oxygen",
+     "concept_id": "inputs",
+     "rescue_reason": "phonetic_match",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “oxigen” as “oxygen”."
+  }
+ },
+ "IN-4": {
+  "repair": {
+   "covered": {
+    "inputs": [
+     "glucose",
+     "oxygen"
+    ],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 58,
+   "score_gain": 23,
+   "repaired_ids": [
+    "inputs"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "Glukosa",
+     "matched_term": "glucose",
+     "key_term": "glucose",
+     "concept_id": "inputs",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    },
+    {
+     "learner_token": "oksigen",
+     "matched_term": "oxygen",
+     "key_term": "oxygen",
+     "concept_id": "inputs",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “Glukosa” as “glucose”."
+  }
+ },
+ "IN-5": {
+  "repair": {
+   "covered": {
+    "inputs": [
+     "glucose",
+     "oxygen"
+    ],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 58,
+   "score_gain": 23,
+   "repaired_ids": [
+    "inputs"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "IN-6": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Not yet. Hint: Respiration starts with glucose, a sugar from food, and the oxygen you breathe in."
+  }
+ },
+ "IN-7": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The cell takes in glucose, a sugar from food, and oxygen from the air."
+  }
+ },
+ "IN-8": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The cell takes in glucose, a sugar from food, and oxygen from the air."
+  }
+ },
+ "IN-9": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The cell takes in glucose, a sugar from food, and oxygen from the air."
+  }
+ },
+ "AT-1": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [
+     "ATP"
+    ],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 46,
+   "score_gain": 11,
+   "repaired_ids": [
+    "atp-energy"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "atp-energy",
+   "label": "The energy is stored as ATP",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "ATP",
+    "energy"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "AT-2": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [
+     "ATP"
+    ],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 46,
+   "score_gain": 11,
+   "repaired_ids": [
+    "atp-energy"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "atp-energy",
+   "label": "The energy is stored as ATP",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "ATP",
+    "energy"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "AT-3": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [
+     "ATP"
+    ],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 46,
+   "score_gain": 11,
+   "repaired_ids": [
+    "atp-energy"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "atp-energy",
+   "label": "The energy is stored as ATP",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "ATP",
+    "energy"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "enrgy",
+     "matched_term": "energy",
+     "key_term": "energy",
+     "concept_id": "atp-energy",
+     "rescue_reason": "phonetic_match",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “enrgy” as “energy”."
+  }
+ },
+ "AT-4": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [
+     "ATP"
+    ],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 46,
+   "score_gain": 11,
+   "repaired_ids": [
+    "atp-energy"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "atp-energy",
+   "label": "The energy is stored as ATP",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "ATP",
+    "energy"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "Energi",
+     "matched_term": "energy",
+     "key_term": "energy",
+     "concept_id": "atp-energy",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “Energi” as “energy”."
+  }
+ },
+ "AT-5": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "atp-energy",
+   "label": "The energy is stored as ATP",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "energy"
+   ],
+   "missing_terms": [
+    "ATP"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The cell stores the released energy in ATP and spends it to move, grow, and repair."
+  }
+ },
+ "AT-6": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "atp-energy",
+   "label": "The energy is stored as ATP",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "energy"
+   ],
+   "missing_terms": [
+    "ATP"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The cell stores the released energy in ATP and spends it to move, grow, and repair."
+  }
+ },
+ "AT-7": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "atp-energy",
+   "label": "The energy is stored as ATP",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "energy"
+   ],
+   "missing_terms": [
+    "ATP"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The cell stores the released energy in ATP and spends it to move, grow, and repair."
+  }
+ },
+ "AT-8": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "atp-energy",
+   "label": "The energy is stored as ATP",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "energy"
+   ],
+   "missing_terms": [
+    "ATP"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The cell stores the released energy in ATP and spends it to move, grow, and repair."
+  }
+ },
+ "WA-1": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [
+     "carbon dioxide",
+     "water"
+    ],
+    "glycolysis": []
+   },
+   "updated_score": 50,
+   "score_gain": 15,
+   "repaired_ids": [
+    "waste-products"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "waste-products",
+   "label": "Carbon dioxide and water are waste",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "carbon dioxide",
+    "water"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "WA-2": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [
+     "carbon dioxide",
+     "water"
+    ],
+    "glycolysis": []
+   },
+   "updated_score": 50,
+   "score_gain": 15,
+   "repaired_ids": [
+    "waste-products"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "waste-products",
+   "label": "Carbon dioxide and water are waste",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "carbon dioxide",
+    "water"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "WA-3": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [
+     "carbon dioxide",
+     "water"
+    ],
+    "glycolysis": []
+   },
+   "updated_score": 50,
+   "score_gain": 15,
+   "repaired_ids": [
+    "waste-products"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "waste-products",
+   "label": "Carbon dioxide and water are waste",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "carbon dioxide",
+    "water"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "watter",
+     "matched_term": "water",
+     "key_term": "water",
+     "concept_id": "waste-products",
+     "rescue_reason": "edit_distance",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “watter” as “water”."
+  }
+ },
+ "WA-4": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [
+     "carbon dioxide",
+     "water"
+    ],
+    "glycolysis": []
+   },
+   "updated_score": 50,
+   "score_gain": 15,
+   "repaired_ids": [
+    "waste-products"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "waste-products",
+   "label": "Carbon dioxide and water are waste",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "carbon dioxide",
+    "water"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "Karbondioksida",
+     "matched_term": "carbon dioxide",
+     "key_term": "carbon dioxide",
+     "concept_id": "waste-products",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    },
+    {
+     "learner_token": "air",
+     "matched_term": "water",
+     "key_term": "water",
+     "concept_id": "waste-products",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “Karbondioksida” as “carbon dioxide”."
+  }
+ },
+ "WA-5": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "waste-products",
+   "label": "Carbon dioxide and water are waste",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "carbon dioxide",
+    "water"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Not yet. Hint: Carbon dioxide, which you breathe out, and water."
+  }
+ },
+ "WA-6": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "waste-products",
+   "label": "Carbon dioxide and water are waste",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "carbon dioxide",
+    "water"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Carbon dioxide and water are left over. You breathe out the carbon dioxide."
+  }
+ },
+ "WA-7": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "waste-products",
+   "label": "Carbon dioxide and water are waste",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "carbon dioxide",
+    "water"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Carbon dioxide and water are left over. You breathe out the carbon dioxide."
+  }
+ },
+ "WA-8": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "waste-products",
+   "label": "Carbon dioxide and water are waste",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "carbon dioxide",
+    "water"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Carbon dioxide and water are left over. You breathe out the carbon dioxide."
+  }
+ },
+ "MI-1": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [
+     "mitochondria"
+    ],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 46,
+   "score_gain": 23,
+   "repaired_ids": [
+    "mitochondria"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "mitochondria",
+   "label": "Mitochondria release most of the energy",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "mitochondria"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "MI-2": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [
+     "mitochondria"
+    ],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 46,
+   "score_gain": 23,
+   "repaired_ids": [
+    "mitochondria"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "mitochondria",
+   "label": "Mitochondria release most of the energy",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "mitochondria"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "MI-3": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [
+     "mitochondria"
+    ],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 46,
+   "score_gain": 23,
+   "repaired_ids": [
+    "mitochondria"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "mitochondria",
+   "label": "Mitochondria release most of the energy",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "mitochondria"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "mitocondria",
+     "matched_term": "mitochondria",
+     "key_term": "mitochondria",
+     "concept_id": "mitochondria",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “mitocondria” as “mitochondria”."
+  }
+ },
+ "MI-4": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [
+     "mitochondria"
+    ],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 46,
+   "score_gain": 23,
+   "repaired_ids": [
+    "mitochondria"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "mitochondria",
+   "label": "Mitochondria release most of the energy",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "mitochondria"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "mitokondria",
+     "matched_term": "mitochondria",
+     "key_term": "mitochondria",
+     "concept_id": "mitochondria",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “mitokondria” as “mitochondria”."
+  }
+ },
+ "MI-5": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 23,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "mitochondria",
+   "label": "Mitochondria release most of the energy",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "mitochondria"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Most of the energy is released inside the mitochondria, the powerhouse of the cell."
+  }
+ },
+ "MI-6": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 23,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "mitochondria",
+   "label": "Mitochondria release most of the energy",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "mitochondria"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Most of the energy is released inside the mitochondria, the powerhouse of the cell."
+  }
+ },
+ "TB-1": {
+  "repair": {
+   "covered": {
+    "three-branches": [
+     "three",
+     "branches"
+    ],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 30,
+   "score_gain": 15,
+   "repaired_ids": [
+    "three-branches"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "three-branches",
+   "label": "Power is split into three branches",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "three",
+    "branches"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "TB-2": {
+  "repair": {
+   "covered": {
+    "three-branches": [
+     "three",
+     "branches"
+    ],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 30,
+   "score_gain": 15,
+   "repaired_ids": [
+    "three-branches"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "three-branches",
+   "label": "Power is split into three branches",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "three",
+    "branches"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "TB-3": {
+  "repair": {
+   "covered": {
+    "three-branches": [
+     "three",
+     "branches"
+    ],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 30,
+   "score_gain": 15,
+   "repaired_ids": [
+    "three-branches"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "three-branches",
+   "label": "Power is split into three branches",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "three",
+    "branches"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "thre",
+     "matched_term": "three",
+     "key_term": "three",
+     "concept_id": "three-branches",
+     "rescue_reason": "edit_distance",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “thre” as “three”."
+  }
+ },
+ "TB-4": {
+  "repair": {
+   "covered": {
+    "three-branches": [
+     "three",
+     "branches"
+    ],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 30,
+   "score_gain": 15,
+   "repaired_ids": [
+    "three-branches"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "three-branches",
+   "label": "Power is split into three branches",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "three",
+    "branches"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "tiga",
+     "matched_term": "three",
+     "key_term": "three",
+     "concept_id": "three-branches",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    },
+    {
+     "learner_token": "cabang",
+     "matched_term": "branches",
+     "key_term": "branches",
+     "concept_id": "three-branches",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “tiga” as “three”."
+  }
+ },
+ "TB-5": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 15,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "three-branches",
+   "label": "Power is split into three branches",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "three",
+    "branches"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Government power is split into three branches, so no single group holds all of it."
+  }
+ },
+ "TB-6": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 15,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "three-branches",
+   "label": "Power is split into three branches",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "three",
+    "branches"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Government power is split into three branches, so no single group holds all of it."
+  }
+ },
+ "TB-7": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 15,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "three-branches",
+   "label": "Power is split into three branches",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "three",
+    "branches"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Government power is split into three branches, so no single group holds all of it."
+  }
+ },
+ "LG-1": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [
+     "legislative",
+     "makes laws"
+    ],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 30,
+   "score_gain": 15,
+   "repaired_ids": [
+    "legislative"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "legislative",
+   "label": "The legislative branch makes the laws",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "legislative",
+    "makes laws"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "LG-2": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [
+     "legislative",
+     "makes laws"
+    ],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 30,
+   "score_gain": 15,
+   "repaired_ids": [
+    "legislative"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "legislative",
+   "label": "The legislative branch makes the laws",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "legislative",
+    "makes laws"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "LG-3": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [
+     "legislative",
+     "makes laws"
+    ],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 30,
+   "score_gain": 15,
+   "repaired_ids": [
+    "legislative"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "legislative",
+   "label": "The legislative branch makes the laws",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "legislative",
+    "makes laws"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "legislatve",
+     "matched_term": "legislative",
+     "key_term": "legislative",
+     "concept_id": "legislative",
+     "rescue_reason": "phonetic_match",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “legislatve” as “legislative”."
+  }
+ },
+ "LG-4": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [
+     "legislative",
+     "makes laws"
+    ],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 30,
+   "score_gain": 15,
+   "repaired_ids": [
+    "legislative"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "legislative",
+   "label": "The legislative branch makes the laws",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "legislative",
+    "makes laws"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "DPR",
+     "matched_term": "parliament",
+     "key_term": "legislative",
+     "concept_id": "legislative",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    },
+    {
+     "learner_token": "membuat undang",
+     "matched_term": "makes laws",
+     "key_term": "makes laws",
+     "concept_id": "legislative",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “DPR” as “parliament”."
+  }
+ },
+ "LG-5": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 15,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "legislative",
+   "label": "The legislative branch makes the laws",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "legislative",
+    "makes laws"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Not yet. Hint: The legislative branch, such as a parliament or congress, makes the laws."
+  }
+ },
+ "LG-6": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 15,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "legislative",
+   "label": "The legislative branch makes the laws",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "legislative",
+    "makes laws"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The legislative branch, such as a parliament or congress, makes the laws."
+  }
+ },
+ "LG-7": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 15,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "legislative",
+   "label": "The legislative branch makes the laws",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "legislative",
+    "makes laws"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The legislative branch, such as a parliament or congress, makes the laws."
+  }
+ },
+ "LG-8": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 15,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "legislative",
+   "label": "The legislative branch makes the laws",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "legislative",
+    "makes laws"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The legislative branch, such as a parliament or congress, makes the laws."
+  }
+ },
+ "EX-1": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [
+     "executive",
+     "carries out"
+    ],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 30,
+   "score_gain": 15,
+   "repaired_ids": [
+    "executive"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "executive",
+   "label": "The executive branch carries out the laws",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "executive",
+    "carries out"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "EX-2": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [
+     "executive",
+     "carries out"
+    ],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 30,
+   "score_gain": 15,
+   "repaired_ids": [
+    "executive"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "executive",
+   "label": "The executive branch carries out the laws",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "executive",
+    "carries out"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "EX-3": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 15,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "executive",
+   "label": "The executive branch carries out the laws",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "executive",
+    "carries out"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The executive branch, led by a president or prime minister, carries out the laws."
+  }
+ },
+ "EX-4": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 15,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "executive",
+   "label": "The executive branch carries out the laws",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "executive",
+    "carries out"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The executive branch, led by a president or prime minister, carries out the laws."
+  }
+ },
+ "CK-1": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [
+     "checks",
+     "veto"
+    ],
+    "purpose": []
+   },
+   "updated_score": 37,
+   "score_gain": 22,
+   "repaired_ids": [
+    "checks"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "checks",
+   "label": "Each branch can limit the others",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "checks",
+    "veto"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "CK-2": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [
+     "checks",
+     "veto"
+    ],
+    "purpose": []
+   },
+   "updated_score": 37,
+   "score_gain": 22,
+   "repaired_ids": [
+    "checks"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "checks",
+   "label": "Each branch can limit the others",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "checks",
+    "veto"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "CK-3": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [
+     "checks",
+     "veto"
+    ],
+    "purpose": []
+   },
+   "updated_score": 37,
+   "score_gain": 22,
+   "repaired_ids": [
+    "checks"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "checks",
+   "label": "Each branch can limit the others",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "checks",
+    "veto"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "vetoe",
+     "matched_term": "veto",
+     "key_term": "veto",
+     "concept_id": "checks",
+     "rescue_reason": "edit_distance",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “vetoe” as “veto”."
+  }
+ },
+ "CK-4": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [
+     "checks",
+     "veto"
+    ],
+    "purpose": []
+   },
+   "updated_score": 37,
+   "score_gain": 22,
+   "repaired_ids": [
+    "checks"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "checks",
+   "label": "Each branch can limit the others",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "checks",
+    "veto"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "CK-5": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [
+     "checks",
+     "veto"
+    ],
+    "purpose": []
+   },
+   "updated_score": 37,
+   "score_gain": 22,
+   "repaired_ids": [
+    "checks"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "checks",
+   "label": "Each branch can limit the others",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "checks",
+    "veto"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "CK-6": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 15,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "checks",
+   "label": "Each branch can limit the others",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "checks",
+    "veto"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Each branch can check the others, for example with a veto. This is called checks and balances."
+  }
+ },
+ "CK-7": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 15,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "checks",
+   "label": "Each branch can limit the others",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "checks",
+    "veto"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Each branch can check the others, for example with a veto. This is called checks and balances."
+  }
+ },
+ "CK-8": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 15,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "checks",
+   "label": "Each branch can limit the others",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "checks",
+    "veto"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Each branch can check the others, for example with a veto. This is called checks and balances."
+  }
+ },
+ "CK-9": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 15,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "checks",
+   "label": "Each branch can limit the others",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "checks",
+    "veto"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Each branch can check the others, for example with a veto. This is called checks and balances."
+  }
+ },
+ "CU-1": {
+  "repair": {
+   "covered": {
+    "current": [
+     "flow",
+     "charge"
+    ],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 54,
+   "score_gain": 11,
+   "repaired_ids": [
+    "current"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "current",
+   "label": "Current is a flow of charge",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "current",
+    "flow",
+    "charge"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "CU-2": {
+  "repair": {
+   "covered": {
+    "current": [
+     "flow",
+     "charge"
+    ],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 54,
+   "score_gain": 11,
+   "repaired_ids": [
+    "current"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "current",
+   "label": "Current is a flow of charge",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "current",
+    "flow",
+    "charge"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "CU-3": {
+  "repair": {
+   "covered": {
+    "current": [
+     "flow",
+     "charge"
+    ],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 54,
+   "score_gain": 11,
+   "repaired_ids": [
+    "current"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "current",
+   "label": "Current is a flow of charge",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "current",
+    "flow",
+    "charge"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "charje",
+     "matched_term": "charge",
+     "key_term": "charge",
+     "concept_id": "current",
+     "rescue_reason": "phonetic_match",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “charje” as “charge”."
+  }
+ },
+ "CU-4": {
+  "repair": {
+   "covered": {
+    "current": [
+     "flow",
+     "charge"
+    ],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 54,
+   "score_gain": 11,
+   "repaired_ids": [
+    "current"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "current",
+   "label": "Current is a flow of charge",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "current",
+    "flow",
+    "charge"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "Arus",
+     "matched_term": "current",
+     "key_term": "current",
+     "concept_id": "current",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    },
+    {
+     "learner_token": "aliran",
+     "matched_term": "flow",
+     "key_term": "flow",
+     "concept_id": "current",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    },
+    {
+     "learner_token": "muatan",
+     "matched_term": "charge",
+     "key_term": "charge",
+     "concept_id": "current",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “Arus” as “current”."
+  }
+ },
+ "CU-5": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "current",
+   "label": "Current is a flow of charge",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "flow",
+    "charge"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Electric current is the flow of electric charge, carried by electrons."
+  }
+ },
+ "CU-6": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "current",
+   "label": "Current is a flow of charge",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "flow",
+    "charge"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Electric current is the flow of electric charge, carried by electrons."
+  }
+ },
+ "CU-7": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "current",
+   "label": "Current is a flow of charge",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "flow",
+    "charge"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Electric current is the flow of electric charge, carried by electrons."
+  }
+ },
+ "CU-8": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "current",
+   "label": "Current is a flow of charge",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "flow",
+    "charge"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Electric current is the flow of electric charge, carried by electrons."
+  }
+ },
+ "VO-1": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [
+     "voltage",
+     "push"
+    ],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 76,
+   "score_gain": 16,
+   "repaired_ids": [
+    "voltage"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "voltage",
+   "label": "Voltage pushes the current",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "voltage",
+    "push"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "VO-2": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [
+     "voltage",
+     "push"
+    ],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 76,
+   "score_gain": 16,
+   "repaired_ids": [
+    "voltage"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "voltage",
+   "label": "Voltage pushes the current",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "voltage",
+    "push"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "VO-3": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [
+     "voltage",
+     "push"
+    ],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 76,
+   "score_gain": 16,
+   "repaired_ids": [
+    "voltage"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "voltage",
+   "label": "Voltage pushes the current",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "voltage",
+    "push"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "pusshes",
+     "matched_term": "push",
+     "key_term": "push",
+     "concept_id": "voltage",
+     "rescue_reason": "edit_distance",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “pusshes” as “push”."
+  }
+ },
+ "VO-4": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [
+     "voltage",
+     "push"
+    ],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 76,
+   "score_gain": 16,
+   "repaired_ids": [
+    "voltage"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "voltage",
+   "label": "Voltage pushes the current",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "voltage",
+    "push"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "Tegangan",
+     "matched_term": "voltage",
+     "key_term": "voltage",
+     "concept_id": "voltage",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    },
+    {
+     "learner_token": "mendorong",
+     "matched_term": "push",
+     "key_term": "push",
+     "concept_id": "voltage",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “Tegangan” as “voltage”."
+  }
+ },
+ "VO-5": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [
+     "voltage",
+     "push"
+    ],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 76,
+   "score_gain": 16,
+   "repaired_ids": [
+    "voltage"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "voltage",
+   "label": "Voltage pushes the current",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "voltage",
+    "push"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "VO-6": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 60,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "voltage",
+   "label": "Voltage pushes the current",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "voltage",
+    "push"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Voltage is the push that drives current around a circuit. It is measured in volts."
+  }
+ },
+ "VO-7": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 60,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "voltage",
+   "label": "Voltage pushes the current",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "voltage",
+    "push"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Voltage is the push that drives current around a circuit. It is measured in volts."
+  }
+ },
+ "VO-8": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 60,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "voltage",
+   "label": "Voltage pushes the current",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "voltage",
+    "push"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Voltage is the push that drives current around a circuit. It is measured in volts."
+  }
+ },
+ "VO-9": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 60,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "voltage",
+   "label": "Voltage pushes the current",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "voltage",
+    "push"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Voltage is the push that drives current around a circuit. It is measured in volts."
+  }
+ },
+ "OL-1": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [
+     "resistance",
+     "multiplied"
+    ],
+    "inverse": []
+   },
+   "updated_score": 56,
+   "score_gain": 13,
+   "repaired_ids": [
+    "ohms-law"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "ohms-law",
+   "label": "Voltage equals current times resistance",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "voltage",
+    "current",
+    "resistance",
+    "multiplied"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "OL-2": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [
+     "resistance",
+     "multiplied"
+    ],
+    "inverse": []
+   },
+   "updated_score": 56,
+   "score_gain": 13,
+   "repaired_ids": [
+    "ohms-law"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "ohms-law",
+   "label": "Voltage equals current times resistance",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "voltage",
+    "current",
+    "resistance",
+    "multiplied"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "OL-3": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "ohms-law",
+   "label": "Voltage equals current times resistance",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "voltage",
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "multiplied"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Ohm's law: voltage equals current multiplied by resistance, written V = I × R."
+  }
+ },
+ "OL-4": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "ohms-law",
+   "label": "Voltage equals current times resistance",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "voltage",
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "multiplied"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Ohm's law: voltage equals current multiplied by resistance, written V = I × R."
+  }
+ },
+ "OL-5": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "ohms-law",
+   "label": "Voltage equals current times resistance",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "voltage",
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "multiplied"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Ohm's law: voltage equals current multiplied by resistance, written V = I × R."
+  }
+ },
+ "IV-1": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "resistance",
+     "decreases"
+    ]
+   },
+   "updated_score": 60,
+   "score_gain": 17,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "IV-2": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "resistance",
+     "decreases"
+    ]
+   },
+   "updated_score": 60,
+   "score_gain": 17,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "IV-3": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "resistance",
+     "decreases"
+    ]
+   },
+   "updated_score": 60,
+   "score_gain": 17,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "IV-4": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "resistance",
+     "decreases"
+    ]
+   },
+   "updated_score": 60,
+   "score_gain": 17,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "IV-5": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "resistance",
+     "decreases"
+    ]
+   },
+   "updated_score": 60,
+   "score_gain": 17,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "curent",
+     "matched_term": "current",
+     "key_term": "current",
+     "concept_id": "inverse",
+     "rescue_reason": "phonetic_match",
+     "rigid_grader_penalized": true
+    },
+    {
+     "learner_token": "decreeses",
+     "matched_term": "decreases",
+     "key_term": "decreases",
+     "concept_id": "inverse",
+     "rescue_reason": "phonetic_match",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “curent” as “current”."
+  }
+ },
+ "IV-6": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "resistance",
+     "decreases"
+    ]
+   },
+   "updated_score": 60,
+   "score_gain": 17,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "hambatan",
+     "matched_term": "resistance",
+     "key_term": "resistance",
+     "concept_id": "inverse",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    },
+    {
+     "learner_token": "arus",
+     "matched_term": "current",
+     "key_term": "current",
+     "concept_id": "inverse",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    },
+    {
+     "learner_token": "turun",
+     "matched_term": "decreases",
+     "key_term": "decreases",
+     "concept_id": "inverse",
+     "rescue_reason": "bilingual_codeswitch",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “hambatan” as “resistance”."
+  }
+ },
+ "IV-7": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "resistance",
+     "decreases"
+    ]
+   },
+   "updated_score": 60,
+   "score_gain": 17,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "IV-8": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "resistance",
+     "decreases"
+    ]
+   },
+   "updated_score": 60,
+   "score_gain": 17,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "IV-9": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "decreases"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
+  }
+ },
+ "IV-10": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "decreases"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
+  }
+ },
+ "IV-11": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "decreases"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
+  }
+ },
+ "IV-12": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "decreases"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
+  }
+ },
+ "IV-13": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "decreases"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
+  }
+ },
+ "IV-14": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "decreases"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
+  }
+ },
+ "IV-15": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "resistance",
+     "decreases"
+    ]
+   },
+   "updated_score": 60,
+   "score_gain": 17,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "IV-16": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "decreases"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
+  }
+ },
+ "LG-9": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [
+     "legislative",
+     "makes laws"
+    ],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 30,
+   "score_gain": 15,
+   "repaired_ids": [
+    "legislative"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "legislative",
+   "label": "The legislative branch makes the laws",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "legislative",
+    "makes laws"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-F1": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [
+     "resistance",
+     "multiplied"
+    ],
+    "inverse": []
+   },
+   "updated_score": 67,
+   "score_gain": 13,
+   "repaired_ids": [
+    "ohms-law"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "ohms-law",
+   "label": "Voltage equals current times resistance",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "voltage",
+    "current",
+    "resistance",
+    "multiplied"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-F2": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 54,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "ohms-law",
+   "label": "Voltage equals current times resistance",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "voltage",
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "multiplied"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Ohm's law: voltage equals current multiplied by resistance, written V = I × R."
+  }
+ },
+ "V19-F3": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [
+     "resistance",
+     "multiplied"
+    ],
+    "inverse": []
+   },
+   "updated_score": 67,
+   "score_gain": 13,
+   "repaired_ids": [
+    "ohms-law"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "ohms-law",
+   "label": "Voltage equals current times resistance",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "voltage",
+    "current",
+    "resistance",
+    "multiplied"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-F4": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [
+     "resistance",
+     "multiplied"
+    ],
+    "inverse": []
+   },
+   "updated_score": 67,
+   "score_gain": 13,
+   "repaired_ids": [
+    "ohms-law"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "ohms-law",
+   "label": "Voltage equals current times resistance",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "voltage",
+    "current",
+    "resistance",
+    "multiplied"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "V19-F5": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 54,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "ohms-law",
+   "label": "Voltage equals current times resistance",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "voltage",
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "multiplied"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Not yet. Hint: Voltage equals current multiplied by resistance: V = I × R."
+  }
+ },
+ "HV-1": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "resistance",
+     "decreases"
+    ]
+   },
+   "updated_score": 60,
+   "score_gain": 17,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "HV-2": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "resistance",
+     "decreases"
+    ]
+   },
+   "updated_score": 60,
+   "score_gain": 17,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "HV-3": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "resistance",
+     "decreases"
+    ]
+   },
+   "updated_score": 60,
+   "score_gain": 17,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "HV-4": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "resistance",
+     "decreases"
+    ]
+   },
+   "updated_score": 60,
+   "score_gain": 17,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "HV-5": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "resistance",
+     "decreases"
+    ]
+   },
+   "updated_score": 60,
+   "score_gain": 17,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "HV-6": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "decreases"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
+  }
+ },
+ "HV-7": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "decreases"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
+  }
+ },
+ "HV-8": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "decreases"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
+  }
+ },
+ "HV-9": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "decreases"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
+  }
+ },
+ "HV-10": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "decreases"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
+  }
+ },
+ "MF-1": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The cell takes in glucose, a sugar from food, and oxygen from the air."
+  }
+ },
+ "MF-2": {
+  "repair": {
+   "covered": {
+    "inputs": [
+     "glucose",
+     "oxygen"
+    ],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 58,
+   "score_gain": 23,
+   "repaired_ids": [
+    "inputs"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "MF-3": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The cell takes in glucose, a sugar from food, and oxygen from the air."
+  }
+ },
+ "MF-4": {
+  "repair": {
+   "covered": {
+    "inputs": [
+     "glucose",
+     "oxygen"
+    ],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 58,
+   "score_gain": 23,
+   "repaired_ids": [
+    "inputs"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "MF-5": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The cell takes in glucose, a sugar from food, and oxygen from the air."
+  }
+ },
+ "MF-6": {
+  "repair": {
+   "covered": {
+    "inputs": [
+     "glucose",
+     "oxygen"
+    ],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 58,
+   "score_gain": 23,
+   "repaired_ids": [
+    "inputs"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "MF-7": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "waste-products",
+   "label": "Carbon dioxide and water are waste",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "carbon dioxide",
+    "water"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Carbon dioxide and water are left over. You breathe out the carbon dioxide."
+  }
+ },
+ "MF-8": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [
+     "carbon dioxide",
+     "water"
+    ],
+    "glycolysis": []
+   },
+   "updated_score": 50,
+   "score_gain": 15,
+   "repaired_ids": [
+    "waste-products"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "waste-products",
+   "label": "Carbon dioxide and water are waste",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "carbon dioxide",
+    "water"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "MF-9": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "waste-products",
+   "label": "Carbon dioxide and water are waste",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "carbon dioxide",
+    "water"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Carbon dioxide and water are left over. You breathe out the carbon dioxide."
+  }
+ },
+ "MF-10": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [
+     "carbon dioxide",
+     "water"
+    ],
+    "glycolysis": []
+   },
+   "updated_score": 50,
+   "score_gain": 15,
+   "repaired_ids": [
+    "waste-products"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "waste-products",
+   "label": "Carbon dioxide and water are waste",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "carbon dioxide",
+    "water"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "MF-11": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [
+     "carbon dioxide",
+     "water"
+    ],
+    "glycolysis": []
+   },
+   "updated_score": 50,
+   "score_gain": 15,
+   "repaired_ids": [
+    "waste-products"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "waste-products",
+   "label": "Carbon dioxide and water are waste",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "carbon dioxide",
+    "water"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "MF-12": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 35,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The cell takes in glucose, a sugar from food, and oxygen from the air."
+  }
+ },
+ "MF-13": {
+  "repair": {
+   "covered": {
+    "inputs": [
+     "glucose",
+     "oxygen"
+    ],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 58,
+   "score_gain": 23,
+   "repaired_ids": [
+    "inputs"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inputs",
+   "label": "Glucose and oxygen go in",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "glucose",
+    "oxygen"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "HV-11": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 43,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "decreases"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
   }
  },
  "Q1": {

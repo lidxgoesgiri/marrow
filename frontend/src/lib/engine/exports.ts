@@ -68,7 +68,7 @@ export function buildProofHtml(
   const who = alias ? ` · Learner: ${e(cpHead(alias, 40))}` : "";
   const rows = [
     `<tr><th scope="row">Strict spelling grader</th><td class="score">${num(report.rigid_baseline.score)}%</td></tr>`,
-    `<tr><th scope="row">Marrow meaning score</th><td class="score">${num(report.meaning_score)}%</td></tr>`,
+    `<tr><th scope="row">Marrow, spelling-tolerant grader</th><td class="score">${num(report.meaning_score)}%</td></tr>`,
     `<tr><th scope="row">Difference from the strict check</th><td>+${num(report.fairness_recovery_delta)}</td></tr>`,
   ];
   if (recallSource) {

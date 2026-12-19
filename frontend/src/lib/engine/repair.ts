@@ -12,28 +12,32 @@ import type {
   SpacedReviewItem,
   StudyPack,
 } from "@/lib/api/types";
-import { collectRescues, halfUp, reversedFeedback } from "./audit";
+import { COPIED_FEEDBACK, collectRescues, halfUp, reversedFeedback } from "./audit";
 import { type Token, classify, contentTokens, cpLen, sentenceSpans, tokenize, translate } from "./normalize";
-import { BLANK } from "./extract";
-import { answersRelation } from "./relations";
+import { BLANK, fillInBlanks } from "./extract";
+import { BUT, NO, type Verdict, namesAnswer, relationVerdict } from "./relations";
 import {
   ARTICLES,
+  COPY_RATIO,
   type ConceptGrade,
   answersQuestion,
-  copiedFromLesson,
   grade,
   lessonPieces,
   misstated,
   reversedIdeas,
-  unsureSentences,
+  unsureWords,
   weightedPercent,
 } from "./semantic";
 
 export const REVIEW_DAYS = [3, 7] as const;
-// A shorter sentence cannot be told from the learner's own words.
+// Fewer words than this, beyond the ones the question shows, cannot be told from the learner's
+// own words: "If the resistance goes up, the current goes down" repeats the question and adds
+// one word. The same holds for a hint sentence copied whole: "The current goes down." is how
+// anyone would answer, while a pasted hint of eight new words is not.
 const COPY_MIN_WORDS = 8;
-// A hint sentence this long, copied whole, is not the learner's own words either.
-const HINT_COPY_WORDS = 5;
+// How many words an answer may use to fill one blank of a fill-in question: "the leaves".
+const FILL_WORDS = 3;
+const HINT_COPY_FEEDBACK = "That matches the hint word for word. Try saying it in your own words.";
 const LISTED_FEEDBACK =
   "Those are key words of this idea. Now say it as a full sentence, " +
   "the way you would explain it to a friend.";
@@ -52,18 +56,111 @@ const namedFeedback = (prompt: string) =>
   `You named a key term. Now answer the question in a sentence: ${prompt}`;
 
 /**
- * The answer holds a whole sentence of the hint. A sentence that is also a key-idea label does
- * not count: the app shows the labels to be remembered.
+ * Where a pasted answer comes from, "hint" or "lesson"; null for the learner's own words.
+ *
+ * A paste says COPY_MIN_WORDS words or more beyond the question, nearly all of them inside whole
+ * sentences of the hint or the lesson. "It is split into two smaller molecules called pyruvate"
+ * repeats lesson words but holds no whole sentence. A key-idea label does not count: the app
+ * shows the labels to be remembered.
  */
-function copiesHint(pack: StudyPack, concept: ConceptNode, tokens: Token[]): boolean {
-  const said = ` ${tokens.map((t) => t.norm).join(" ")} `;
+function copied(pack: StudyPack, concept: ConceptNode, tokens: Token[], shown: Set<string>): "hint" | "lesson" | null {
+  const norms = tokens.map((t) => t.norm);
+  const own = norms.flatMap((norm, i) => (shown.has(norm) ? [] : [i]));
+  if (own.length < COPY_MIN_WORDS) return null;
   const labels = new Set(pack.concepts.map((c) => tokenize(c.label).map((t) => t.norm).join(" ")));
-  const hint = concept.micro_check.plain_hint;
-  return sentenceSpans(hint).some(([start, end]) => {
-    const norms = tokenize(hint.slice(start, end)).map((t) => t.norm);
-    const line = norms.join(" ");
-    return norms.length >= HINT_COPY_WORDS && !labels.has(line) && said.includes(` ${line} `);
-  });
+  const inside = new Set<number>();
+  let source: "hint" | "lesson" = "lesson";
+  for (const piece of lessonPieces(pack)) {
+    for (const [start, end] of sentenceSpans(piece)) {
+      const line = tokenize(piece.slice(start, end)).map((t) => t.norm);
+      if (!line.length || labels.has(line.join(" "))) continue;
+      for (let i = 0; i + line.length <= norms.length; i++) {
+        if (line.every((norm, k) => norms[i + k] === norm)) {
+          for (let k = i; k < i + line.length; k++) inside.add(k);
+          if (piece === concept.micro_check.plain_hint) source = "hint";
+        }
+      }
+    }
+  }
+  return own.filter((i) => inside.has(i)).length >= COPY_RATIO * own.length ? source : null;
+}
+
+/** What an answer that repeats the words around a blank puts in that blank. */
+function fillers(before: string | null, after: string | null, said: Token[]): Token[][] {
+  const sentences = new Map<number, Token[]>();
+  for (const token of said) {
+    const list = sentences.get(token.sentence);
+    if (list) list.push(token);
+    else sentences.set(token.sentence, [token]);
+  }
+  const found: Token[][] = [];
+  for (const list of sentences.values()) {
+    for (const [i, token] of list.entries()) {
+      if (before === null) {
+        if (token.norm === after) found.push(list.slice(Math.max(0, i - FILL_WORDS), i));
+      } else if (token.norm === before) {
+        const rest = list.slice(i + 1, i + 2 + FILL_WORDS);
+        const end = rest.findIndex((t) => t.norm === after);
+        if (end >= 0) found.push(rest.slice(0, end));
+        else if (after === null) found.push(rest.slice(0, FILL_WORDS));
+      }
+    }
+  }
+  return found.filter((filler) => filler.length);
+}
+
+/**
+ * A fill-in answer earns the idea when it holds every blank's own key term, however spelled, and
+ * no blank it writes out holds a term that belongs elsewhere: "Clouds condense to form water
+ * vapour" swaps two. "against": it denies the notes ("Oxygen is not released").
+ */
+function fillsBlanks(concept: ConceptNode, found: ConceptGrade, graded: ConceptGrade[], said: Token[]): Verdict {
+  if (!tokenize(concept.plain_definition).some((t) => NO.has(t.norm))) {
+    const at = new Map(said.map((t, i) => [t.start, i]));
+    for (const hit of found.hits) {
+      const i = at.get(hit.start)!;
+      for (const [j, token] of said.entries()) {
+        const [lo, hi] = i < j ? [i, j] : [j, i];
+        if (
+          NO.has(token.norm) &&
+          token.clause === said[i].clause &&
+          !said.slice(lo, hi).some((t) => BUT.has(t.norm))
+        ) {
+          return "against";
+        }
+      }
+    }
+  }
+  // Every key term, of this idea or another, read at each word of the answer.
+  const terms = new Map<number, Set<string>>();
+  for (const g of graded) {
+    for (const hit of g.hits) {
+      for (const token of said) {
+        if (hit.start <= token.start && token.start < hit.end) {
+          const at = terms.get(token.start) ?? new Set<string>();
+          at.add(`${g.concept.id}\0${hit.keyTerm}`);
+          terms.set(token.start, at);
+        }
+      }
+    }
+  }
+  const blanks = fillInBlanks(concept);
+  for (const [before, after, own] of blanks) {
+    const held = fillers(before, after, said)
+      .map((filler) => new Set(filler.flatMap((t) => [...(terms.get(t.start) ?? [])])))
+      .filter((h) => h.size);
+    if (held.length && !held.some((h) => own.some((term) => h.has(`${concept.id}\0${term}`)))) return "absent";
+  }
+  // Key terms and nothing else fill the blanks in order: "glucose and water" swaps
+  // "...and [water] into [glucose]".
+  if (said.every((t) => t.stop || terms.has(t.start))) {
+    const distinct = [...new Map(blanks.map(([, , own]) => [own.join("\0"), own])).values()];
+    const named = distinct
+      .map((own) => Math.min(...found.hits.filter((h) => own.includes(h.keyTerm)).map((h) => h.start)))
+      .filter((first) => Number.isFinite(first));
+    if (named.some((first, i) => i > 0 && first < named[i - 1])) return "absent";
+  }
+  return found.covered.length === concept.key_terms.length ? "said" : "absent";
 }
 
 /**
@@ -139,22 +236,24 @@ export function applyRepairs(
     if (!concept) throw new Error(`This lesson has no idea called '${answer.concept_id}'.`);
     const before = status(concept, covered.get(concept.id)!, unexplained.has(concept.id));
     const tokens = tokenize(answer.answer_text);
-    // A fill-in answer repeats the words around the blanks; only what fills them can be a copy.
-    let own = tokens;
-    if (concept.micro_check.prompt.includes(BLANK)) {
-      const shown = new Set(tokenize(concept.micro_check.prompt).map((t) => t.norm));
-      own = tokens.filter((t) => !shown.has(t.norm));
-    }
+    // One word can fill a blank: "transpiration".
+    const fillIn = concept.micro_check.prompt.includes(BLANK);
+    // An answer may repeat its question ("If the resistance goes up, ..."), and a fill-in answer
+    // the words around its blanks: only what the answer adds can be a copy.
+    const shown = new Set(tokenize(concept.micro_check.prompt).map((t) => t.norm));
     let rescued: RescuedToken[] = [];
     let message: string;
-    if (contentTokens(tokens).filter((w) => cpLen(w.norm) >= 2).length < 2) {
+    // A formula counts each letter: "I = V / R".
+    const words = answer.answer_text.includes("=") ? tokens : tokens.filter((w) => cpLen(w.norm) >= 2);
+    const source = copied(pack, concept, tokens, shown);
+    if (words.length < (fillIn ? 1 : 2)) {
       message = "Write a few words about this idea, then check again.";
-    } else if (copiedFromLesson(pack, own, COPY_MIN_WORDS) || copiesHint(pack, concept, own)) {
-      message = "That matches the hint word for word. Try saying it in your own words.";
+    } else if (source) {
+      message = source === "hint" ? HINT_COPY_FEEDBACK : COPIED_FEEDBACK;
     } else {
       // "I do not know what glycolysis means" names a term and states nothing.
-      const unsure = unsureSentences(tokens);
-      const said = tokens.filter((t) => !unsure.has(t.sentence));
+      const unsure = unsureWords(tokens);
+      const said = tokens.filter((t) => !unsure.has(t.start));
       const graded = grade(pack, answer.answer_text, said, "marrow").concepts;
       const found = graded.find((g) => g.concept.id === concept.id)!;
       const strict = grade(pack, answer.answer_text, said, "rigid").concepts.find(
@@ -163,26 +262,34 @@ export function applyRepairs(
       const single = new Set(
         graded.flatMap((g) => g.hits.filter((h) => !h.surface.trim().includes(" ")).map((h) => h.start)),
       );
+      let verdict = relationVerdict(pack.id, concept.id, graded, said, answer.answer_text);
+      if (verdict === null && fillIn) verdict = fillsBlanks(concept, found, graded, said);
+      // A rule reads a denial with the phrase it denies, closer than the grader's own check of
+      // the denial's clause.
+      const ruled = verdict !== null || namesAnswer(pack.id, concept.id);
       const conflict =
-        found.denied ||
+        (found.denied && !ruled) ||
+        verdict === "against" ||
         reversedIdeas(graded, said).has(concept.id) ||
         misstated(pack, answer.answer_text, said, graded).has(concept.id);
-      const answered =
-        answersRelation(pack.id, concept.id, graded, said, answer.answer_text) ?? answersQuestion(concept, found, said);
+      const answered = verdict === null ? answersQuestion(concept, found, said) : verdict === "said";
       if (conflict) {
         message = reversedFeedback(concept.plain_definition);
       } else if (unsure.size && !found.hits.length && !answered) {
         message = UNSURE_FEEDBACK;
       } else if (
+        !(fillIn || namesAnswer(pack.id, concept.id)) &&
         !answered &&
         said.every((t) => single.has(t.start) || ARTICLES.has(t.norm) || FILLER.has(t.norm))
       ) {
         message = LISTED_FEEDBACK;
       } else if (answered === false) {
-        // The question asks what happens; a key term alone does not say it.
-        message = found.hits.length
-          ? namedFeedback(concept.micro_check.prompt)
-          : feedback(concept, before, false, []);
+        // The question asks what happens; a key term alone does not say it. A fill-in question
+        // gets the first-letter hint again.
+        message =
+          found.hits.length && !fillIn
+            ? namedFeedback(concept.micro_check.prompt)
+            : feedback(concept, before, found.hits.length > 0, []);
       } else if (answered) {
         unexplained.delete(concept.id);
         covered.set(

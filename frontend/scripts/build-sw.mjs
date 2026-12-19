@@ -78,7 +78,7 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith(page(request, url));
   } else if (url.pathname.startsWith("/ocr/")) {
-    event.respondWith(cacheFirst(request, RUNTIME));
+    event.respondWith(cacheFirst(event, RUNTIME));
   } else {
     event.respondWith(
       caches.match(request, { ignoreSearch: true }).then((hit) => hit || fetch(request)),
@@ -104,11 +104,15 @@ async function page(request, url) {
   }
 }
 
-async function cacheFirst(request, name) {
-  const hit = await caches.match(request);
+// The worker stays awake until the copy is written: the photo reader's files are megabytes.
+async function cacheFirst(event, name) {
+  const hit = await caches.match(event.request);
   if (hit) return hit;
-  const response = await fetch(request);
-  if (response.ok) (await caches.open(name)).put(request, response.clone());
+  const response = await fetch(event.request);
+  if (response.ok) {
+    const copy = response.clone();
+    event.waitUntil(caches.open(name).then((cache) => cache.put(event.request, copy)));
+  }
   return response;
 }
 `;

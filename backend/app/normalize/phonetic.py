@@ -25,6 +25,8 @@ _RULES = [
     (re.compile(r"^wr"), "r"),
     (re.compile(r"^ps"), "s"),
     (re.compile(r"(?<=.)h"), ""),
+    # A "w" that ends a vowel is not sounded: "glukows" sounds like glucose.
+    (re.compile(r"(?<=[aeiouy])w(?![aeiouy])"), ""),
     (re.compile(r"(.)\1+"), r"\1"),
 ]
 _LATER_VOWELS = re.compile(r"[aeiouy]")

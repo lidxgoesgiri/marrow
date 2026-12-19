@@ -17,10 +17,11 @@ from typing import Literal
 
 from app.audit.model import AntiGamingFlag
 from app.normalize.bilingual import INDONESIAN_ONLY, translate
-from app.normalize.compare import Reason, classify
+from app.normalize.compare import Reason, classify, sounds_like
 from app.normalize.editdist import osa_distance
 from app.normalize.tokenizer import (
     INDONESIAN,
+    STOPWORDS,
     Token,
     content_tokens,
     fold,
@@ -117,13 +118,13 @@ COPY_RUNS = 25
 
 # Direction words as stems, with the Indonesian and Spanish ones learners mix in.
 UP = frozenset(
-    "increase increased increasing up more higher rise rising grow growing bigger larger greater "
-    "faster stronger "
+    "increase increased increasing up more higher rise rising rose raise raised raising grow "
+    "growing bigger larger greater faster stronger "
     "naik bertambah meningkat sube aumenta mayor".split()
 )
 DOWN = frozenset(
-    "decrease decreased decreasing down less lower drop dropping fall falling smaller fewer reduce "
-    "reduced slower weaker "
+    "decrease decreased decreasing down less lower lowered lowering drop dropping fall falling "
+    "smaller fewer reduce reduced reducing slower weaker "
     "turun berkurang menurun baja disminuye menos menor".split()
 )
 # "t" is what the tokenizer leaves of "doesn't" and "isn't".
@@ -131,11 +132,36 @@ NEGATIONS = frozenset(
     "not no never cannot without t wrong false incorrect tidak bukan tak nggak gak salah nunca "
     "nobody nothing none neither nor".split()
 )
-# "Voltage is not the push" does not state the push: a key term right after one of these
-# earns nothing. Kept narrow ("no" and "without" often start a true statement).
+# "Voltage is not the push" does not state the push: the word right after one of these is
+# what the learner denies. Kept narrow ("no" and "without" often start a true statement).
 DENIALS = frozenset("not never t tidak bukan tak nggak gak nunca".split())
+# Words that take back the rest of their clause: "glucose does not go into the cell",
+# "no glucose goes in". "Without" is not one: "without checks, a branch gets too powerful".
+NEGATORS = DENIALS | frozenset("cannot no nothing none nobody neither nor".split())
+# Two words that deny what follows them, as "not" does: "used up rather than stored".
+RATHER = frozenset([("rather", "than"), ("instead", "of")])
+# A joining word starts a new statement inside a clause: "does not make laws but interprets
+# them", "Congress makes laws and the president carries them out".
+JOINS = frozenset(
+    "and but so because which that who where when while then instead dan tapi tetapi namun "
+    "sehingga karena yang y pero porque que".split()
+)
+# Words that open a sentence by pointing back at the one before: "It is stored as ATP."
+REFERS = frozenset(
+    "it its they them their this these those that ini itu dia ia mereka ella ellos ellas esto "
+    "eso".split()
+)
+# Words by which a sentence adds to the one before: "Oxygen is also taken in."
+ALSO = frozenset("also juga tambien".split())
 # Other words allowed between two words of a misconception: "glucose and oxygen come out".
 MISCONCEPTION_GAP = 2
+# A misconception does not reach across one of these: "what the cell takes in, while carbon
+# dioxide and water are the waste" takes in no carbon dioxide.
+CONTRAST = frozenset("while whereas but although though sedangkan tapi tetapi namun pero".split())
+# "Make sure" is "ensure": "the courts make sure laws follow the constitution" does not say the
+# courts make laws.
+MAKE = frozenset("make makes made making".split())
+SURE = frozenset(["sure", "certain"])
 NUMBERS = {
     word: value
     for value, words in enumerate(
@@ -167,12 +193,29 @@ UNSURE = (
     "do not know",
     "don t know",
     "dont know",
+    "do not understand",
+    "don t understand",
+    "dont understand",
+    "t understand",
+    "not understand",
+    "no clue",
     "no idea",
     "not sure",
     "unsure",
     "forgot",
     "forget",
+    "forgotten",
     "idk",
+    "not remember",
+    "t remember",
+    "cannot remember",
+    "cant remember",
+    "dont remember",
+    "not recall",
+    "t recall",
+    "cannot recall",
+    "cant recall",
+    "dont recall",
     "tidak tahu",
     "nggak tahu",
     "gak tahu",
@@ -180,9 +223,25 @@ UNSURE = (
     "tak tahu",
     "belum tahu",
     "kurang tahu",
+    "tidak paham",
+    "tidak mengerti",
+    "belum paham",
+    "kurang paham",
+    "nggak ngerti",
+    "gak ngerti",
+    "tidak ingat",
+    "nggak ingat",
+    "gak ingat",
+    "ga ingat",
+    "tak ingat",
+    "kurang ingat",
     "lupa",
     "no se",
     "no lo se",
+    "no recuerdo",
+    "no me acuerdo",
+    "olvide",
+    "ni idea",
 )
 # A denial this close before an accepted word undoes it: "does not get broken".
 ACCEPT_REACH = 3
@@ -212,9 +271,9 @@ class ConceptGrade:
     hits: tuple[Hit, ...]
     covered: tuple[str, ...]
     missing: tuple[str, ...]
-    # Every clause about this idea denies one of its words: "glucose is never split
-    # during glycolysis". False when another clause states the idea without a denial:
-    # "resistance does not block the current, it reduces it".
+    # The recall denies this idea: "glucose is never split during glycolysis". False when
+    # another clause states the idea without a denial: "resistance does not block the
+    # current, it reduces it".
     denied: bool = False
 
     @property
@@ -266,6 +325,8 @@ def _word(
 ) -> Reason | None:
     if _same(learner, target):
         return "exact"
+    if (learner, target) == ("to", "too"):
+        return "phonetic_match"  # only ever a "to" grade() let through, see _too_words
     reason = classify(learner, target, translated)
     # A word the lesson itself uses is spelled right: "every" is not a typo of "energy".
     if reason in ("phonetic_match", "edit_distance") and learner in known:
@@ -286,8 +347,11 @@ def _match(
             same = all(_same(w.stem, s) for w, s in zip(window, stems, strict=True))
             return "exact" if same else None
         # Word by word, so a two-word term needs both words: "powerful" alone is not "too powerful".
+        # An "s" the stem cut off can be part of the sound: "glukows" is glucose.
         reasons = [
-            _word(w.stem, s, e, known) for w, s, e in zip(window, stems, english, strict=True)
+            _word(w.stem, s, e, known)
+            or ("phonetic_match" if _word(w.norm, s, e, known) == "phonetic_match" else None)
+            for w, s, e in zip(window, stems, english, strict=True)
         ]
         return max(reasons, key=lambda r: RANK[r]) if all(reasons) else None
     # One word more or less than the key: a split or merged word ("mito chondria",
@@ -394,8 +458,39 @@ def _explains(
     return False
 
 
+def _negative(concept: ConceptNode) -> bool:
+    """The idea is stated with a negation: "No branch becomes too powerful"."""
+    return any(t.norm in NEGATIONS for t in tokenize(concept.label))
+
+
+def _too_words(pack: StudyPack, tokens: list[Token], known: frozenset[str]) -> list[Token]:
+    """Content words, plus each "to" or "two" that is "too" by sound: after a linking verb and right
+    before a word that follows "too" in a key term ("no branch gets to powerful")."""
+    follows = {
+        stems[i + 1]
+        for concept in pack.concepts
+        for key_term in concept.key_terms
+        for _, stems, _ in _forms(key_term)
+        for i in range(len(stems) - 1)
+        if stems[i] == "too"
+    }
+
+    def too(after: Token) -> bool:
+        return any(_word(after.stem, word, None, known) for word in follows)
+
+    words = []
+    for i, token in enumerate(tokens):
+        if token.norm in ("to", "two") and sounds_like(tokens, i, too) == "too":
+            # Use the same phonetic match for both spellings, keeping the learner's text.
+            words.append(replace(token, stem="to", stop=False))
+        elif not token.stop:
+            words.append(token)
+    return words
+
+
 def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Grading:
-    words = content_tokens(tokens)
+    known = frozenset(t.stem for piece in lesson_pieces(pack) for t in tokenize(piece))
+    words = content_tokens(tokens) if mode == "rigid" else _too_words(pack, tokens, known)
     indonesian = {t.sentence for t in tokens if t.norm in INDONESIAN_GLUE}
     english: list[str | None] = [
         term_key(found)
@@ -407,20 +502,24 @@ def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Gradin
         else None
         for w in words
     ]
-    known = frozenset(t.stem for piece in lesson_pieces(pack) for t in tokenize(piece))
-    denied = _denied(tokens)
+    found_by = {
+        (concept.id, key_term.term): _find(key_term, words, english, text, mode, known)
+        for concept in pack.concepts
+        for key_term in concept.key_terms
+    }
+    reached, denied = _denied(tokens, {h.start for found in found_by.values() for h in found})
     clause = {t.start: t.clause for t in tokens}
     following = {
         a.end: b.start for a, b in zip(tokens, tokens[1:], strict=False) if a.sentence == b.sentence
     }
-    said_no: dict[int, set[str]] = {}
-    for token in denied.values():
+    said_no: dict[int, list[tuple[str, tuple[Token, ...]]]] = {}
+    for token, subject in denied.values():
         if token.stem in UP or token.stem in DOWN:
             continue  # "not smaller, it is bigger" turns a direction round; reversed_ideas reads it
-        stems = said_no.setdefault(token.clause, set())
-        stems.add(token.stem)
+        stems = said_no.setdefault(token.clause, [])
+        stems.append((token.stem, subject))
         if found_word := translate(token.norm):
-            stems.add(term_key(found_word))
+            stems.append((term_key(found_word), subject))
     graded = []
     for concept in pack.concepts:
         hits: list[Hit] = []
@@ -429,16 +528,39 @@ def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Gradin
         own: set[str] = set()
         numbers: set[str] = set()
         by_term: dict[str, list[Hit]] = {}
+        # "No branch becomes too powerful" needs its negation; any other idea earns nothing
+        # from what a negation takes back.
+        stated_negatively = _negative(concept)
+        taken_back = set() if stated_negatively else reached
+        named: dict[int, set[str]] = {}  # the idea's key terms in each clause, negated or not
+        term_starts: set[int] = set()  # where the idea's key terms start
         for key_term in concept.key_terms:
             for phrase, stems, _ in _forms(key_term):
                 own.update(stems)
                 if all(_number(word) is not None for word in stems):
                     numbers.add(phrase)
-            by_term[key_term.term] = [
-                h
-                for h in _find(key_term, words, english, text, mode, known)
-                if h.start not in denied
-            ]
+            found = found_by[concept.id, key_term.term]
+            for h in found:
+                named.setdefault(clause[h.start], set()).add(key_term.term)
+                term_starts.add(h.start)
+            by_term[key_term.term] = [h for h in found if h.start not in taken_back]
+        # A clause denies the idea when the denied word is a key term ("voltage is not the
+        # push"), or a word of its label in a clause that names all its key terms: "glucose and
+        # oxygen do not go in". "More resistance does not mean more current" is right. A denial
+        # whose statement names only other ideas' key terms before it is about them: "Congress
+        # passes laws and the president does not make them".
+        label = {t.stem for t in content_tokens(tokenize(concept.label))}
+        refused = {
+            at
+            for at, stems in said_no.items()
+            if not stated_negatively
+            and any(
+                _same(s, o)
+                for s, subject in stems
+                if not subject or any(t.start in term_starts or t.stem in own for t in subject)
+                for o in (own | label if len(named.get(at, ())) == len(by_term) else own)
+            )
+        }
         for key_term in concept.key_terms:
             others = [o for term, found in by_term.items() if term != key_term.term for o in found]
             # A number names nothing alone: it needs another key term of the idea in its
@@ -457,14 +579,16 @@ def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Gradin
             hits.extend(found)
             (covered if found else missing).append(key_term.term)
         hits.sort(key=lambda h: h.start)
-        refused = {at for at, stems in said_no.items() if stems & own}
+        # Denied with nothing left to credit only where the whole idea was named: "glucose is
+        # never split during glycolysis in the cytoplasm", not "the president, not Congress".
+        whole = any(len(named[at]) == len(by_term) for at in refused if at in named)
         graded.append(
             ConceptGrade(
                 concept,
                 tuple(hits),
                 tuple(covered),
                 tuple(missing),
-                bool(hits) and all(clause[h.start] in refused for h in hits),
+                (bool(hits) or whole) and all(clause[h.start] in refused for h in hits),
             )
         )
     score = weighted_percent(
@@ -475,16 +599,62 @@ def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Gradin
     return Grading(tuple(graded), links, score)
 
 
-def _denied(tokens: list[Token]) -> dict[int, Token]:
-    """Words that directly follow a denial, articles aside, by where they start: "not the push"."""
-    denied: dict[int, Token] = {}
+def rather_than(tokens: list[Token]) -> set[int]:
+    """Where each "than" of "rather than" and "of" of "instead of" starts: it denies what follows."""
+    return {
+        b.start
+        for a, b in zip(tokens, tokens[1:], strict=False)
+        if a.sentence == b.sentence and (a.norm, b.norm) in RATHER
+    }
+
+
+def statements(tokens: list[Token]) -> list[int]:
+    """A number per token for the statement it belongs to: its clause, cut again before each
+    joining word. "Congress makes laws and the president carries them out" holds two."""
+    ids: list[int] = []
+    for i, token in enumerate(tokens):
+        starts = i > 0 and (token.clause != tokens[i - 1].clause or token.norm in JOINS)
+        ids.append(ids[-1] + starts if ids else 0)
+    return ids
+
+
+def _denied(
+    tokens: list[Token], terms: set[int]
+) -> tuple[set[int], dict[int, tuple[Token, tuple[Token, ...]]]]:
+    """What negations reach, by where the words start: the rest of their statement ("do not
+    go into the cell"), and the word that directly follows a denial, articles aside, which
+    names what is denied ("not the push"), with the words its statement names before it
+    where a key term starts (`terms`): its subject. No subject when the statement names the
+    cause after the denial: "the current is not slowed by resistance" is about resistance."""
+    reached: set[int] = set()
+    denied: dict[int, tuple[Token, tuple[Token, ...]]] = {}
     before: Token | None = None
-    for token in tokens:
-        if before and before.sentence == token.sentence and before.norm in DENIALS:
-            denied[token.start] = token
+    taking_back = False
+    subject: tuple[Token, ...] = ()
+    parts = statements(tokens)
+    backward = {parts[i]: i for i, t in enumerate(tokens) if t.norm in BACKWARD}
+    rather = rather_than(tokens)
+    for i, token in enumerate(tokens):
+        new = i > 0 and parts[i] != parts[i - 1]
+        if new:
+            subject = ()
+        # "Cells cannot live without glucose" says they need it: "without" turns it back.
+        if new or token.norm == "without":
+            taking_back = False
+        elif taking_back:
+            reached.add(token.start)
+        taking_back = taking_back or token.norm in NEGATORS or token.start in rather
+        if (
+            before
+            and before.sentence == token.sentence
+            and (before.norm in DENIALS or before.start in rather)
+        ):
+            denied[token.start] = (token, () if backward.get(parts[i], -1) > i else subject)
+        if token.start in terms:
+            subject += (token,)
         if token.norm not in ARTICLES:
             before = token
-    return denied
+    return reached | denied.keys(), denied
 
 
 def _starts(want: list[str], have: list[str]) -> list[tuple[int, int]]:
@@ -516,22 +686,37 @@ def _negated(words: list[Token], first: int, last: int) -> bool:
     return any(t.norm in NEGATIONS for t in words[start : last + 1])
 
 
+def _less(words: list[Token], have: list[str], first: int) -> bool:
+    """A word of the down direction right before have[first], articles aside, in its clause."""
+    at = first - 1
+    while at >= 0 and words[at].norm in ARTICLES:
+        at -= 1
+    return at >= 0 and words[at].clause == words[first].clause and have[at] in DOWN
+
+
 def _number(stem: str) -> int | None:
     if stem.isascii() and stem.isdigit() and len(stem) <= 3:
         return int(stem)
     return NUMBERS.get(stem)
 
 
-def unsure_sentences(tokens: list[Token]) -> set[int]:
-    """Sentences in which the learner says they do not know."""
-    norms: dict[int, list[str]] = {}
+def unsure_words(tokens: list[Token]) -> set[int]:
+    """Where the words start of each sentence part in which the learner says they do not know.
+    A contrast word ends the part: "I am not sure, but glucose goes in" says glucose goes in."""
+    sentences: dict[int, list[Token]] = {}
     for token in tokens:
-        norms.setdefault(token.sentence, []).append(token.norm)
-    return {
-        sentence
-        for sentence, words in norms.items()
-        if any(f" {phrase} " in f" {' '.join(words)} " for phrase in UNSURE)
-    }
+        sentences.setdefault(token.sentence, []).append(token)
+    found: set[int] = set()
+    for words in sentences.values():
+        norms = [t.norm for t in words]
+        cuts = [i for i, norm in enumerate(norms) if norm in CONTRAST]
+        for phrase in map(str.split, UNSURE):
+            for i in range(len(norms) - len(phrase) + 1):
+                if norms[i : i + len(phrase)] == phrase:
+                    start = max((cut for cut in cuts if cut <= i), default=0)
+                    end = min((cut for cut in cuts if cut > i), default=len(words))
+                    found.update(t.start for t in words[start:end])
+    return found
 
 
 def answers_question(concept: ConceptNode, found: ConceptGrade, tokens: list[Token]) -> bool | None:
@@ -563,11 +748,14 @@ def misstated(
     """Ideas the recall contradicts with one of the lesson's listed misconceptions.
 
     A negation in or just before the misconception leaves it alone: "the president does not
-    make laws" is right.
+    make laws" is right. So does less of the subject of a misconception that says how something
+    changes: "less resistance makes the current faster" states the reverse. Only the word right
+    before the subject is read for that.
     """
     sentences: dict[int, list[Token]] = {}
-    for token in tokens:
-        sentences.setdefault(token.sentence, []).append(token)
+    for i, token in enumerate(tokens):
+        if not (token.stem in MAKE and i + 1 < len(tokens) and tokens[i + 1].norm in SURE):
+            sentences.setdefault(token.sentence, []).append(token)
     stated = [(words, [t.stem for t in words]) for words in sentences.values()]
     # A misspelled or translated key term, read as the word the grader took it for: "gluksa"
     # is glucose. Not right after "is" or "got": "the curent is slowd by resistance" stays passive.
@@ -608,8 +796,11 @@ def misstated(
     for concept in pack.concepts:
         for phrase in concept.misconceptions:
             want = [t.stem for t in tokenize(phrase)]
+            changes = any(word in UP or word in DOWN for word in want)
             if want and any(
-                not _negated(words, first, last)
+                not any(t.norm in CONTRAST for t in words[first : last + 1])
+                and not _negated(words, first, last)
+                and not (changes and _less(words, have, first))
                 for words, have in candidates
                 for first, last in _starts(want, have)
             ):
@@ -738,6 +929,53 @@ def without(grading: Grading, concept_ids: set[str]) -> Grading:
     return Grading(concepts, grading.links, score)
 
 
+def in_one_sentence(grading: Grading, tokens: list[Token]) -> Grading:
+    """Credit only the key terms of an idea that meet in one sentence, the one holding the most.
+
+    Terms pooled from different sentences do not state the idea: "The mitochondria store the
+    energy as glucose. ATP is a waste gas." names energy and ATP but never says ATP stores it.
+    A sentence that points back or adds to the one before goes on with it: "The mitochondria
+    make energy. It is stored as ATP." "The cell takes in glucose. Oxygen is also taken in."
+    """
+    sentences: dict[int, list[str]] = {}
+    for token in tokens:
+        sentences.setdefault(token.sentence, []).append(token.norm)
+
+    def goes_on(words: list[str]) -> bool:
+        # Pointing back happens before the first content word: "Then it is stored".
+        first = next((i for i, word in enumerate(words) if word not in STOPWORDS), len(words))
+        return (
+            bool(REFERS.intersection(words[: first + 1]) or ALSO.intersection(words))
+            or words[-1] == "too"
+        )
+
+    linked = sorted(s for s, words in sentences.items() if goes_on(words))
+    concepts = []
+    for g in grading.concepts:
+        terms: dict[int, set[str]] = {}
+        for hit in g.hits:
+            terms.setdefault(hit.sentence, set()).add(hit.key_term)
+        windows = [{s} for s in terms] + [{s - 1, s} for s in linked]
+        held = [set().union(*(terms.get(s, ()) for s in window)) for window in windows]
+        most = max(range(len(windows)), key=lambda i: len(held[i]), default=None)
+        best, stated = (windows[most], held[most]) if most is not None else (set(), set())
+        if len(stated) == len(g.covered):
+            concepts.append(g)
+            continue
+        concepts.append(
+            replace(
+                g,
+                hits=tuple(h for h in g.hits if h.sentence in best),
+                covered=tuple(t for t in g.covered if t in stated),
+                missing=tuple(kt.term for kt in g.concept.key_terms if kt.term not in stated),
+            )
+        )
+    score = weighted_percent(
+        (g.concept.weight, len(g.covered), len(g.concept.key_terms)) for g in concepts
+    )
+    return Grading(tuple(concepts), grading.links, score)
+
+
 def weighted_percent(parts: Iterable[tuple[int, int, int]]) -> float:
     """100 x the weighted share of covered key terms, from (weight, covered, total) per concept.
 
@@ -803,8 +1041,8 @@ def _keyword_list(
         t
         for t in tokens
         if (t.stop and t.norm not in ARTICLES)
-        or t.norm in UP
-        or t.norm in DOWN
+        or t.stem in UP
+        or t.stem in DOWN
         or t.norm in CAUSAL_WORDS
         or translate(t.norm) in CAUSAL_WORDS
     ]

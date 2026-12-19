@@ -35,12 +35,13 @@ import {
 } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
 import { BusyStatus, untilAborted } from "@/components/studio/busy-status";
+import { OfflineReader } from "@/components/studio/offline-reader";
 import type { Lesson } from "@/components/studio/types";
 import { ApiProblem } from "@/lib/api/client";
 import { useConnection, useVisionProvider } from "@/lib/connection";
 import { findPack, personas } from "@/lib/engine";
 import { useT } from "@/lib/i18n";
-import { confidenceLabel, prepareImage, readOnDevice, readOnServer, warmReader } from "@/lib/ocr";
+import { confidenceLabel, prepareImage, readOnDevice, readOnServer, ReaderUnavailable } from "@/lib/ocr";
 import { cn } from "@/lib/utils";
 
 type Phase = "idle" | "ready" | "reading" | "done" | "error";
@@ -244,11 +245,6 @@ export function PhotoRecall({
     }
   }
 
-  // Only a learner who opens the photo tab downloads the reader, and only while online.
-  useEffect(() => {
-    if (active && navigator.onLine) warmReader().catch(() => {});
-  }, [active]);
-
   // One reading at a time; Cancel or leaving the recall step aborts it, so a reading that
   // finishes later changes nothing.
   useEffect(() => () => reading.current?.abort(), []);
@@ -291,10 +287,10 @@ export function PhotoRecall({
         result ??= await readOnDevice(image, setProgress, signal);
       } catch (err) {
         if (signal.aborted) return;
-        // Offline before the reader was ever downloaded: say so, the photo is not the problem.
-        if (navigator.onLine) throw err;
+        // The reader itself did not start: say what to do, the photo is not the problem.
+        if (!(err instanceof ReaderUnavailable)) throw err;
         setPhase("error");
-        setMessage(t.studio.photo.errReaderOffline);
+        setMessage(navigator.onLine ? t.studio.photo.errReaderFailed : t.studio.photo.errReaderOffline);
         return;
       }
       if (signal.aborted) return;
@@ -450,20 +446,11 @@ export function PhotoRecall({
 
       {file && phase !== "reading" && (
         <div className={cn("grid gap-3", serverOcrReady && "sm:grid-cols-2")}>
-          {serverOcrReady && (
-            <div className="grid content-start gap-2 rounded-xl border bg-card p-4">
-              <Button type="button" variant={hasText ? "outline" : "default"} onClick={() => setConfirmOpen(true)}>
-                <Send aria-hidden />
-                {t.studio.photo.readOnline}
-              </Button>
-              <p className="text-sm text-muted-foreground">{t.studio.photo.readOnlineHint}</p>
-            </div>
-          )}
           <div className="grid content-start gap-2 rounded-xl border bg-card p-4">
             <Button
               ref={readDeviceRef}
               type="button"
-              variant={serverOcrReady || hasText ? "outline" : "default"}
+              variant={hasText ? "outline" : "default"}
               onClick={() => void read("device")}
             >
               <MonitorSmartphone aria-hidden />
@@ -473,6 +460,15 @@ export function PhotoRecall({
               {serverOcrReady ? t.studio.photo.readDeviceHintBoth : t.studio.photo.readDeviceHintOnly}
             </p>
           </div>
+          {serverOcrReady && (
+            <div className="grid content-start gap-2 rounded-xl border bg-card p-4">
+              <Button type="button" variant="outline" onClick={() => setConfirmOpen(true)}>
+                <Send aria-hidden />
+                {t.studio.photo.readOnline}
+              </Button>
+              <p className="text-sm text-muted-foreground">{t.studio.photo.readOnlineHint}</p>
+            </div>
+          )}
         </div>
       )}
 
@@ -499,6 +495,8 @@ export function PhotoRecall({
       >
         {message}
       </p>
+
+      <OfflineReader active={active} />
 
       {/* Live camera viewfinder dialog */}
       <Dialog open={cameraOpen} onOpenChange={handleCameraOpenChange}>

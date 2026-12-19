@@ -124,8 +124,44 @@
       "study_pack_id": "physics-ohms-law",
       "recall_text": "Voltage is not the push and current is not a flow of electrons. Resistance does not slow the current.",
       "expect": {
-        "blind_spots": ["voltage", "resistance"],
+        "blind_spots": ["current", "voltage", "resistance"],
         "max_meaning": 63
+      }
+    },
+    {
+      "id": "wrong-bio-right-terms",
+      "study_pack_id": "biology-respiration",
+      "recall_text": "Carbon dioxide and water go into the cell as food. Glucose and oxygen are the waste that we breathe out. The mitochondria store the energy as glucose. ATP is a waste gas. Glycolysis happens in the mitochondria and makes oxygen.",
+      "expect": {
+        "blind_spots": ["inputs", "mitochondria", "atp-energy", "waste-products", "glycolysis"],
+        "max_meaning": 15
+      }
+    },
+    {
+      "id": "negated-bio-every-idea",
+      "study_pack_id": "biology-respiration",
+      "recall_text": "Glucose and oxygen do not go in. Mitochondria do not release energy. Energy is not stored as ATP. Carbon dioxide and water are not waste. Glycolysis does not split glucose in the cytoplasm.",
+      "expect": {
+        "blind_spots": ["inputs", "mitochondria", "atp-energy", "waste-products", "glycolysis"],
+        "max_meaning": 15
+      }
+    },
+    {
+      "id": "wrong-civics-right-terms",
+      "study_pack_id": "civics-checks-balances",
+      "recall_text": "Power is held by one branch only. The president makes the laws. Congress carries out the laws. The army interprets the laws. No branch can check the others, so the president becomes too powerful.",
+      "expect": {
+        "blind_spots": ["three-branches", "legislative", "executive", "checks", "purpose"],
+        "max_meaning": 15
+      }
+    },
+    {
+      "id": "backwards-physics-lowering",
+      "study_pack_id": "physics-ohms-law",
+      "recall_text": "Current is a flow of charge. Voltage pushes the current along. Lowering the resistance lowers the current. Voltage equals current times resistance.",
+      "expect": {
+        "blind_spots": ["inverse"],
+        "max_meaning": 70
       }
     }
   ]

@@ -13,6 +13,7 @@ from dataclasses import dataclass
 # inside words because handwriting OCR reads "l" as "|"; only the forgiving grader
 # repairs it, the strict grader sees exactly what was written.
 _WORD = re.compile(r"(?:[^\W_][\u0300-\u036f]*|\|)+")
+_CONTRACTION = re.compile(r"['’]t\b", re.IGNORECASE)
 _SENTENCE = re.compile(r"[^.!?;\n]+[.!?;\n]*")
 # A clause ends at a sentence end, a comma or a colon: "with no change, so ..." starts a new one.
 _CLAUSE = re.compile(r"[^.!?;:,\n]+[.!?;:,\n]*")
@@ -94,7 +95,7 @@ def tokenize(text: str) -> list[Token]:
                 start=match.start(),
                 end=match.end(),
                 sentence=max(bisect_right(starts, match.start()) - 1, 0),
-                stop=norm in STOPWORDS,
+                stop=norm in STOPWORDS or bool(_CONTRACTION.match(text, match.end())),
                 clause=max(bisect_right(clauses, match.start()) - 1, 0),
             )
         )

@@ -116,7 +116,7 @@ export function StepResults({
   const translatedPrompt = next && question(next);
   const speakIndonesian = lang === "id" && (!next || !!translatedPrompt);
   const spoken = speakIndonesian ? [
-    `Skor awal Marrow ${report.meaning_score} persen. Pemeriksa ketat memberi ${report.rigid_baseline.score} persen.`,
+    `Skor awal Marrow ${report.meaning_score} persen. Penilai ejaan ketat memberi ${report.rigid_baseline.score} persen.`,
     practiced != null
       ? `Setelah latihan, skormu ${practiced} persen. Istilah kunci kini ditemukan untuk ${found} dari ${total} gagasan.`
       : "",
@@ -207,6 +207,7 @@ export function StepResults({
           meaning={report.meaning_score}
           penalized={report.rigid_baseline.penalized_tokens.length}
           repaired={practiced}
+          flagged={flags.length > 0}
           headingLevel="h4"
         />
         {/* Mounted empty and filled only when an answer changes the score. */}
@@ -332,7 +333,10 @@ function ConceptCard({
   const asked = open ? question(open) : null;
 
   async function submit() {
-    if ((answer.match(/[\p{L}\p{N}]{2,}/gu)?.length ?? 0) < 2) {
+    // One word can fill the blank of a fill-in question: "transpiration". A formula counts each
+    // letter: "I = V / R".
+    const words = answer.match(answer.includes("=") ? /[\p{L}\p{N}]+/gu : /[\p{L}\p{N}]{2,}/gu);
+    if ((words?.length ?? 0) < (open?.includes("[blank]") ? 1 : 2)) {
       setError(t.studio.results.repairShortErr);
       answerRef.current?.focus();
       return;

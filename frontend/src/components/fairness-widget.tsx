@@ -1,7 +1,7 @@
 "use client";
 
 import { useDeferredValue, useEffect, useId, useMemo, useRef, useState } from "react";
-import { Check, PencilLine } from "lucide-react";
+import { AlertTriangle, Check, PencilLine } from "lucide-react";
 import { PillSwitch } from "@/components/motion-primitives";
 import { AnnotatedText } from "@/components/results/annotated-text";
 import { RescueList } from "@/components/results/rescue-list";
@@ -37,19 +37,19 @@ export function FairnessWidget() {
   const id = useId();
   const rigid = report.rigid_baseline.score;
   const meaning = report.meaning_score;
+  // A pasted lesson or a bare list of terms is not graded as usual; the note says why.
+  const advice = report.anti_gaming_flags.map((flag) => t.labels.flagAdvice[flag]);
   const localizedSubject = (t.subjects[pack.subject] ?? pack.subject).toLowerCase();
   const meta = t.personas[persona.id];
   const [changed, setChanged] = useState(false);
 
   // Announce the new scores once typing pauses or the learner changes, not on every keystroke.
+  const announcement = [t.fairness.announced(rigid, meaning), ...advice].join(" ");
   useEffect(() => {
     if (!changed) return;
-    const timer = setTimeout(
-      () => setAnnounced(t.fairness.announced(rigid, meaning)),
-      900,
-    );
+    const timer = setTimeout(() => setAnnounced(announcement), 900);
     return () => clearTimeout(timer);
-  }, [changed, rigid, meaning, t.fairness]);
+  }, [changed, announcement]);
 
   return (
     <section
@@ -138,7 +138,18 @@ export function FairnessWidget() {
         rigid={rigid}
         meaning={meaning}
         penalized={report.rigid_baseline.penalized_tokens.length}
+        flagged={advice.length > 0}
       />
+      {advice.length > 0 && (
+        <div className="mt-3 flex items-start gap-3 rounded-xl border border-blindspot/30 bg-blindspot-surface p-4">
+          <AlertTriangle aria-hidden className="mt-1 size-5 shrink-0 text-blindspot" />
+          <div className="grid gap-1">
+            {advice.map((line) => (
+              <p key={line}>{line}</p>
+            ))}
+          </div>
+        </div>
+      )}
       <p role="status" className="sr-only">
         {announced}
       </p>

@@ -71,7 +71,8 @@
       "misconceptions": [
         "current pushes voltage",
         "current drives voltage",
-        "voltage is flow"
+        "voltage is flow",
+        "voltage slows"
       ]
     },
     {
@@ -132,15 +133,27 @@
       "key_terms": [
         {
           "term": "voltage",
-          "aliases": []
+          "aliases": [
+            "v i r",
+            "v ir",
+            "v i x r"
+          ]
         },
         {
           "term": "current",
-          "aliases": []
+          "aliases": [
+            "v i r",
+            "v ir",
+            "v i x r"
+          ]
         },
         {
           "term": "resistance",
-          "aliases": []
+          "aliases": [
+            "v i r",
+            "v ir",
+            "v i x r"
+          ]
         },
         {
           "term": "multiplied",
@@ -166,7 +179,11 @@
         "resistance equals voltage times",
         "resistance equals voltage multiplied",
         "voltage equals current divided",
-        "voltage equals resistance divided"
+        "voltage equals resistance divided",
+        "current equals resistance times",
+        "current equals resistance multiplied",
+        "times resistance gives current",
+        "times resistance equals current"
       ]
     },
     {
@@ -207,7 +224,13 @@
         "resistance drops current drops",
         "resistance rises current rises",
         "hambatan turun arus turun",
-        "hambatan naik arus naik"
+        "hambatan naik arus naik",
+        "resistance and current go up together",
+        "current and resistance go up together",
+        "resistance and current go down together",
+        "current and resistance go down together",
+        "resistance and current increase together",
+        "current and resistance increase together"
       ]
     }
   ],

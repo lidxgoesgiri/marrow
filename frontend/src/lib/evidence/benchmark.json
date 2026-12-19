@@ -1,28 +1,28 @@
 {
-  "rules_version": "marrow-v1.7",
+  "rules_version": "marrow-v1.8",
   "summary": {
-    "cases": 35,
-    "passed": 35,
+    "cases": 40,
+    "passed": 40,
     "anti_gaming_false_passes": 0
   },
   "suites": [
     {
       "suite": "dyslexia_phonetic",
       "label": "Dyslexia: spelling by sound",
-      "cases": 4,
-      "passed": 4,
-      "mean_rigid": 17,
-      "mean_meaning": 89.8,
-      "mean_delta": 72.8
+      "cases": 5,
+      "passed": 5,
+      "mean_rigid": 20.2,
+      "mean_meaning": 89.6,
+      "mean_delta": 69.4
     },
     {
       "suite": "dysgraphia_ocr_noise",
       "label": "Dysgraphia: handwriting read by OCR",
       "cases": 3,
       "passed": 3,
-      "mean_rigid": 43.7,
-      "mean_meaning": 92.3,
-      "mean_delta": 48.7
+      "mean_rigid": 48,
+      "mean_meaning": 89.3,
+      "mean_delta": 41.3
     },
     {
       "suite": "esl_codeswitch",
@@ -36,11 +36,11 @@
     {
       "suite": "partial_understanding",
       "label": "Correct spelling, missing or backwards ideas: no over-credit",
-      "cases": 11,
-      "passed": 11,
-      "mean_rigid": 43.4,
-      "mean_meaning": 45.7,
-      "mean_delta": 2.4
+      "cases": 15,
+      "passed": 15,
+      "mean_rigid": 35,
+      "mean_meaning": 36.7,
+      "mean_delta": 1.7
     },
     {
       "suite": "anti_gaming",

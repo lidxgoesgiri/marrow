@@ -5,23 +5,29 @@ import type {
   CalibrationInsight,
   Channel,
   ConceptAuditItem,
+  ConceptNode,
   RescuedToken,
   SemanticAuditReport,
   StudyPack,
 } from "@/lib/api/types";
-import { cpLen, pyStrip, sentenceSpans, tokenize } from "./normalize";
+import { type Token, contentTokens, cpLen, pyStrip, sentenceSpans, tokenize } from "./normalize";
+import { relationVerdict } from "./relations";
 import {
   type ConceptGrade,
+  DOWN,
   type Hit,
+  UP,
   grade,
+  inOneSentence,
   misstated,
   reversedIdeas,
   screen,
-  unsureSentences,
+  statements,
+  unsureWords,
   without,
 } from "./semantic";
 
-export const RULES_VERSION = "marrow-v1.7";
+export const RULES_VERSION = "marrow-v1.8";
 
 const QUOTE_LIMIT = 160;
 const MAX_RESCUES = 30;
@@ -38,7 +44,7 @@ const FLAG_ADVICE: Record<AntiGamingFlag, string> = {
 
 const CALIBRATION_ADVICE: Record<CalibrationInsight["band"], string> = {
   overconfident: "You felt more sure than your recall showed. Start with the blind spots below.",
-  underconfident: "You know more than you thought. Trust what you remember.",
+  underconfident: "Your recall covered more key ideas than you expected.",
   well_calibrated: "Your confidence matched your recall. Keep checking yourself this way.",
 };
 
@@ -96,7 +102,7 @@ export function collectRescues(
 
 type Note = "copied" | "reversed" | "listed" | null;
 
-const COPIED_FEEDBACK =
+export const COPIED_FEEDBACK =
   "This matches the lesson word for word, so it does not count yet. Explain it in your own words.";
 
 export const REVERSED_LEAD = "Check this idea: your answer goes against the lesson.";
@@ -204,7 +210,7 @@ function tts(
   const mastered = items.filter((item) => item.status === "mastered").length;
   const lines = [
     `Marrow found the key terms of ${mastered} of ${items.length} ideas, ` +
-      `for a meaning score of ${meaning} percent.`,
+      `for a score of ${meaning} percent.`,
     `A strict spelling grader would give ${rigid} percent.`,
   ];
   // The question, never the label: the label of an open idea is its answer.
@@ -233,6 +239,67 @@ function auditId(): string {
   return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+const readsADirection = (concept: ConceptNode) =>
+  concept.key_terms.some((kt) => {
+    const stems = contentTokens(tokenize(kt.term)).map((t) => t.stem);
+    return stems.length === 1 && (UP.has(stems[0]) || DOWN.has(stems[0]));
+  });
+
+/**
+ * Ideas a sentence states against the rule their practice question is checked with:
+ * "Glycolysis happens in the mitochondria" is not where the energy is released.
+ *
+ * Read in the fewest statements of a sentence that hold every key term of the idea: in
+ * "Congress makes laws and the courts interpret them" the courts make nothing. The rule judges
+ * those words next to the lesson's own statement of the idea, so only a contradiction can fail
+ * it. Ideas the recall reads another way are left to that reading: a direction ("less current")
+ * to reversedIdeas, counted products to misstated, since their rules assume the question's own
+ * setting.
+ */
+function againstRules(pack: StudyPack, text: string, said: Token[], graded: ConceptGrade[]): Set<string> {
+  const sentences = new Map<number, Token[]>();
+  for (const token of said) {
+    const list = sentences.get(token.sentence) ?? [];
+    sentences.set(token.sentence, list);
+    list.push(token);
+  }
+  const part = new Map<number, number>();
+  for (const words of sentences.values()) {
+    const ids = statements(words);
+    words.forEach((t, i) => part.set(t.start, ids[i]));
+  }
+  const found = new Set<string>();
+  for (const g of graded) {
+    const concept = g.concept;
+    if ((concept.counts ?? []).length || readsADirection(concept)) continue;
+    const terms = new Map<string, [number, number, Set<string>]>();
+    for (const hit of g.hits) {
+      const at = part.get(hit.start)!;
+      const key = `${hit.sentence}:${at}`;
+      if (!terms.has(key)) terms.set(key, [hit.sentence, at, new Set<string>()]);
+      terms.get(key)![2].add(hit.keyTerm);
+    }
+    for (const [sentence, first] of terms.values()) {
+      const held = new Set<string>();
+      for (const [inSentence, last, named] of terms.values()) {
+        if (inSentence !== sentence || last < first) continue;
+        for (const term of named) held.add(term);
+        if (held.size === concept.key_terms.length) {
+          const window = sentences.get(sentence)!.filter((t) => {
+            const at = part.get(t.start)!;
+            return first <= at && at <= last;
+          });
+          if (relationVerdict(pack.id, concept.id, graded, window, text) === "against") {
+            found.add(concept.id);
+          }
+          break;
+        }
+      }
+    }
+  }
+  return found;
+}
+
 export function auditRecall(
   pack: StudyPack,
   recallText: string,
@@ -241,8 +308,8 @@ export function auditRecall(
 ): SemanticAuditReport {
   const tokens = tokenize(recallText);
   // "I do not know what glycolysis means" names a term and states nothing.
-  const unsure = unsureSentences(tokens);
-  const said = tokens.filter((t) => !unsure.has(t.sentence));
+  const unsure = unsureWords(tokens);
+  const said = tokens.filter((t) => !unsure.has(t.start));
   let marrow = grade(pack, recallText, said, "marrow");
   // A backwards idea earns nothing from either grader, so the comparison stays fair.
   // Before backwards ideas are blanked, so their key terms still count as written.
@@ -250,9 +317,10 @@ export function auditRecall(
   const { flags, cap } = screen(pack, recallText, tokens, hits);
   const backwards = reversedIdeas(marrow.concepts, said);
   for (const id of misstated(pack, recallText, said, marrow.concepts)) backwards.add(id);
+  for (const id of againstRules(pack, recallText, said, marrow.concepts)) backwards.add(id);
   for (const g of marrow.concepts) if (g.denied) backwards.add(g.concept.id);
-  let rigid = without(grade(pack, recallText, said, "rigid"), backwards);
-  marrow = without(marrow, backwards);
+  let rigid = without(inOneSentence(grade(pack, recallText, said, "rigid"), said), backwards);
+  marrow = without(inOneSentence(marrow, said), backwards);
   const copied = flags.includes("copied_from_lesson");
   if (copied) {
     // Pasted text proves nothing: no idea counts as recalled, so each one is reviewed again.

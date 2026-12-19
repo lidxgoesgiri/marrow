@@ -1,6 +1,6 @@
 # Marrow
 
-**Grade the ideas, not the spelling.** Marrow is an active-recall studio that checks a recall against the key ideas of a lesson and shows which spelling variants, handwriting-scan slips, and Indonesian or Spanish study words it recognized. A strict exact-spelling check runs next to it on the same answer, so the difference is visible. After one online visit it keeps working with no connection.
+**Spelling should not cost you the idea.** Marrow is an active-recall studio that checks a recall against the key ideas of a lesson and shows which spelling variants, handwriting-scan slips, and Indonesian or Spanish study words it recognized. A strict exact-spelling check runs next to it on the same answer, so the difference is visible. After one online visit it keeps working with no connection.
 
 **Live demo (no login):** https://marrow-one-alpha.vercel.app
 
@@ -10,7 +10,7 @@ Built for [AccessED Hacks](https://accessed-hacks.devpost.com/).
 
 ## The barrier
 
-A learner may understand a lesson and still write “mitocondrea” or use the Indonesian word “oksigen”. A strict auto-grader marks both as missing. For learners with dyslexia or dysgraphia, and for learners studying in a second language, self-testing tools measure spelling instead of understanding, so the most effective study method, recalling from memory, stops being usable.
+A learner can remember what mitochondria do and spell the word “mitokndria”. Another may write “oksigen” while studying an English lesson in Indonesian. Our exact-spelling check misses both. That makes it harder for learners to tell which ideas they need to practice.
 
 **Before and after, same answer, same answer key** (synthetic learner "Maya"; the text is a synthetic transcript of a handwritten note, with the mistakes a scanner makes):
 
@@ -30,7 +30,7 @@ Marrow lists the words it recovered and explains each match. Nothing is hidden b
 4. Turn off the network (airplane mode or DevTools → Offline), reload `/studio`, and grade again. The result is the same.
 5. Switch the language to Indonesian, turn on high contrast, or do all of the above with the keyboard only.
 6. Try to cheat: paste the lesson text as your answer, or write "When the resistance goes up, the current goes up" in the Ohm's law lesson.
-7. Read a photo: in the recall step choose **Paper photo**, then **Try Maya's sample photo**. The photo spells "Oxygen" correctly, so the strict grade there is 31% instead of 19%; Marrow still gives 85%.
+7. Read a photo: in the recall step choose **Paper photo**, then **Try Maya's sample photo**. The photo spells "Oxygen" correctly, so the strict grade there is 31% instead of 19%; Marrow still gives 85%. To read photos offline later, choose **Save the photo reader for offline use** once (about 7 MB) and wait for **Ready offline**.
 
 ## How it works
 
@@ -70,16 +70,18 @@ No real learner data is used anywhere in this repository or the demo.
 
 | Claim | Evidence | Check it yourself |
 |---|---|---|
-| 35 of 35 synthetic benchmark cases meet their expected results; none of the 14 anti-gaming cases goes over its score cap | [`docs/eval.md`](docs/eval.md) | `cd backend && uv run python cmd/eval.py` |
+| 40 of 40 synthetic benchmark cases meet their expected results; none of the 14 anti-gaming cases goes over its score cap | [`docs/eval.md`](docs/eval.md) | `cd backend && uv run python cmd/eval.py` |
 | The browser engine gives the same numbers as the server | Parity tests over every benchmark case | `cd frontend && pnpm test` |
-| A pasted lesson scores 0% and earns no idea; a list of key terms, even one joined by "and" or "+", is flagged and capped at 50% | `ag-copied-lesson` in the benchmark | Step 6 above |
-| A plainly backwards relationship earns no credit for that idea | `reversed-physics-*` in the benchmark | Step 6 above |
-| Both engines agree on the tested practice decisions and feedback, including wrong products, reversed roles and short correct answers | [211 labelled cases](backend/evals/challenge_cases.json) covering 153 practice scenarios and 58 initial recalls, including one-letter misspellings, passive sentences, "I don't know" answers and negations | `cd backend && uv run pytest app/repair/challenge_test.py` and `cd frontend && pnpm test` |
+| A pasted lesson scores 0%. Marrow flags a bare list of key terms separated by commas, “and” or “+” and caps the score at 50%. A list inside a longer sentence can still score. | [Benchmark](docs/eval.md) and [list checks](backend/app/audit/audit_test.py) | Step 6 above |
+| In our tests, sentences such as “I don’t know”, “I don’t remember” and “I don’t understand” earn no credit even when they name key terms. | [Labelled recalls](backend/evals/challenge_cases.json) | Try “Voltage and current are things I don’t understand, and resistance too.” in the Ohm’s law lesson |
+| A backwards relationship in a tested form earns no credit for that idea: a reversed direction in one sentence ("more resistance, more current"), roles swapped in an active sentence ("the courts make the laws"), inputs and products swapped ("glucose and oxygen are made from carbon dioxide and water"). Passive role swaps and some reversals in other words can still earn credit | `reversed-physics-*` in the benchmark and the labelled cases | Step 6 above |
+| Both engines agree on the tested practice decisions and feedback, including wrong products, reversed roles and short correct answers | [485 labelled cases](backend/evals/challenge_cases.json) covering 342 practice scenarios and 143 initial recalls, including one-letter misspellings, passive sentences, "I don't know" answers and negations | `cd backend && uv run pytest app/repair/challenge_test.py` and `cd frontend && pnpm test` |
 | The tested 320 × 660 Indonesian view keeps the practice shortcut visible at 130% text, and the hint stays hidden until requested | [Practice and offline checks](frontend/e2e/practice-evidence.spec.ts) | `cd frontend && pnpm build && pnpm test:e2e` |
 | Reading aloud asks the next open question and never says the lesson's answer | `frontend/e2e/practice.spec.ts` | `cd frontend && pnpm build && pnpm test:e2e` |
 | No WCAG 2.2 AA violations found by axe in the page, theme, language and width combinations the suite opens. Automated checks do not settle every contrast case | `frontend/e2e/a11y.spec.ts` | `cd frontend && pnpm build && pnpm test:e2e` |
 | Keyboard-only session from start to download | `frontend/e2e/keyboard.spec.ts` | same |
 | Works offline after one visit; no sideways scroll at 320 px with 130% text | `frontend/e2e/offline.spec.ts` | same |
+| Once saved, the photo reader reads Maya's sample photo with the network off, and a failed download shows a message instead of an error | `frontend/e2e/offline-photo.spec.ts` | same |
 | No sideways scroll on any page at 320×568, 360×740, 390×844, 768×1024 and 844×390 in Indonesian at 130% text, and the Reading comfort close buttons stay on screen | `frontend/e2e/viewport-matrix.spec.ts` | same |
 | A typed recall and unbuilt notes survive a reload or a trip to the review queue and back, and typed text never reaches `localStorage` | `frontend/e2e/draft.spec.ts` | same |
 
@@ -87,13 +89,13 @@ No real learner data is used anywhere in this repository or the demo.
 
 - Marrow matches key terms and simple links between ideas. It does not follow reasoning. A correct idea in unusual words can be missed.
 - It catches a wrong statement only in set forms: a backwards direction in one sentence ("more resistance, more current"), a denied key word ("glucose is never split"), and a short list of common misconceptions written for each of the three bundled lessons ("the president makes laws"). Lessons built from your own notes have no such list. Any other false statement that uses the right terms can still earn credit: "Key terms found" means the terms are there, not that the reasoning was checked.
-- Eight of the sixteen sample questions check how terms fit together. For example, “Glucose splits into two molecules of oxygen” leaves the question open, while “Glucose breaks down into two pyruvate molecules” closes it. The [practice rules](backend/app/demo/data/practice_rules.json) cover common phrases, misspellings and passive forms for glycolysis, mitochondria, the courts, the president's role, the purpose of checks and balances, resistance, Ohm's law and the inverse relationship. A correct answer in other words can still stay open; the lesson's hint shows what the check expects.
-- A formula written with symbols (“I = V / R”) counts in a practice answer but not yet in a first recall.
+- All sixteen sample ideas have a [practice rule](backend/app/demo/data/practice_rules.json): twelve check how the terms fit together, and four questions that ask for names reject wrong roles and denials. For example, “Glucose splits into two molecules of oxygen” leaves the question open, while “Glucose breaks down into two pyruvate molecules” closes it. The same rules mark a first-recall sentence that contradicts its idea. They cover common phrases, misspellings and passive forms, but a correct answer in other words can still stay open; the lesson's hint shows what the check expects.
+- A formula written with symbols (“I = V / R”) is checked in a practice answer but not yet in a first recall, where the idea needs words.
 - The labelled examples are regression tests. They do not measure accuracy on new learners. Use the lesson to check unfamiliar wording and the reasoning behind a match.
 - Only the glycolysis example checks quantities, and only in recognized forms. “Six molecules of pyruvate” fails the check. “Two three-carbon pyruvate molecules” passes it.
 - The strict grader used for comparison is our own baseline, not a third-party product.
 - The interface, bundled questions and hints are available in English and Indonesian. The grader uses a limited vocabulary in Indonesian and Spanish. The downloaded study proof is in English and labels the source of the first recall separately from the lesson.
-- On-device photo reading is weak on joined-up or messy handwriting. The transcript is always shown for correction before grading.
+- On-device photo reading is weak on joined-up or messy handwriting. The transcript is always shown for correction before grading. Reading a photo offline needs the reader saved once while online.
 - Automated accessibility checks find only part of all problems. Marrow has not been tested with screen reader users or with learners who have dyslexia or dysgraphia.
 - It is a study aid, not an official grade.
 

@@ -6,31 +6,35 @@ from app.audit.envelope import RepairState, SealedAudit
 from app.audit.model import ConceptStatus
 from app.audit.semantic_engine import (
     ARTICLES,
+    COPY_RATIO,
     ConceptGrade,
     answers_question,
-    copied_from_lesson,
     grade,
     lesson_pieces,
     misstated,
     reversed_ideas,
-    unsure_sentences,
+    unsure_words,
     weighted_percent,
 )
-from app.audit.service import collect_rescues, half_up, reversed_feedback
+from app.audit.service import COPIED_FEEDBACK, collect_rescues, half_up, reversed_feedback
 from app.normalize.bilingual import translate
 from app.normalize.compare import classify
 from app.normalize.tokenizer import Token, content_tokens, sentence_spans, tokenize
 from app.platform.apperr import AppError
 from app.repair.model import RepairAnswer, RepairOutcome, SpacedReviewItem
-from app.repair.relations import answers_relation
+from app.repair.relations import BUT, NO, Verdict, names_answer, relation_verdict
 from app.study.model import ConceptNode, StudyPack
-from app.study.service import BLANK
+from app.study.service import BLANK, fill_in_blanks
 
 REVIEW_DAYS = (3, 7)
-# A shorter sentence cannot be told from the learner's own words.
+# Fewer words than this, beyond the ones the question shows, cannot be told from the learner's
+# own words: "If the resistance goes up, the current goes down" repeats the question and adds
+# one word. The same holds for a hint sentence copied whole: "The current goes down." is how
+# anyone would answer, while a pasted hint of eight new words is not.
 COPY_MIN_WORDS = 8
-# A hint sentence this long, copied whole, is not the learner's own words either.
-HINT_COPY_WORDS = 5
+# How many words an answer may use to fill one blank of a fill-in question: "the leaves".
+FILL_WORDS = 3
+HINT_COPY_FEEDBACK = "That matches the hint word for word. Try saying it in your own words."
 LISTED_FEEDBACK = (
     "Those are key words of this idea. Now say it as a full sentence, "
     "the way you would explain it to a friend."
@@ -53,18 +57,102 @@ UNSURE_FEEDBACK = "That is fine. Open the hint, read it once, then say the idea 
 NAMED_FEEDBACK = "You named a key term. Now answer the question in a sentence: {prompt}"
 
 
-def _copies_hint(pack: StudyPack, concept: ConceptNode, tokens: list[Token]) -> bool:
-    """The answer holds a whole sentence of the hint. A sentence that is also a key-idea label
-    does not count: the app shows the labels to be remembered."""
-    said = f" {' '.join(t.norm for t in tokens)} "
+def _copied(
+    pack: StudyPack, concept: ConceptNode, tokens: list[Token], shown: set[str]
+) -> str | None:
+    """Where a pasted answer comes from, "hint" or "lesson"; None for the learner's own words.
+
+    A paste says COPY_MIN_WORDS words or more beyond the question, nearly all of them inside
+    whole sentences of the hint or the lesson. "It is split into two smaller molecules called
+    pyruvate" repeats lesson words but holds no whole sentence. A key-idea label does not count:
+    the app shows the labels to be remembered.
+    """
+    norms = [t.norm for t in tokens]
+    own = [i for i, norm in enumerate(norms) if norm not in shown]
+    if len(own) < COPY_MIN_WORDS:
+        return None
     labels = {" ".join(t.norm for t in tokenize(c.label)) for c in pack.concepts}
-    hint = concept.micro_check.plain_hint
-    for start, end in sentence_spans(hint):
-        norms = [t.norm for t in tokenize(hint[start:end])]
-        line = " ".join(norms)
-        if len(norms) >= HINT_COPY_WORDS and line not in labels and f" {line} " in said:
-            return True
-    return False
+    inside: set[int] = set()
+    source = "lesson"
+    for piece in lesson_pieces(pack):
+        for start, end in sentence_spans(piece):
+            line = [t.norm for t in tokenize(piece[start:end])]
+            if not line or " ".join(line) in labels:
+                continue
+            for i in range(len(norms) - len(line) + 1):
+                if norms[i : i + len(line)] == line:
+                    inside.update(range(i, i + len(line)))
+                    if piece == concept.micro_check.plain_hint:
+                        source = "hint"
+    return source if sum(i in inside for i in own) >= COPY_RATIO * len(own) else None
+
+
+def _fillers(before: str | None, after: str | None, said: list[Token]) -> list[list[Token]]:
+    """What an answer that repeats the words around a blank puts in that blank."""
+    sentences: dict[int, list[Token]] = {}
+    for token in said:
+        sentences.setdefault(token.sentence, []).append(token)
+    found = []
+    for words in sentences.values():
+        for i, token in enumerate(words):
+            if before is None:
+                if token.norm == after:
+                    found.append(words[max(0, i - FILL_WORDS) : i])
+            elif token.norm == before:
+                rest = words[i + 1 : i + 2 + FILL_WORDS]
+                ends = [j for j, t in enumerate(rest) if t.norm == after]
+                if ends:
+                    found.append(rest[: ends[0]])
+                elif after is None:
+                    found.append(rest[:FILL_WORDS])
+    return [filler for filler in found if filler]
+
+
+def _fills_blanks(
+    concept: ConceptNode, found: ConceptGrade, graded: tuple[ConceptGrade, ...], said: list[Token]
+) -> Verdict:
+    """A fill-in answer earns the idea when it holds every blank's own key term, however
+    spelled, and no blank it writes out holds a term that belongs elsewhere: "Clouds condense
+    to form water vapour" swaps two. "against": it denies the notes ("Oxygen is not released")."""
+    if not any(t.norm in NO for t in tokenize(concept.plain_definition)):
+        at = {t.start: i for i, t in enumerate(said)}
+        for hit in found.hits:
+            i = at[hit.start]
+            for j, token in enumerate(said):
+                lo, hi = sorted((i, j))
+                if (
+                    token.norm in NO
+                    and token.clause == said[i].clause
+                    and not any(t.norm in BUT for t in said[lo:hi])
+                ):
+                    return "against"
+    # Every key term, of this idea or another, read at each word of the answer.
+    terms: dict[int, set[tuple[str, str]]] = {}
+    for g in graded:
+        for hit in g.hits:
+            for token in said:
+                if hit.start <= token.start < hit.end:
+                    terms.setdefault(token.start, set()).add((g.concept.id, hit.key_term))
+    blanks = fill_in_blanks(concept)
+    for before, after, own in blanks:
+        held = [
+            set().union(*(terms.get(t.start, set()) for t in filler))
+            for filler in _fillers(before, after, said)
+        ]
+        held = [h for h in held if h]
+        if held and not any((concept.id, term) in h for h in held for term in own):
+            return "absent"
+    # Key terms and nothing else fill the blanks in order: "glucose and water" swaps
+    # "...and [water] into [glucose]".
+    if all(t.stop or t.start in terms for t in said):
+        firsts = [
+            min((h.start for h in found.hits if h.key_term in own), default=-1)
+            for own in dict.fromkeys(tuple(own) for _, _, own in blanks)
+        ]
+        named = [first for first in firsts if first >= 0]
+        if named != sorted(named):
+            return "absent"
+    return "said" if len(found.covered) == len(concept.key_terms) else "absent"
 
 
 def _about_the_question(
@@ -134,22 +222,22 @@ def apply_repairs(
             )
         before = _status(concept, covered[concept.id], concept.id in unexplained)
         tokens = tokenize(answer.answer_text)
-        # A fill-in answer repeats the words around the blanks; only what fills them can be a copy.
-        own = tokens
-        if BLANK in concept.micro_check.prompt:
-            shown = {t.norm for t in tokenize(concept.micro_check.prompt)}
-            own = [t for t in tokens if t.norm not in shown]
+        # One word can fill a blank: "transpiration".
+        fill_in = BLANK in concept.micro_check.prompt
+        # An answer may repeat its question ("If the resistance goes up, ..."), and a fill-in
+        # answer the words around its blanks: only what the answer adds can be a copy.
+        shown = {t.norm for t in tokenize(concept.micro_check.prompt)}
         rescued = []
-        if sum(len(w.norm) >= 2 for w in content_tokens(tokens)) < 2:
+        # A formula counts each letter: "I = V / R".
+        words = tokens if "=" in answer.answer_text else [w for w in tokens if len(w.norm) >= 2]
+        if len(words) < (1 if fill_in else 2):
             feedback = "Write a few words about this idea, then check again."
-        elif copied_from_lesson(pack, own, min_tokens=COPY_MIN_WORDS) or _copies_hint(
-            pack, concept, own
-        ):
-            feedback = "That matches the hint word for word. Try saying it in your own words."
+        elif copied := _copied(pack, concept, tokens, shown):
+            feedback = HINT_COPY_FEEDBACK if copied == "hint" else COPIED_FEEDBACK
         else:
             # "I do not know what glycolysis means" names a term and states nothing.
-            unsure = unsure_sentences(tokens)
-            said = [t for t in tokens if t.sentence not in unsure]
+            unsure = unsure_words(tokens)
+            said = [t for t in tokens if t.start not in unsure]
             graded = grade(pack, answer.answer_text, said, "marrow").concepts
             found = next(g for g in graded if g.concept.id == concept.id)
             strict = next(
@@ -158,26 +246,40 @@ def apply_repairs(
                 if g.concept.id == concept.id
             )
             single = {h.start for g in graded for h in g.hits if " " not in h.surface.strip()}
-            conflict = found.denied or concept.id in (
-                reversed_ideas(graded, said) | misstated(pack, answer.answer_text, said, graded)
+            verdict = relation_verdict(pack.id, concept.id, graded, said, answer.answer_text)
+            if verdict is None and fill_in:
+                verdict = _fills_blanks(concept, found, graded, said)
+            # A rule reads a denial with the phrase it denies, closer than the grader's own
+            # check of the denial's clause.
+            ruled = verdict is not None or names_answer(pack.id, concept.id)
+            conflict = (
+                (found.denied and not ruled)
+                or verdict == "against"
+                or concept.id
+                in (
+                    reversed_ideas(graded, said) | misstated(pack, answer.answer_text, said, graded)
+                )
             )
-            answered = answers_relation(pack.id, concept.id, graded, said, answer.answer_text)
-            if answered is None:
-                answered = answers_question(concept, found, said)
+            answered = (
+                answers_question(concept, found, said) if verdict is None else verdict == "said"
+            )
             if conflict:
                 feedback = reversed_feedback(concept.plain_definition)
             elif unsure and not found.hits and not answered:
                 feedback = UNSURE_FEEDBACK
-            elif not answered and all(
-                t.start in single or t.norm in ARTICLES or t.norm in FILLER for t in said
+            elif (
+                not (fill_in or names_answer(pack.id, concept.id))
+                and not answered
+                and all(t.start in single or t.norm in ARTICLES or t.norm in FILLER for t in said)
             ):
                 feedback = LISTED_FEEDBACK
             elif answered is False:
-                # The question asks what happens; a key term alone does not say it.
+                # The question asks what happens; a key term alone does not say it. A fill-in
+                # question gets the first-letter hint again.
                 feedback = (
                     NAMED_FEEDBACK.format(prompt=concept.micro_check.prompt)
-                    if found.hits
-                    else _feedback(concept, before, False, [])
+                    if found.hits and not fill_in
+                    else _feedback(concept, before, bool(found.hits), [])
                 )
             elif answered:
                 unexplained.discard(concept.id)

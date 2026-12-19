@@ -1,7 +1,7 @@
 import pytest
 
 from app.normalize.bilingual import translate
-from app.normalize.compare import classify
+from app.normalize.compare import classify, sounds_like
 from app.normalize.editdist import osa_distance
 from app.normalize.phonetic import skeleton
 from app.normalize.tokenizer import content_tokens, sentence_spans, stem, tokenize
@@ -25,6 +25,11 @@ def test_content_tokens_drop_function_words():
 
 def test_formula_letters_stay_content_words():
     assert [t.norm for t in content_tokens(tokenize("V = I x R"))] == ["v", "i", "x", "r"]
+
+
+def test_contraction_fragments_cannot_match_terms_but_won_and_ohm_can():
+    text = "don't isn’t won't can’t didn't doesn’t won Ohm's law"
+    assert [t.norm for t in content_tokens(tokenize(text))] == ["won", "ohm", "law"]
 
 
 @pytest.mark.parametrize(
@@ -80,6 +85,11 @@ def test_skeleton_keeps_different_words_apart():
     assert skeleton("glucose") != skeleton("oxygen")
 
 
+def test_skeleton_drops_a_w_that_ends_a_vowel():
+    assert skeleton("glukows") == skeleton("glucose")
+    assert skeleton("pwrhouse") == skeleton("powerhouse")
+
+
 def test_translate_maps_indonesian_and_spanish_words_to_english():
     assert translate("sel") == "cell"
     assert translate("hambatan") == "resistance"
@@ -103,6 +113,16 @@ def test_translate_ignores_english_words_and_false_friends():
         ("02", "o2", "ocr_noise_fix"),
         ("mitokndria", "mitochondria", "phonetic_match"),
         ("gucose", "glucose", "edit_distance"),
+        # Sound-alike plurals, "f" for "ph", and long words spelled by sound.
+        ("lawz", "law", "phonetic_match"),
+        ("lawes", "law", "phonetic_match"),
+        ("leaf", "leave", "phonetic_match"),
+        # The same sound, another word.
+        ("brake", "break", "phonetic_match"),
+        ("fizic", "physic", "phonetic_match"),
+        ("chlorofil", "chlorophyll", "phonetic_match"),
+        ("mytokondreea", "mitochondria", "phonetic_match"),
+        ("graf", "graph", "edit_distance"),
     ],
 )
 def test_classify_names_the_rescue_reason(learner, target, reason):
@@ -120,6 +140,9 @@ def test_classify_accepts_a_matching_translation():
         ("well", "cell"),  # short terms need the same first letter
         ("banana", "glucose"),
         ("o", "oxygen"),
+        # A long sound-alike still needs the right first letter.
+        ("sightoplasm", "cytoplasm"),
+        ("lawn", "law"),
     ],
 )
 def test_classify_rejects_words_that_are_not_the_term(learner, target):
@@ -132,3 +155,32 @@ def test_classify_does_not_turn_an_antonym_into_a_typo():
 
 def test_classify_still_forgives_swapped_first_letters():
     assert classify("lgucose", "glucose") == "edit_distance"
+
+
+@pytest.mark.parametrize(
+    ("text", "word", "read"),
+    [
+        ("it brakes into too peices", "too", "two"),
+        ("it gets split into to pyruvate", "to", "two"),
+        ("it splits to pieces", "to", "two"),
+        ("no branch gets to powerful", "to", "too"),
+        ("This stops won branch from becoming two powerful.", "won", "one"),
+        ("This stops won branch from becoming two powerful.", "two", "too"),
+        ("They won a prize", "won", None),
+        ("They won’t branch out", "won", None),
+        ("It becomes two molecules", "two", None),
+        ("one branch geting to powerful", "to", "too"),
+        # A preposition, a word "too" does not go with, or a count of something else.
+        ("glucose goes to the cells", "to", None),
+        ("glucose is converted to pyruvate", "to", None),
+        ("power goes to powerful people", "to", None),
+        ("power going to powerful people", "to", None),
+        ("no branch gets to vote", "to", None),
+        ("no branch gets too powerful", "too", None),
+        ("too much power", "too", None),
+    ],
+)
+def test_sounds_like_reads_to_and_too_from_the_words_around_them(text, word, read):
+    tokens = tokenize(text)
+    i = next(i for i, t in enumerate(tokens) if t.norm == word)
+    assert sounds_like(tokens, i, lambda after: after.norm == "powerful") == read

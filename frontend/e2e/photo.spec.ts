@@ -56,6 +56,10 @@ test("a photo becomes editable text, persists across tabs, and nothing is sent w
   await expect(page.getByRole("img", { name: "The photo you chose" })).toBeVisible();
 
   // Asking to read online opens a consent dialog first; Cancel closes cleanly without uploading or starting local OCR.
+  const readers = page.getByRole("button", { name: /Read it on this device|Read handwriting online/ });
+  await expect(readers).toHaveText(["Read it on this device", "Read handwriting online"]);
+  await expect(readers.first()).toHaveAttribute("data-variant", "default");
+  await expect(readers.last()).toHaveAttribute("data-variant", "outline");
   let uploads = 0;
   page.on("request", (r) => r.url().includes("/ocr/transcribe") && uploads++);
   await page.getByRole("button", { name: "Read handwriting online" }).click();
@@ -68,6 +72,7 @@ test("a photo becomes editable text, persists across tabs, and nothing is sent w
 
   await page.getByRole("button", { name: "Read it on this device" }).click();
   await expect(page.getByText(/^Reading confidence: (High|Medium|Low)/)).toBeVisible({ timeout: 90_000 });
+  await expect(readers.first()).toHaveAttribute("data-variant", "outline");
   await expect(page.getByRole("textbox", { name: "Your recall" })).toHaveValue(/mitochondria/i);
   expect(uploads).toBe(0);
 });

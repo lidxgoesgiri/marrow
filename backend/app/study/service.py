@@ -7,10 +7,18 @@ distinctive words (frequent in the notes, but not in every sentence).
 import hashlib
 import math
 import re
+from collections.abc import Container
 
 from app.audit.semantic_engine import CAUSAL_WORDS
 from app.normalize.bilingual import translate
-from app.normalize.tokenizer import Token, content_tokens, sentence_spans, term_key, tokenize
+from app.normalize.tokenizer import (
+    Token,
+    content_tokens,
+    sentence_spans,
+    stem,
+    term_key,
+    tokenize,
+)
 from app.platform.apperr import AppError
 from app.study.model import CausalLink, ConceptNode, KeyTerm, MicroCheck, StudyPack
 
@@ -35,6 +43,18 @@ WEAK_WORDS = frozenset(
     other others part parts people place put said see seen several show shows side small something
     sometimes start still take takes think three time times today together turn turns two up use
     used uses using want ways within without work works year years
+    """
+    # Words for any lesson's parts and steps, which name no idea of their own: the "process" in
+    # "a process called transpiration", the "product" in "by-product".
+    """
+    amount amounts area areas basic form forms formed forming kind kinds land material materials
+    molecule molecules process processes product products result results stage stages step steps
+    substance substances type types
+    almost especially finally mainly mostly nearly partly quickly slowly usually
+    bagian bahan bentuk berbentuk biasanya cara daratan hal hasil jenis jumlah langkah macam
+    membentuk molekul proses sebagian tahap tahapan terbentuk terutama zat
+    cantidad etapa etapas forma formas molecula moleculas paso pasos proceso procesos producto
+    productos resultado resultados sustancia tipo tipos
     """.split()
 )
 # Words a noun comes after. Not "to": in notes it is mostly followed by a verb ("to move").
@@ -96,9 +116,11 @@ def _candidates(sentence: str) -> list[tuple[str, str]]:
     noun_like: list[bool] = []
     for i, token in enumerate(tokens):
         gap = sentence[tokens[i - 1].end : token.start] if i else ""
+        cue = tokens[i - 1].norm if i else ""
         noun_like.append(
             i == 0
-            or tokens[i - 1].norm in NOUN_CUES
+            # "That" right after a noun starts a verb: "cells that contain chlorophyll".
+            or (cue in NOUN_CUES and not (cue == "that" and i >= 2 and noun_like[i - 2]))
             or any(mark in gap for mark in ":;(")
             # After a comma only in a list of nouns: not in "to move, grow, and repair".
             or ("," in gap and noun_like[i - 1])
@@ -130,20 +152,50 @@ def _lines(raw_text: str) -> str:
     return "".join(parts)
 
 
+def _blanks(sentence: str, tokens: list[Token], hidden: Container[str]) -> list[list[int]]:
+    """The tokens each blank hides: key-term words, words side by side sharing one blank."""
+    blanks: list[list[int]] = []
+    for i, token in enumerate(tokens):
+        if token.stem not in hidden:
+            continue
+        if blanks and sentence[tokens[blanks[-1][-1]].end : token.start].isspace():
+            blanks[-1].append(i)
+        else:
+            blanks.append([i])
+    return blanks
+
+
 def _gapped(sentence: str, keys: list[str]) -> tuple[str, list[str]]:
     """The sentence with each key-term word shown as a blank (words side by side share one),
     and the first letter of the word in each blank."""
-    hidden = {part for key in keys for part in key.split()}
+    tokens = tokenize(sentence)
     parts: list[str] = []
     letters: list[str] = []
     end = 0
-    for token in tokenize(sentence):
-        if token.stem in hidden:
-            if not (parts and sentence[end : token.start].isspace()):
-                parts += [sentence[end : token.start], BLANK]
-                letters.append(token.norm[:1])
-            end = token.end
+    for blank in _blanks(sentence, tokens, {part for key in keys for part in key.split()}):
+        parts += [sentence[end : tokens[blank[0]].start], BLANK]
+        letters.append(tokens[blank[0]].norm[:1])
+        end = tokens[blank[-1]].end
     return "".join(parts) + sentence[end:], letters
+
+
+def fill_in_blanks(concept: ConceptNode) -> list[tuple[str | None, str | None, list[str]]]:
+    """Each blank of a fill-in question from notes: the word before it and the word after it
+    (None at either end of the sentence), and the key terms it hides."""
+    sentence = concept.plain_definition
+    tokens = tokenize(sentence)
+    hidden = {stem(word): kt.term for kt in concept.key_terms for word in kt.term.split()}
+    found = []
+    for blank in _blanks(sentence, tokens, hidden):
+        first, last = blank[0], blank[-1]
+        found.append(
+            (
+                tokens[first - 1].norm if first else None,
+                tokens[last + 1].norm if last + 1 < len(tokens) else None,
+                list(dict.fromkeys(hidden[tokens[i].stem] for i in blank)),
+            )
+        )
+    return found
 
 
 def _clue(letters: list[str]) -> str:

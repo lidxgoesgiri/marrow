@@ -14,6 +14,9 @@
      "expect": {"blind_spots": []}},
     {"id": "dys-civics-sound", "study_pack_id": "civics-checks-balances",
      "recall_text": "ther are thre branchs. the legeslative branch maks laws, the presidant carys out the laws and the cort interprits the constitushun. each branch can chek the others with a vetoe so no one gets too powerfull.",
+     "expect": {"blind_spots": []}},
+    {"id": "dys-civics-endings", "study_pack_id": "civics-checks-balances",
+     "recall_text": "Power is split into three branshes. Congres makes the lawz. The presedent carrys out the lawz. The cort decides what the lawz mean. Each branch can chek the others so no branch gets to powerful.",
      "expect": {"blind_spots": []}}
   ]
 }

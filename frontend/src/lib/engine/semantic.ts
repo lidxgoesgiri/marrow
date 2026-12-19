@@ -6,6 +6,7 @@ import {
   type Reason,
   INDONESIAN,
   INDONESIAN_ONLY,
+  STOPWORDS,
   type Token,
   classify,
   contentTokens,
@@ -13,6 +14,7 @@ import {
   fold,
   osaDistance,
   sentenceSpans,
+  soundsLike,
   stem,
   termKey,
   tokenize,
@@ -56,18 +58,18 @@ export const ARTICLES = new Set(
 const INDONESIAN_GLUE = new Set([...INDONESIAN].filter((w) => w !== "para" && w !== "si" && w !== "ya"));
 // Lowest common multiple of 1..6, the most key terms a concept can have.
 const TERM_LCM = 60;
-const COPY_RATIO = 0.8;
+export const COPY_RATIO = 0.8;
 // Four-word runs shared with the lesson that mark a paste, even padded or cut into pieces.
 const COPY_RUNS = 25;
 // Direction words as stems, with the Indonesian and Spanish ones learners mix in.
-const UP = new Set(
-  `increase increased increasing up more higher rise rising grow growing bigger larger greater
-  faster stronger
+export const UP = new Set(
+  `increase increased increasing up more higher rise rising rose raise raised raising grow
+  growing bigger larger greater faster stronger
   naik bertambah meningkat sube aumenta mayor`.split(/\s+/),
 );
-const DOWN = new Set(
-  `decrease decreased decreasing down less lower drop dropping fall falling smaller fewer reduce
-  reduced slower weaker
+export const DOWN = new Set(
+  `decrease decreased decreasing down less lower lowered lowering drop dropping fall falling
+  smaller fewer reduce reduced reducing slower weaker
   turun berkurang menurun baja disminuye menos menor`.split(/\s+/),
 );
 // "t" is what the tokenizer leaves of "doesn't" and "isn't".
@@ -77,13 +79,37 @@ const NEGATIONS = new Set(
     "nobody nothing none neither nor"
   ).split(" "),
 );
-// "Voltage is not the push" does not state the push: a key term right after one of these
-// earns nothing. Kept narrow ("no" and "without" often start a true statement).
+// "Voltage is not the push" does not state the push: the word right after one of these is
+// what the learner denies. Kept narrow ("no" and "without" often start a true statement).
 export const DENIALS = new Set("not never t tidak bukan tak nggak gak nunca".split(" "));
+// Words that take back the rest of their clause: "glucose does not go into the cell",
+// "no glucose goes in". "Without" is not one: "without checks, a branch gets too powerful".
+const NEGATORS = new Set([...DENIALS, ..."cannot no nothing none nobody neither nor".split(" ")]);
+// Two words that deny what follows them, as "not" does: "used up rather than stored".
+const RATHER = new Set(["rather than", "instead of"]);
+// A joining word starts a new statement inside a clause: "does not make laws but interprets
+// them", "Congress makes laws and the president carries them out".
+const JOINS = new Set(
+  `and but so because which that who where when while then instead dan tapi tetapi namun
+  sehingga karena yang y pero porque que`.split(/\s+/),
+);
+// Words that open a sentence by pointing back at the one before: "It is stored as ATP."
+const REFERS = new Set(
+  "it its they them their this these those that ini itu dia ia mereka ella ellos ellas esto eso".split(" "),
+);
+// Words by which a sentence adds to the one before: "Oxygen is also taken in."
+const ALSO = new Set(["also", "juga", "tambien"]);
 
 // Other words allowed between two words of a misconception: "glucose and oxygen come out".
 const MISCONCEPTION_GAP = 2;
-const NUMBERS = new Map<string, number>(
+// A misconception does not reach across one of these: "what the cell takes in, while carbon
+// dioxide and water are the waste" takes in no carbon dioxide.
+const CONTRAST = new Set("while whereas but although though sedangkan tapi tetapi namun pero".split(" "));
+// "Make sure" is "ensure": "the courts make sure laws follow the constitution" does not say the
+// courts make laws.
+const MAKE = new Set("make makes made making".split(" "));
+const SURE = new Set(["sure", "certain"]);
+export const NUMBERS = new Map<string, number>(
   [
     "one satu",
     "two dua dos",
@@ -109,12 +135,29 @@ const UNSURE = [
   "do not know",
   "don t know",
   "dont know",
+  "do not understand",
+  "don t understand",
+  "dont understand",
+  "t understand",
+  "not understand",
+  "no clue",
   "no idea",
   "not sure",
   "unsure",
   "forgot",
   "forget",
+  "forgotten",
   "idk",
+  "not remember",
+  "t remember",
+  "cannot remember",
+  "cant remember",
+  "dont remember",
+  "not recall",
+  "t recall",
+  "cannot recall",
+  "cant recall",
+  "dont recall",
   "tidak tahu",
   "nggak tahu",
   "gak tahu",
@@ -122,9 +165,25 @@ const UNSURE = [
   "tak tahu",
   "belum tahu",
   "kurang tahu",
+  "tidak paham",
+  "tidak mengerti",
+  "belum paham",
+  "kurang paham",
+  "nggak ngerti",
+  "gak ngerti",
+  "tidak ingat",
+  "nggak ingat",
+  "gak ingat",
+  "ga ingat",
+  "tak ingat",
+  "kurang ingat",
   "lupa",
   "no se",
   "no lo se",
+  "no recuerdo",
+  "no me acuerdo",
+  "olvide",
+  "ni idea",
 ];
 // A denial this close before an accepted word undoes it: "does not get broken".
 const ACCEPT_REACH = 3;
@@ -151,9 +210,9 @@ export interface ConceptGrade {
   hits: Hit[];
   covered: string[];
   missing: string[];
-  // Every clause about this idea denies one of its words: "glucose is never split
-  // during glycolysis". False when another clause states the idea without a denial:
-  // "resistance does not block the current, it reduces it".
+  // The recall denies this idea: "glucose is never split during glycolysis". False when
+  // another clause states the idea without a denial: "resistance does not block the
+  // current, it reduces it".
   denied: boolean;
 }
 
@@ -208,6 +267,7 @@ function word(
   known: Set<string>,
 ): Reason | null {
   if (same(learner, target)) return "exact";
+  if (learner === "to" && target === "too") return "phonetic_match"; // only a "to" tooWords() let through
   const reason = classify(learner, target, translated);
   // A word the lesson itself uses is spelled right: "every" is not a typo of "energy".
   if ((reason === "phonetic_match" || reason === "edit_distance") && known.has(learner)) return null;
@@ -225,7 +285,12 @@ function match(
   if (window.length === stems.length) {
     if (mode === "rigid") return window.every((w, i) => same(w.stem, stems[i])) ? "exact" : null;
     // Word by word, so a two-word term needs both words: "powerful" alone is not "too powerful".
-    const reasons = window.map((w, i) => word(w.stem, stems[i], english[i], known));
+    // An "s" the stem cut off can be part of the sound: "glukows" is glucose.
+    const reasons = window.map(
+      (w, i) =>
+        word(w.stem, stems[i], english[i], known) ??
+        (word(w.norm, stems[i], english[i], known) === "phonetic_match" ? "phonetic_match" : null),
+    );
     if (reasons.some((r) => r === null)) return null;
     return (reasons as Reason[]).reduce((worst, r) => (RANK[r] > RANK[worst] ? r : worst));
   }
@@ -364,15 +429,63 @@ function explains(
   return false;
 }
 
-/** Starts of words that directly follow a denial, articles aside: "not the push". */
-function deniedWords(tokens: Token[]): Map<number, Token> {
-  const denied = new Map<number, Token>();
+/** Where each "than" of "rather than" and "of" of "instead of" starts: it denies what follows. */
+export function ratherThan(tokens: Token[]): Set<number> {
+  const found = new Set<number>();
+  tokens.forEach((b, i) => {
+    const a = tokens[i - 1];
+    if (a && a.sentence === b.sentence && RATHER.has(`${a.norm} ${b.norm}`)) found.add(b.start);
+  });
+  return found;
+}
+
+/**
+ * A number per token for the statement it belongs to: its clause, cut again before each joining
+ * word. "Congress makes laws and the president carries them out" holds two.
+ */
+export function statements(tokens: Token[]): number[] {
+  const ids: number[] = [];
+  tokens.forEach((token, i) => {
+    const starts = i > 0 && (token.clause !== tokens[i - 1].clause || JOINS.has(token.norm));
+    ids.push(ids.length ? ids[ids.length - 1] + (starts ? 1 : 0) : 0);
+  });
+  return ids;
+}
+
+/**
+ * What negations reach, by where the words start: the rest of their statement ("do not go into
+ * the cell"), and the word that directly follows a denial, articles aside, which names what is
+ * denied ("not the push"), with the words its statement names before it where a key term starts
+ * (`terms`): its subject. No subject when the statement names the cause after the denial: "the
+ * current is not slowed by resistance" is about resistance.
+ */
+function deniedWords(tokens: Token[], terms: Set<number>): [Set<number>, Map<number, [Token, Token[]]>] {
+  const reached = new Set<number>();
+  const denied = new Map<number, [Token, Token[]]>();
   let before: Token | null = null;
-  for (const token of tokens) {
-    if (before && before.sentence === token.sentence && DENIALS.has(before.norm)) denied.set(token.start, token);
+  let takingBack = false;
+  let subject: Token[] = [];
+  const parts = statements(tokens);
+  const backward = new Map<number, number>();
+  tokens.forEach((t, i) => {
+    if (BACKWARD.has(t.norm)) backward.set(parts[i], i);
+  });
+  const rather = ratherThan(tokens);
+  tokens.forEach((token, i) => {
+    const fresh = i > 0 && parts[i] !== parts[i - 1];
+    if (fresh) subject = [];
+    // "Cells cannot live without glucose" says they need it: "without" turns it back.
+    if (fresh || token.norm === "without") takingBack = false;
+    else if (takingBack) reached.add(token.start);
+    takingBack = takingBack || NEGATORS.has(token.norm) || rather.has(token.start);
+    if (before && before.sentence === token.sentence && (DENIALS.has(before.norm) || rather.has(before.start))) {
+      denied.set(token.start, [token, (backward.get(parts[i]) ?? -1) > i ? [] : subject]);
+    }
+    if (terms.has(token.start)) subject = [...subject, token];
     if (!ARTICLES.has(token.norm)) before = token;
-  }
-  return denied;
+  });
+  for (const start of denied.keys()) reached.add(start);
+  return [reached, denied];
 }
 
 /** Where `want` begins and ends inside `have`: in order, at most MISCONCEPTION_GAP words between. */
@@ -414,6 +527,13 @@ function negated(words: Token[], first: number, last: number): boolean {
   return words.slice(start, last + 1).some((t) => NEGATIONS.has(t.norm));
 }
 
+/** A word of the down direction right before have[first], articles aside, in its clause. */
+function less(words: Token[], have: string[], first: number): boolean {
+  let at = first - 1;
+  while (at >= 0 && ARTICLES.has(words[at].norm)) at -= 1;
+  return at >= 0 && words[at].clause === words[first].clause && DOWN.has(have[at]);
+}
+
 function numberOf(stem: string): number | undefined {
   return /^[0-9]{1,3}$/.test(stem) ? Number(stem) : NUMBERS.get(stem);
 }
@@ -428,14 +548,25 @@ function bySentence(tokens: Token[]): Map<number, Token[]> {
   return sentences;
 }
 
-/** Sentences in which the learner says they do not know. */
-export function unsureSentences(tokens: Token[]): Set<number> {
-  const unsure = new Set<number>();
-  for (const [sentence, words] of bySentence(tokens)) {
-    const line = ` ${words.map((t) => t.norm).join(" ")} `;
-    if (UNSURE.some((phrase) => line.includes(` ${phrase} `))) unsure.add(sentence);
+/**
+ * Where the words start of each sentence part in which the learner says they do not know. A
+ * contrast word ends the part: "I am not sure, but glucose goes in" says glucose goes in.
+ */
+export function unsureWords(tokens: Token[]): Set<number> {
+  const found = new Set<number>();
+  for (const words of bySentence(tokens).values()) {
+    const norms = words.map((t) => t.norm);
+    const cuts = norms.flatMap((norm, i) => (CONTRAST.has(norm) ? [i] : []));
+    for (const phrase of UNSURE.map((p) => p.split(" "))) {
+      for (let i = 0; i + phrase.length <= norms.length; i++) {
+        if (!phrase.every((word, k) => norms[i + k] === word)) continue;
+        const start = Math.max(0, ...cuts.filter((cut) => cut <= i));
+        const end = Math.min(words.length, ...cuts.filter((cut) => cut > i));
+        for (const t of words.slice(start, end)) found.add(t.start);
+      }
+    }
   }
-  return unsure;
+  return found;
 }
 
 /**
@@ -465,15 +596,18 @@ export function answersQuestion(concept: ConceptNode, found: ConceptGrade, token
 /**
  * Ideas the recall contradicts with one of the lesson's listed misconceptions.
  * A negation in or just before the misconception leaves it alone: "the president does not make
- * laws" is right.
+ * laws" is right. So does less of the subject of a misconception that says how something
+ * changes: "less resistance makes the current faster" states the reverse. Only the word right
+ * before the subject is read for that.
  */
 export function misstated(pack: StudyPack, text: string, tokens: Token[], graded: ConceptGrade[]): Set<string> {
   const sentences = new Map<number, Token[]>();
-  for (const token of tokens) {
+  tokens.forEach((token, i) => {
+    if (MAKE.has(token.stem) && i + 1 < tokens.length && SURE.has(tokens[i + 1].norm)) return;
     const list = sentences.get(token.sentence) ?? [];
     sentences.set(token.sentence, list);
     list.push(token);
-  }
+  });
   const stated: [Token[], string[]][] = [...sentences.values()].map((words) => [words, words.map((t) => t.stem)]);
   // A misspelled or translated key term, read as the word the grader took it for: "gluksa" is
   // glucose. Not right after "is" or "got": "the curent is slowd by resistance" stays passive.
@@ -524,9 +658,17 @@ export function misstated(pack: StudyPack, text: string, tokens: Token[], graded
   for (const concept of pack.concepts) {
     for (const phrase of concept.misconceptions ?? []) {
       const want = tokenize(phrase).map((t) => t.stem);
+      const changes = want.some((word) => UP.has(word) || DOWN.has(word));
       if (
         want.length &&
-        candidates.some(([words, have]) => starts(want, have).some(([first, last]) => !negated(words, first, last)))
+        candidates.some(([words, have]) =>
+          starts(want, have).some(
+            ([first, last]) =>
+              !words.slice(first, last + 1).some((t) => CONTRAST.has(t.norm)) &&
+              !negated(words, first, last) &&
+              !(changes && less(words, have, first)),
+          ),
+        )
       ) {
         found.add(concept.id);
       }
@@ -552,8 +694,38 @@ export function misstated(pack: StudyPack, text: string, tokens: Token[], graded
   return found;
 }
 
+/** The idea is stated with a negation: "No branch becomes too powerful". */
+const negative = (concept: ConceptNode) => tokenize(concept.label).some((t) => NEGATIONS.has(t.norm));
+
+/**
+ * Content words, plus each "to" or "two" that is "too" by sound: after a linking verb and right before a
+ * word that follows "too" in a key term ("no branch gets to powerful").
+ */
+function tooWords(pack: StudyPack, tokens: Token[], known: Set<string>): Token[] {
+  const follows = new Set<string>();
+  for (const concept of pack.concepts) {
+    for (const keyTerm of concept.key_terms) {
+      for (const { stems } of forms(keyTerm)) {
+        stems.forEach((stem, i) => {
+          if (stem === "too" && i < stems.length - 1) follows.add(stems[i + 1]);
+        });
+      }
+    }
+  }
+  const too = (after: Token) => [...follows].some((w) => word(after.stem, w, null, known) !== null);
+  const words: Token[] = [];
+  tokens.forEach((token, i) => {
+    if ((token.norm === "to" || token.norm === "two") && soundsLike(tokens, i, too) === "too") {
+      // Use the same phonetic match for both spellings, keeping the learner's text.
+      words.push({ ...token, stem: "to", stop: false });
+    } else if (!token.stop) words.push(token);
+  });
+  return words;
+}
+
 export function grade(pack: StudyPack, text: string, tokens: Token[], mode: Mode): Grading {
-  const words = contentTokens(tokens);
+  const known = new Set(lessonPieces(pack).flatMap((piece) => tokenize(piece).map((t) => t.stem)));
+  const words = mode === "rigid" ? contentTokens(tokens) : tooWords(pack, tokens, known);
   const indonesian = new Set(tokens.filter((t) => INDONESIAN_GLUE.has(t.norm)).map((t) => t.sentence));
   const english = words.map((w) => {
     const found =
@@ -562,22 +734,30 @@ export function grade(pack: StudyPack, text: string, tokens: Token[], mode: Mode
         : null;
     return found ? termKey(found) : null;
   });
-  const known = new Set(lessonPieces(pack).flatMap((piece) => tokenize(piece).map((t) => t.stem)));
-  const denied = deniedWords(tokens);
+  const foundBy = new Map<string, Hit[]>();
+  for (const concept of pack.concepts) {
+    for (const keyTerm of concept.key_terms) {
+      foundBy.set(`${concept.id}\0${keyTerm.term}`, find(keyTerm, words, english, text, mode, known));
+    }
+  }
+  const [reached, denied] = deniedWords(
+    tokens,
+    new Set([...foundBy.values()].flatMap((found) => found.map((h) => h.start))),
+  );
   const clause = new Map(tokens.map((t) => [t.start, t.clause]));
   const following = new Map<number, number>();
   tokens.slice(1).forEach((b, i) => {
     if (tokens[i].sentence === b.sentence) following.set(tokens[i].end, b.start);
   });
-  const saidNo = new Map<number, Set<string>>();
-  for (const token of denied.values()) {
+  const saidNo = new Map<number, [string, Token[]][]>();
+  for (const [token, subject] of denied.values()) {
     // "Not smaller, it is bigger" turns a direction round; reversedIdeas reads it.
     if (UP.has(token.stem) || DOWN.has(token.stem)) continue;
-    const stems = saidNo.get(token.clause) ?? new Set<string>();
+    const stems = saidNo.get(token.clause) ?? [];
     saidNo.set(token.clause, stems);
-    stems.add(token.stem);
+    stems.push([token.stem, subject]);
     const foundWord = translate(token.norm);
-    if (foundWord) stems.add(termKey(foundWord));
+    if (foundWord) stems.push([termKey(foundWord), subject]);
   }
   const graded = pack.concepts.map((concept): ConceptGrade => {
     const hits: Hit[] = [];
@@ -586,13 +766,44 @@ export function grade(pack: StudyPack, text: string, tokens: Token[], mode: Mode
     const own = new Set<string>();
     const numbers = new Set<string>();
     const byTerm = new Map<string, Hit[]>();
+    // "No branch becomes too powerful" needs its negation; any other idea earns nothing from
+    // what a negation takes back.
+    const statedNegatively = negative(concept);
+    const takenBack = statedNegatively ? new Set<number>() : reached;
+    const named = new Map<number, Set<string>>(); // the idea's key terms in each clause, negated or not
+    const termStarts = new Set<number>(); // where the idea's key terms start
     for (const keyTerm of concept.key_terms) {
       for (const form of forms(keyTerm)) {
         for (const stem of form.stems) own.add(stem);
         if (form.stems.every((word) => numberOf(word) !== undefined)) numbers.add(form.phrase);
       }
-      byTerm.set(keyTerm.term, find(keyTerm, words, english, text, mode, known).filter((h) => !denied.has(h.start)));
+      const found = foundBy.get(`${concept.id}\0${keyTerm.term}`)!;
+      for (const h of found) {
+        const at = clause.get(h.start)!;
+        named.set(at, (named.get(at) ?? new Set<string>()).add(keyTerm.term));
+        termStarts.add(h.start);
+      }
+      byTerm.set(keyTerm.term, found.filter((h) => !takenBack.has(h.start)));
     }
+    // A clause denies the idea when the denied word is a key term ("voltage is not the push"),
+    // or a word of its label in a clause that names all its key terms: "glucose and oxygen do
+    // not go in". "More resistance does not mean more current" is right. A denial whose
+    // statement names only other ideas' key terms before it is about them: "Congress passes laws
+    // and the president does not make them".
+    const label = new Set(contentTokens(tokenize(concept.label)).map((t) => t.stem));
+    const refused = new Set(
+      [...saidNo]
+        .filter(([at, stems]) => {
+          if (statedNegatively) return false;
+          const mine = (named.get(at)?.size ?? 0) === byTerm.size ? [...own, ...label] : [...own];
+          return stems.some(
+            ([s, subject]) =>
+              (!subject.length || subject.some((t) => termStarts.has(t.start) || own.has(t.stem))) &&
+              mine.some((o) => same(s, o)),
+          );
+        })
+        .map(([at]) => at),
+    );
     for (const keyTerm of concept.key_terms) {
       const others = [...byTerm].filter(([term]) => term !== keyTerm.term).flatMap(([, found]) => found);
       // A number names nothing alone: it needs another key term of the idea in its sentence,
@@ -609,15 +820,15 @@ export function grade(pack: StudyPack, text: string, tokens: Token[], mode: Mode
       (found.length ? covered : missing).push(keyTerm.term);
     }
     hits.sort((a, b) => a.start - b.start);
-    const refused = new Set(
-      [...saidNo].filter(([, stems]) => [...stems].some((s) => own.has(s))).map(([at]) => at),
-    );
+    // Denied with nothing left to credit only where the whole idea was named: "glucose is never
+    // split during glycolysis in the cytoplasm", not "the president, not Congress".
+    const whole = [...refused].some((at) => named.has(at) && named.get(at)!.size === byTerm.size);
     return {
       concept,
       hits,
       covered,
       missing,
-      denied: hits.length > 0 && hits.every((h) => refused.has(clause.get(h.start)!)),
+      denied: (hits.length > 0 || whole) && hits.every((h) => refused.has(clause.get(h.start)!)),
     };
   });
   const score = weightedPercent(
@@ -740,6 +951,60 @@ export function without(grading: Grading, conceptIds: Set<string>): Grading {
 }
 
 /**
+ * Credit only the key terms of an idea that meet in one sentence, the one holding the most.
+ *
+ * Terms pooled from different sentences do not state the idea: "The mitochondria store the
+ * energy as glucose. ATP is a waste gas." names energy and ATP but never says ATP stores it.
+ * A sentence that points back or adds to the one before goes on with it: "The mitochondria make
+ * energy. It is stored as ATP." "The cell takes in glucose. Oxygen is also taken in."
+ */
+export function inOneSentence(grading: Grading, tokens: Token[]): Grading {
+  const sentences = new Map<number, string[]>();
+  for (const token of tokens) {
+    const words = sentences.get(token.sentence) ?? [];
+    sentences.set(token.sentence, words);
+    words.push(token.norm);
+  }
+  const goesOn = (words: string[]) => {
+    // Pointing back happens before the first content word: "Then it is stored".
+    const first = words.findIndex((word) => !STOPWORDS.has(word));
+    const opening = first < 0 ? words : words.slice(0, first + 1);
+    return (
+      opening.some((word) => REFERS.has(word)) ||
+      words.some((word) => ALSO.has(word)) ||
+      words[words.length - 1] === "too"
+    );
+  };
+  const linked = [...sentences]
+    .filter(([, words]) => goesOn(words))
+    .map(([s]) => s)
+    .sort((a, b) => a - b);
+  const concepts = grading.concepts.map((g) => {
+    const terms = new Map<number, Set<string>>();
+    for (const hit of g.hits) terms.set(hit.sentence, (terms.get(hit.sentence) ?? new Set<string>()).add(hit.keyTerm));
+    const windows = [...[...terms.keys()].map((s) => [s]), ...linked.map((s) => [s - 1, s])];
+    const held = windows.map((window) => new Set(window.flatMap((s) => [...(terms.get(s) ?? [])])));
+    let most = -1;
+    held.forEach((found, i) => {
+      if (most < 0 || found.size > held[most].size) most = i;
+    });
+    const best = most < 0 ? [] : windows[most];
+    const stated = most < 0 ? new Set<string>() : held[most];
+    if (stated.size === g.covered.length) return g;
+    return {
+      ...g,
+      hits: g.hits.filter((h) => best.includes(h.sentence)),
+      covered: g.covered.filter((t) => stated.has(t)),
+      missing: g.concept.key_terms.map((kt) => kt.term).filter((t) => !stated.has(t)),
+    };
+  });
+  const score = weightedPercent(
+    concepts.map((g) => [g.concept.weight, g.covered.length, g.concept.key_terms.length]),
+  );
+  return { concepts, links: grading.links, score };
+}
+
+/**
  * 100 x the weighted share of covered key terms, from [weight, covered, total] per concept.
  * Integers and a single division, so the result is the same float as Python's.
  */
@@ -808,8 +1073,8 @@ function keywordList(text: string, tokens: Token[], words: Token[], spans: [numb
   const glue = tokens.filter(
     (t) =>
       (t.stop && !ARTICLES.has(t.norm)) ||
-      UP.has(t.norm) ||
-      DOWN.has(t.norm) ||
+      UP.has(t.stem) ||
+      DOWN.has(t.stem) ||
       CAUSAL_WORDS.has(t.norm) ||
       CAUSAL_WORDS.has(translate(t.norm) ?? ""),
   );

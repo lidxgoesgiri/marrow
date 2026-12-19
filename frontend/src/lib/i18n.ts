@@ -81,8 +81,8 @@ export const MESSAGES = {
       done: "Marrow data was erased from this browser.",
     },
     home: {
-      h1: "Grade the ideas, not the spelling.",
-      lead: "Recall a lesson on paper, by keyboard, or by voice. Marrow checks which key ideas your recall covers and shows every word it read for meaning. Free, no login, and it keeps working offline after your first visit.",
+      h1: "Spelling should not cost you the idea.",
+      lead: "Recall a lesson on paper, by keyboard, or by voice. Marrow checks which key ideas your recall covers and shows each misspelled or translated word it still counted. Free, no login, and it keeps working offline after your first visit.",
       startCta: "Start a study session",
       mayaCta: "Try Maya’s sample",
       personasTitle: "Try a synthetic learner",
@@ -140,15 +140,15 @@ export const MESSAGES = {
       ],
       limitsLink: "Read accessibility & limits",
       artCaption:
-        "Switch freely between paper photos, voice dictation, and keyboard. Every channel feeds the same fair audit.",
+        "Switch freely between paper photos, voice dictation, and keyboard. Every channel goes through the same check.",
       showcase: {
-        title: "From a paper note to proof of understanding",
+        title: "From a paper note to a checked recall",
         lead: "Photograph a handwritten recall. Marrow reads it on your device after a one-time download of about 7 MB, keeps the learner’s own words, and shows why each one counted.",
         photoAlt:
           "Synthetic photo of a ruled notebook page with three handwritten lines about cell respiration, spelled by sound",
         photoCaption: "Synthetic sample photo. Location data is removed in the browser.",
         badges: ["EXIF removed", "Read on this device"],
-        readTitle: "Words Marrow read for meaning",
+        readTitle: "Words Marrow matched to key terms",
         proofTitle: "Offline study proof",
         proofBody: "Download the result as one HTML file under 15 KB. It opens with no connection.",
         cta: "Open Maya’s paper session",
@@ -180,9 +180,9 @@ export const MESSAGES = {
       editBtn: "Edit this text to test live",
       doneEditing: "Done editing",
       restore: (name: string) => `Restore ${name}’s text`,
-      seeRescued: (n: number) => `See the ${n} ${n === 1 ? "word" : "words"} Marrow read for meaning`,
-      hideRescued: (n: number) => `Hide the ${n} ${n === 1 ? "word" : "words"} Marrow read for meaning`,
-      announced: (rigid: number, meaning: number) => `Strict spelling grader ${rigid}%. Marrow ${meaning}%.`,
+      seeRescued: (n: number) => `See the ${n} ${n === 1 ? "word" : "words"} Marrow matched to key terms`,
+      hideRescued: (n: number) => `Hide the ${n} ${n === 1 ? "word" : "words"} Marrow matched to key terms`,
+      announced: (rigid: number, meaning: number) => `Strict spelling grader ${rigid}%. Marrow, spelling-tolerant grader ${meaning}%.`,
     },
     personas: {
       maya: {
@@ -219,12 +219,14 @@ export const MESSAGES = {
     } as Record<string, string>,
     scoreDuel: {
       rigidTitle: "Strict spelling grader",
-      marrowTitle: "Marrow, reading for meaning",
+      marrowTitle: "Marrow, spelling-tolerant grader",
+      keyTermsNote: "“Key terms found” means the key words are in your answer. Marrow does not check every step of your reasoning.",
       noPenalty: "No words marked wrong for spelling.",
       penalized: (n: number) => `${n} ${n === 1 ? "word" : "words"} marked wrong for spelling or language.`,
       repairedFrom: (meaning: number) => `Up from ${meaning}% after fixing gaps.`,
       fairer: (delta: number) => `${delta} points above the strict check, same answer.`,
       sameScore: "Same score: nothing was lost to spelling.",
+      notScored: "Not scored yet: read the note below.",
     },
     rescue: {
       noneFound: "No key terms from the lesson were found yet. Edit your recall or practice the ideas below.",
@@ -250,7 +252,7 @@ export const MESSAGES = {
       },
       calibrationAdvice: {
         overconfident: "You felt more sure than your recall showed. Start with the blind spots below.",
-        underconfident: "You know more than you thought. Trust what you remember.",
+        underconfident: "Your recall covered more key ideas than you expected.",
         well_calibrated: "Your confidence matched your recall. Keep checking yourself this way.",
       },
       flagAdvice: {
@@ -295,15 +297,15 @@ export const MESSAGES = {
       back: "Back",
       nextStep1: "Hide notes and start recall",
       nextStep2: "Next: rate your confidence",
-      nextStep3: "Check my understanding",
-      nextStep3Busy: "Checking your understanding…",
+      nextStep3: "Check my recall",
+      nextStep3Busy: "Checking your recall…",
       checkingRecall: "Checking your recall…",
       waitForReading: "Wait for the reading to finish",
       localResult: "This result was calculated on this device.",
       offlineNotice: "Unable to reach the server. Marrow switched to offline mode so you can keep studying.",
       errLesson: "Choose a lesson, or build one from your notes.",
       errLessonNotes: "Build your lesson first: give it a title and your notes, then select Build my lesson.",
-      errGrade: "Grading did not work. Select Check my understanding to try again.",
+      errGrade: "Grading did not work. Select Check my recall to try again.",
       errRepair: "Marrow could not check this answer. Select Check my answer to try again.",
       unknownLink: "This link does not match any sample in Marrow. Choose a lesson below to start your own session.",
       resume: {
@@ -403,6 +405,7 @@ export const MESSAGES = {
           voiceUnsupported:
             "Your recall needs at least four words that carry meaning. Type in Your recall, or select Switch to Keyboard.",
         },
+        unsure: "It is okay not to remember yet. Select Back, read the lesson once more, then try again.",
         textareaLabel: "Your recall",
         textareaHint:
           "Explain the ideas in your own words. English, plus Indonesian or Spanish terms in sample lessons, are recognized.",
@@ -432,9 +435,23 @@ export const MESSAGES = {
         readOnlineHint: "Best with messy handwriting. Asks for permission before sending the photo.",
         readDevice: "Read it on this device",
         readDeviceHintBoth:
-          "Stays on this device. Works offline once the reader (about 7 MB) is downloaded. Less accurate with messy handwriting.",
+          "Stays on this device. Works offline once the photo reader is saved. Less accurate with messy handwriting.",
         readDeviceHintOnly:
-          "Stays on this device and works offline once the reader (about 7 MB) is downloaded. Always review the text below before continuing.",
+          "Stays on this device and works offline once the photo reader is saved. Always review the text below before continuing.",
+        offline: {
+          save: "Save the photo reader for offline use (about 7 MB)",
+          saving: "Saving the photo reader…",
+          saveHint: "After that, reading a photo on this device works without internet.",
+          progress: (percent: number) => `Saving the photo reader: ${percent}%`,
+          progressAria: "Photo reader download",
+          ready: "Ready offline",
+          readyHint: "The photo reader is saved on this device, so reading a photo works without internet.",
+          readyAnnounced: "Ready offline. The photo reader is saved on this device.",
+          failed:
+            "The photo reader was not saved. Check your connection, or let this site store data in your browser settings, then try again.",
+          notSaved:
+            "The photo reader is not saved on this device yet. Next time you are online, select Save the photo reader for offline use here.",
+        },
         reading: "Reading your photo…",
         readingDeviceMsg: "Reading your photo on this device…",
         readingOnlineMsg: "Reading your photo online…",
@@ -451,7 +468,9 @@ export const MESSAGES = {
           "Marrow could not read words in this photo. Try a brighter, flatter photo, or type your recall instead.",
         cameraTitle: "Take a photo of your notes",
         errReaderOffline:
-          "The photo reader has not been downloaded to this device yet. Connect to the internet once, or type your recall instead.",
+          "The photo reader is not saved on this device yet. Next time you are online, open the Paper photo tab and select Save the photo reader for offline use. Until then, type your recall instead.",
+        errReaderFailed:
+          "The photo reader did not start. Check your connection and select Read it on this device again, or type your recall instead.",
         cameraDesc:
           "Hold the page flat in bright light. The photo stays on this device unless you choose online reading later.",
         cameraPreviewAria: "Live camera preview",
@@ -524,7 +543,7 @@ export const MESSAGES = {
         fixedJustNow: "· matched in practice",
         inYourWords: "From your first recall",
         copiedCardNote:
-          "This recall matched the lesson text word for word. Edit your recall in your own words to verify understanding.",
+          "This recall matched the lesson text word for word. Edit it in your own words so Marrow can check it.",
         repairPlaceholder: "Write a short sentence in your own words…",
         repairShortErr: "Answer in a short sentence of your own.",
         checkAnswer: "Check my answer",
@@ -680,16 +699,18 @@ export const MESSAGES = {
       colMarrow: "Marrow",
       q5Evidence: [
         "Scores are averages per group of synthetic recalls written by the team, not results from learners.",
-        "A practice answer that says what the question asks for raises the score: Maya’s sample goes from 85% to 100%. An answer that only names a term, says “I do not know”, or goes against the lesson stays open.",
+        "Maya’s sample goes from 85% to 100% after practice. In our tests, “I don’t know”, “I don’t remember” and “I don’t understand” earn no credit even when the sentence names key terms.",
+        "Marrow flags a bare list of key terms separated by commas, “and” or “+” and caps the score at 50%. A list inside a longer sentence can still score.",
+        "Marrow catches some reversed relationships, such as “more resistance, more current” at a fixed voltage. A wrong explanation with the right terms can still earn credit in other wording.",
         "The confidence check shows over- and under-confidence, such as Sam feeling 90% sure of a 64% recall.",
       ],
       knownLimitsTitle: "Known limits",
-      knownLimits: [
+      knownLimits: (relationChecked: number, sampleQuestions: number, studyWords: number) => [
         "Reading handwriting online uses Google’s free Gemini service, which may use photos to improve its products. Marrow only offers online reading when configured on the server, asks before sending a photo, and defaults to on-device reading.",
         "On-device photo reading struggles with joined-up or messy handwriting. Always check the transcript before grading.",
         "Voice dictation depends on the browser: some browsers do not offer it, and some, like Chrome, send the audio to their own servers. Each recording listens for one language at a time.",
-        "Marrow checks key terms and some relationships. Four sample questions also check how you connect words, such as which substance breaks down and what it becomes. An unusual explanation may go unrecognized, and an incorrect one may still match. Questions built from your notes use key terms only. Compare the result with your lesson.",
-        "Indonesian and Spanish support is a fixed list of 164 study words, chosen for the sample lessons.",
+        `Marrow checks key terms and some relationships. Practice answers for ${relationChecked >= sampleQuestions ? "every sample question" : `${relationChecked} of the ${sampleQuestions} sample questions`} are also checked for how you connect words, such as which substance breaks down and what it becomes. An unusual explanation may go unrecognized, and an incorrect one may still match. Questions built from your notes use key terms only. Compare the result with your lesson.`,
+        `Indonesian and Spanish support is a fixed list of ${studyWords} study words, chosen for the sample lessons.`,
         "Automated checks find only part of all accessibility problems, and Marrow has not yet been tested with screen reader users.",
         "Every learner, recall, and photo in this demo is synthetic. Results signed by the server expire after 24 hours; after that, fixes continue on the device.",
       ],
@@ -891,8 +912,8 @@ export const MESSAGES = {
       done: "Data Marrow telah dihapus dari browser ini.",
     },
     home: {
-      h1: "Nilai gagasannya, bukan ejaannya.",
-      lead: "Ingat kembali pelajaran lewat kertas, ketikan, atau suara. Marrow memeriksa gagasan utama mana yang ada dalam ingatanmu dan menunjukkan setiap kata yang dibaca maknanya. Gratis, tanpa login, dan tetap jalan offline setelah kunjungan pertama.",
+      h1: "Salah eja seharusnya tak mengurangi nilai gagasanmu.",
+      lead: "Ingat kembali pelajaran lewat kertas, ketikan, atau suara. Marrow memeriksa gagasan utama mana yang ada dalam ingatanmu dan menunjukkan setiap kata salah eja atau terjemahan yang tetap dihitung. Gratis, tanpa login, dan tetap jalan offline setelah kunjungan pertama.",
       startCta: "Mulai sesi belajar",
       mayaCta: "Coba sampel Maya",
       personasTitle: "Coba pelajar sintetis",
@@ -950,15 +971,15 @@ export const MESSAGES = {
       ],
       limitsLink: "Baca aksesibilitas & batasan",
       artCaption:
-        "Berpindah bebas antara foto kertas, dikte suara, dan keyboard. Semua jalur masuk ke penilaian adil yang sama.",
+        "Berpindah bebas antara foto kertas, dikte suara, dan keyboard. Semua jalur melewati pemeriksaan yang sama.",
       showcase: {
-        title: "Dari catatan kertas ke bukti pemahaman",
+        title: "Dari catatan kertas ke ingatan yang diperiksa",
         lead: "Foto catatan tulisan tangan. Marrow membacanya di perangkatmu setelah unduhan sekali sekitar 7 MB, mempertahankan kata-kata asli pelajar, dan menunjukkan alasan tiap kata dihitung.",
         photoAlt:
           "Foto sintetis halaman buku bergaris dengan tiga baris tulisan tangan tentang respirasi sel, dieja sesuai bunyi",
         photoCaption: "Foto sampel sintetis. Data lokasi dihapus di browser.",
         badges: ["EXIF dihapus", "Dibaca di perangkat ini"],
-        readTitle: "Kata yang dibaca maknanya oleh Marrow",
+        readTitle: "Kata yang dicocokkan Marrow dengan istilah kunci",
         proofTitle: "Bukti belajar offline",
         proofBody: "Unduh hasilnya sebagai satu file HTML di bawah 15 KB. Bisa dibuka tanpa koneksi.",
         cta: "Buka sesi kertas Maya",
@@ -990,9 +1011,9 @@ export const MESSAGES = {
       editBtn: "Edit teks ini untuk uji langsung",
       doneEditing: "Selesai mengedit",
       restore: (name: string) => `Kembalikan teks ${name}`,
-      seeRescued: (n: number) => `Lihat ${n} kata yang dibaca maknanya oleh Marrow`,
-      hideRescued: (n: number) => `Sembunyikan ${n} kata yang dibaca maknanya oleh Marrow`,
-      announced: (rigid: number, meaning: number) => `Penilai ejaan ketat ${rigid}%. Marrow ${meaning}%.`,
+      seeRescued: (n: number) => `Lihat ${n} kata yang dicocokkan Marrow dengan istilah kunci`,
+      hideRescued: (n: number) => `Sembunyikan ${n} kata yang dicocokkan Marrow dengan istilah kunci`,
+      announced: (rigid: number, meaning: number) => `Penilai ejaan ketat ${rigid}%. Marrow, penilai toleran ejaan ${meaning}%.`,
     },
     personas: {
       maya: {
@@ -1028,12 +1049,14 @@ export const MESSAGES = {
     } as Record<string, string>,
     scoreDuel: {
       rigidTitle: "Penilai ejaan ketat",
-      marrowTitle: "Marrow, menilai makna",
+      marrowTitle: "Marrow, penilai toleran ejaan",
+      keyTermsNote: "“Istilah kunci ditemukan” berarti kata kuncinya ada di jawabanmu. Marrow tidak memeriksa setiap langkah penalaranmu.",
       noPenalty: "Tidak ada kata yang disalahkan karena ejaan.",
       penalized: (n: number) => `${n} kata disalahkan karena ejaan atau campuran bahasa.`,
       repairedFrom: (meaning: number) => `Naik dari ${meaning}% setelah memperbaiki celah konsep.`,
       fairer: (delta: number) => `${delta} poin di atas pemeriksa ketat untuk jawaban yang sama.`,
       sameScore: "Skor sama: tidak ada poin yang hilang akibat ejaan.",
+      notScored: "Belum dinilai: baca catatan di bawah.",
     },
     rescue: {
       noneFound: "Belum ada istilah kunci pelajaran yang ditemukan. Edit ingatanmu atau latih gagasan di bawah.",
@@ -1059,7 +1082,7 @@ export const MESSAGES = {
       },
       calibrationAdvice: {
         overconfident: "Kamu merasa lebih yakin daripada isi ingatanmu. Mulailah dari titik buta di bawah.",
-        underconfident: "Kamu ternyata tahu lebih banyak daripada perkiraanmu. Percayai apa yang kamu ingat.",
+        underconfident: "Ingatanmu mencakup lebih banyak gagasan utama daripada perkiraanmu.",
         well_calibrated: "Keyakinanmu selaras dengan hasil ingatanmu. Pertahankan cara memeriksa diri seperti ini.",
       },
       flagAdvice: {
@@ -1104,15 +1127,15 @@ export const MESSAGES = {
       back: "Kembali",
       nextStep1: "Sembunyikan catatan & mulai ingat",
       nextStep2: "Lanjut: ukur keyakinan",
-      nextStep3: "Periksa pemahamanku",
-      nextStep3Busy: "Memeriksa pemahamanmu…",
+      nextStep3: "Periksa ingatanku",
+      nextStep3Busy: "Memeriksa ingatanmu…",
       checkingRecall: "Memeriksa ingatanmu…",
       waitForReading: "Tunggu pembacaan foto selesai",
       localResult: "Hasil ini dihitung di perangkat ini.",
       offlineNotice: "Server tidak terjangkau. Marrow beralih ke mode offline agar kamu tetap bisa belajar.",
       errLesson: "Pilih satu pelajaran, atau buat pelajaran dari catatanmu sendiri.",
       errLessonNotes: "Buat pelajaranmu dulu: isi judul dan catatanmu, lalu pilih Buat pelajaranku.",
-      errGrade: "Penilaian gagal dijalankan. Pilih Periksa pemahamanku untuk mencoba lagi.",
+      errGrade: "Penilaian gagal dijalankan. Pilih Periksa ingatanku untuk mencoba lagi.",
       errRepair: "Marrow belum bisa memeriksa jawaban ini. Pilih Periksa jawabanku untuk mencoba lagi.",
       unknownLink:
         "Tautan ini tidak cocok dengan sampel mana pun di Marrow. Pilih pelajaran di bawah untuk memulai sesimu sendiri.",
@@ -1217,6 +1240,7 @@ export const MESSAGES = {
           voiceUnsupported:
             "Ingatanmu perlu minimal empat kata yang bermakna. Ketik di kotak Ingatanmu, atau pilih Pindah ke Ketik.",
         },
+        unsure: "Tidak apa-apa kalau belum ingat. Pilih Kembali, baca pelajarannya sekali lagi, lalu coba lagi.",
         textareaLabel: "Ingatanmu",
         textareaHint:
           "Jelaskan gagasan dengan bahasamu sendiri. Bahasa Inggris, serta istilah bahasa Indonesia atau Spanyol pada pelajaran contoh, dikenali otomatis.",
@@ -1245,9 +1269,23 @@ export const MESSAGES = {
         readOnlineHint: "Terbaik untuk tulisan tangan sambung. Meminta izin terlebih dahulu sebelum mengirim foto.",
         readDevice: "Baca di perangkat ini",
         readDeviceHintBoth:
-          "Tetap di perangkat ini. Bisa offline setelah pembaca (sekitar 7 MB) terunduh. Kurang akurat untuk tulisan yang sangat berantakan.",
+          "Tetap di perangkat ini. Bisa offline setelah pembaca foto tersimpan. Kurang akurat untuk tulisan yang sangat berantakan.",
         readDeviceHintOnly:
-          "Tetap di perangkat ini dan bisa offline setelah pembaca (sekitar 7 MB) terunduh. Selalu periksa hasil teks di bawah sebelum lanjut.",
+          "Tetap di perangkat ini dan bisa offline setelah pembaca foto tersimpan. Selalu periksa hasil teks di bawah sebelum lanjut.",
+        offline: {
+          save: "Simpan pembaca foto untuk dipakai offline (sekitar 7 MB)",
+          saving: "Menyimpan pembaca foto…",
+          saveHint: "Setelah itu, membaca foto di perangkat ini bisa tanpa internet.",
+          progress: (percent: number) => `Menyimpan pembaca foto: ${percent}%`,
+          progressAria: "Unduhan pembaca foto",
+          ready: "Siap offline",
+          readyHint: "Pembaca foto sudah tersimpan di perangkat ini, jadi membaca foto bisa tanpa internet.",
+          readyAnnounced: "Siap offline. Pembaca foto sudah tersimpan di perangkat ini.",
+          failed:
+            "Pembaca foto belum tersimpan. Periksa koneksi, atau izinkan situs ini menyimpan data di pengaturan browser, lalu coba lagi.",
+          notSaved:
+            "Pembaca foto belum tersimpan di perangkat ini. Saat online nanti, pilih Simpan pembaca foto untuk dipakai offline di sini.",
+        },
         reading: "Membaca fotomu…",
         readingDeviceMsg: "Membaca fotomu di perangkat ini…",
         readingOnlineMsg: "Membaca fotomu secara online…",
@@ -1264,7 +1302,9 @@ export const MESSAGES = {
           "Marrow tidak menemukan kata yang terbaca pada foto ini. Coba foto yang lebih terang dan rata, atau ketik langsung.",
         cameraTitle: "Ambil foto catatanmu",
         errReaderOffline:
-          "Pembaca foto belum terunduh ke perangkat ini. Sambungkan internet sekali, atau ketik langsung ingatanmu.",
+          "Pembaca foto belum tersimpan di perangkat ini. Saat online nanti, buka tab Foto kertas lalu pilih Simpan pembaca foto untuk dipakai offline. Sementara itu, ketik langsung ingatanmu.",
+        errReaderFailed:
+          "Pembaca foto gagal dimulai. Periksa koneksi lalu pilih Baca di perangkat ini lagi, atau ketik langsung ingatanmu.",
         cameraDesc:
           "Posisikan kertas rata di tempat terang. Foto tetap di perangkat ini kecuali kamu memilih baca online nanti.",
         cameraPreviewAria: "Pratinjau kamera langsung",
@@ -1337,7 +1377,7 @@ export const MESSAGES = {
         fixedJustNow: "· cocok saat latihan",
         inYourWords: "Dari jawaban awalmu",
         copiedCardNote:
-          "Ingatan ini menyalin teks pelajaran kata per kata. Edit ingatan dengan kalimatmu sendiri untuk memverifikasi pemahaman.",
+          "Ingatan ini sama persis dengan teks pelajaran. Tulis ulang dengan kalimatmu sendiri agar Marrow bisa memeriksanya.",
         repairPlaceholder: "Tulis kalimat singkat dengan bahasamu sendiri…",
         repairShortErr: "Jawab dalam satu kalimat singkat dengan kata-katamu sendiri.",
         checkAnswer: "Periksa jawabanku",
@@ -1494,16 +1534,18 @@ export const MESSAGES = {
       colMarrow: "Marrow",
       q5Evidence: [
         "Skor adalah rata-rata tiap kelompok ingatan sintetis buatan tim, bukan hasil dari pelajar.",
-        "Jawaban latihan yang menjawab isi pertanyaan menaikkan skor: sampel Maya naik dari 85% menjadi 100%. Jawaban yang hanya menyebut istilah, berkata “aku tidak tahu”, atau bertentangan dengan pelajaran tetap terbuka.",
+        "Skor contoh Maya naik dari 85% menjadi 100% setelah latihan. Dalam pengujian, kalimat seperti “aku tidak tahu”, “aku tidak ingat”, atau “aku tidak paham” tidak mendapat nilai meskipun menyebut istilah kunci.",
+        "Marrow menandai daftar istilah kunci yang hanya dipisahkan koma, “and”, atau “+” dan membatasi skornya hingga 50%. Daftar dalam kalimat panjang masih bisa mendapat nilai.",
+        "Marrow mengenali beberapa hubungan terbalik, misalnya “more resistance, more current” saat tegangan tetap. Penjelasan keliru dengan istilah yang tepat masih bisa mendapat nilai jika susunan katanya berbeda.",
         "Uji keyakinan menampilkan terlalu yakin atau kurang yakin, seperti Sam yang merasa 90% yakin atas skor 64%.",
       ],
       knownLimitsTitle: "Batasan yang diketahui",
-      knownLimits: [
+      knownLimits: (relationChecked: number, sampleQuestions: number, studyWords: number) => [
         "Pembacaan tulisan tangan online memakai layanan gratis Google Gemini yang dapat menggunakan foto untuk meningkatkan produknya. Marrow hanya menampilkan opsi online jika aktif di server, meminta izin terlebih dahulu, dan mengutamakan baca di perangkat.",
         "Pembacaan foto di perangkat masih kesulitan dengan tulisan sambung atau sangat berantakan. Selalu periksa teks sebelum dinilai.",
         "Dikte suara bergantung pada dukungan browser: beberapa browser tidak menyediakannya, dan browser seperti Chrome mengirim audio ke servernya. Tiap rekaman mendengarkan satu bahasa per sesi.",
-        "Marrow memeriksa istilah kunci dan beberapa hubungan antargagasan. Empat pertanyaan contoh juga memeriksa hubungan antarkata, misalnya zat apa yang dipecah dan apa hasilnya. Jawaban benar dengan ungkapan yang berbeda bisa terlewat, dan jawaban yang keliru masih bisa lolos. Pertanyaan dari catatanmu hanya memeriksa istilah kunci. Bandingkan hasilnya dengan materi pelajaranmu.",
-        "Dukungan istilah bahasa Indonesia dan Spanyol berupa daftar tetap 164 istilah belajar yang dipilih untuk pelajaran contoh.",
+        `Marrow memeriksa istilah kunci dan beberapa hubungan antargagasan. Jawaban latihan untuk ${relationChecked >= sampleQuestions ? "semua pertanyaan contoh" : `${relationChecked} dari ${sampleQuestions} pertanyaan contoh`} juga diperiksa hubungan antarkatanya, misalnya zat apa yang dipecah dan apa hasilnya. Jawaban benar dengan ungkapan yang berbeda bisa terlewat, dan jawaban yang keliru masih bisa lolos. Pertanyaan dari catatanmu hanya memeriksa istilah kunci. Bandingkan hasilnya dengan materi pelajaranmu.`,
+        `Dukungan istilah bahasa Indonesia dan Spanyol berupa daftar tetap ${studyWords} istilah belajar yang dipilih untuk pelajaran contoh.`,
         "Pemeriksaan otomatis hanya menemukan sebagian masalah aksesibilitas, dan Marrow belum diuji langsung bersama pengguna pembaca layar.",
         "Seluruh pelajar, teks ingatan, dan foto dalam demo ini bersifat sintetis. Hasil bertanda tangan server berlaku 24 jam; setelah itu perbaikan berlanjut lokal di perangkat.",
       ],

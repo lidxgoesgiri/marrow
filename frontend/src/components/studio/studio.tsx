@@ -7,7 +7,7 @@ import { motion } from "motion/react";
 import { ConnectionBadge } from "@/components/connection-badge";
 import { StepConfidence } from "@/components/studio/step-confidence";
 import { StepRead, notesKey } from "@/components/studio/step-read";
-import { StepRecall, meaningWords } from "@/components/studio/step-recall";
+import { StepRecall, meaningWords, onlyUnsure } from "@/components/studio/step-recall";
 import { StepResults } from "@/components/studio/step-results";
 import type { Lesson, Method, Notes, ReadTab } from "@/components/studio/types";
 import {
@@ -240,7 +240,13 @@ function Session({ focusOnMount, restore }: { focusOnMount: boolean; restore: Dr
   const [photoReading, setPhotoReading] = useState(false);
   const [offlineFallback, setOfflineFallback] = useState(false);
   const connection = useConnection();
-  const [errors, setErrors] = useState<{ lesson?: boolean; recall?: boolean; jol?: boolean; grade?: boolean }>({});
+  const [errors, setErrors] = useState<{
+    lesson?: boolean;
+    recall?: boolean;
+    unsure?: boolean;
+    jol?: boolean;
+    grade?: boolean;
+  }>({});
   const [savedId, setSavedIdState] = useState<string | null>(init.savedId);
   const [confirmReset, setConfirmReset] = useState(false);
   const [stepTransitions, setStepTransitions] = useState(0);
@@ -474,8 +480,10 @@ function Session({ focusOnMount, restore }: { focusOnMount: boolean; restore: Dr
     }
     if (step === 2) {
       if (photoReading) return;
-      if (meaningWords(text) < 4) {
-        setErrors({ recall: true });
+      // "I don't remember" alone sends the learner back to the lesson, not to a sample.
+      const unsure = onlyUnsure(text);
+      if (unsure || meaningWords(text) < 4) {
+        setErrors({ recall: true, unsure });
         textRef.current?.focus();
         return;
       }
@@ -696,6 +704,7 @@ function Session({ focusOnMount, restore }: { focusOnMount: boolean; restore: Dr
               hideSpelling={hideSpelling}
               onHideSpelling={setHideSpelling}
               tooShort={errors.recall ?? false}
+              unsure={errors.unsure ?? false}
               textRef={textRef}
               photoReading={photoReading}
               onPhotoReading={setPhotoReading}

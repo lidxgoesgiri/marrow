@@ -175,13 +175,12 @@
       "subject": "My notes",
       "concepts": [
         [
-          "basic",
+          "life",
           [
-            "basic",
             "life"
           ],
-          "What is missing here? Answer in your own words: “The cell is the [blank] unit of [blank].”",
-          "The missing words start with “b” and “l”."
+          "What is missing here? Answer in your own words: “The cell is the basic unit of [blank].”",
+          "The missing word starts with “l”."
         ],
         [
           "organism",
@@ -534,11 +533,10 @@
         [
           "fotosintesis",
           [
-            "fotosintesis",
-            "proses"
+            "fotosintesis"
           ],
-          "What is missing here? Answer in your own words: “[blank] adalah [blank] tumbuhan membuat makanan sendiri.”",
-          "The missing words start with “f” and “p”."
+          "What is missing here? Answer in your own words: “[blank] adalah proses tumbuhan membuat makanan sendiri.”",
+          "The missing word starts with “f”."
         ],
         [
           "karbondioksida",
@@ -619,13 +617,12 @@
           "The missing words start with “p” and “m”."
         ],
         [
-          "molekul",
+          "oksigen",
           [
-            "molekul",
-            "energi"
+            "oksigen"
           ],
-          "What is missing here? Answer in your own words: “[blank] disimpan dalam [blank] ATP.”",
-          "The missing words start with “e” and “m”."
+          "What is missing here? Answer in your own words: “Di mitokondria, [blank] membantu melepaskan sebagian besar energi.”",
+          "The missing word starts with “o”."
         ],
         [
           "karbondioksida",
@@ -636,9 +633,7 @@
           "The missing word starts with “k”."
         ]
       ],
-      "links": [
-        "respirasi-to-molekul"
-      ],
+      "links": [],
       "warnings": []
     }
   },
@@ -695,9 +690,9 @@
           "fotosintesis",
           [
             "fotosintesis",
-            "proceso"
+            "plantas"
           ],
-          "What is missing here? Answer in your own words: “La [blank] es el [blank] con el que las plantas hacen su alimento.”",
+          "What is missing here? Answer in your own words: “La [blank] es el proceso con el que las [blank] hacen su alimento.”",
           "The missing words start with “f” and “p”."
         ],
         [
@@ -730,14 +725,15 @@
         [
           "oxigeno",
           [
-            "oxigeno",
-            "plantas"
+            "oxigeno"
           ],
-          "What is missing here? Answer in your own words: “El [blank] sale como desecho, porque la [blank] no lo necesita.”",
-          "The missing words start with “o” and “p”."
+          "What is missing here? Answer in your own words: “El [blank] sale como desecho, porque la planta no lo necesita.”",
+          "The missing word starts with “o”."
         ]
       ],
-      "links": [],
+      "links": [
+        "fotosintesis-to-oxigeno"
+      ],
       "warnings": []
     }
   },
@@ -751,39 +747,40 @@
       "subject": "Biology",
       "concepts": [
         [
-          "glucose",
+          "oxygen",
           [
-            "glucose",
-            "oxygen"
+            "oxygen",
+            "sugar"
           ],
-          "What is missing here? Answer in your own words: “The cell takes in [blank], a sugar from food, and [blank] from the air you breathe.”",
-          "The missing words start with “g” and “o”."
-        ],
-        [
-          "glycolysis",
-          [
-            "glycolysis"
-          ],
-          "What is missing here? Answer in your own words: “This first step is called [blank].”",
-          "The missing word starts with “g”."
+          "What is missing here? Answer in your own words: “The cell takes in glucose, a [blank] from food, and [blank] from the air you breathe.”",
+          "The missing words start with “s” and “o”."
         ],
         [
           "pyruvate",
           [
             "pyruvate",
-            "cell"
+            "glucose"
           ],
-          "What is missing here? Answer in your own words: “Next, the [blank] moves into the mitochondria, often called the powerhouse of the [blank].”",
-          "The missing words start with “p” and “c”."
+          "What is missing here? Answer in your own words: “First, in the cytoplasm, each [blank] molecule is split into two smaller molecules called [blank].”",
+          "The missing words start with “g” and “p”."
+        ],
+        [
+          "mitochondria",
+          [
+            "mitochondria",
+            "powerhouse"
+          ],
+          "What is missing here? Answer in your own words: “Next, the pyruvate moves into the [blank], often called the [blank] of the cell.”",
+          "The missing words start with “m” and “p”."
         ],
         [
           "energy",
           [
             "energy",
-            "molecules"
+            "cell"
           ],
-          "What is missing here? Answer in your own words: “There, oxygen helps break the [blank] down completely, which releases most of the [blank].”",
-          "The missing words start with “m” and “e”."
+          "What is missing here? Answer in your own words: “The [blank] stores this [blank] in a molecule called ATP and spends it to move, grow, and repair itself.”",
+          "The missing words start with “c” and “e”."
         ],
         [
           "carbon-dioxide",
@@ -796,7 +793,7 @@
         ]
       ],
       "links": [
-        "glucose-to-energy"
+        "oxygen-to-energy"
       ],
       "warnings": []
     }
@@ -831,10 +828,10 @@
           "current",
           [
             "current",
-            "material"
+            "amperes"
           ],
-          "What is missing here? Answer in your own words: “Resistance is how much a [blank] slows the [blank] down.”",
-          "The missing words start with “m” and “c”."
+          "What is missing here? Answer in your own words: “[blank] is measured in [blank].”",
+          "The missing words start with “c” and “a”."
         ],
         [
           "resistance",
@@ -1073,6 +1070,450 @@
       "warnings": [
         "Only the first 8,000 characters were used.",
         "Only 2 key ideas were found. Add more notes for a fuller check."
+      ]
+    }
+  },
+  {
+    "name": "fill-in-practice-photosynthesis",
+    "title": "Photosynthesis",
+    "raw_text": "Photosynthesis is how plants make their own food. Plants take in sunlight, water, and carbon dioxide. Chlorophyll in the leaves captures the sunlight. The plant turns the water and carbon dioxide into glucose, which stores energy. Oxygen is released into the air as a by-product.",
+    "practice": {
+      "recall": "Plants make their own food from sunlight.",
+      "answers": [
+        [
+          4,
+          "oxygen"
+        ],
+        [
+          4,
+          "Oxygen is released as a waste gas."
+        ],
+        [
+          4,
+          "oxygn"
+        ],
+        [
+          4,
+          "Oksigen dilepaskan ke udara."
+        ],
+        [
+          4,
+          "Glucose is released as a by-product."
+        ],
+        [
+          4,
+          "Carbon dioxide is released into the air as a by-product."
+        ],
+        [
+          4,
+          "Oxygen is not released into the air."
+        ],
+        [
+          2,
+          "chlorophyll, leaves"
+        ],
+        [
+          2,
+          "Chlorophyll in the leavs captures the sunlight."
+        ],
+        [
+          2,
+          "Leaves in the chlorophyll captures the sunlight."
+        ],
+        [
+          2,
+          "Chlorophyll in the roots captures the sunlight."
+        ],
+        [
+          1,
+          "Plants take in sunlight, water, and carbon dioxide."
+        ],
+        [
+          1,
+          "sunlight"
+        ]
+      ]
+    },
+    "expected": {
+      "id": "notes-photosynthesis-8e64c59b",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "photosynthesis",
+          [
+            "photosynthesis",
+            "food"
+          ],
+          "What is missing here? Answer in your own words: “[blank] is how plants make their own [blank].”",
+          "The missing words start with “p” and “f”."
+        ],
+        [
+          "carbon-dioxide",
+          [
+            "carbon dioxide",
+            "sunlight"
+          ],
+          "What is missing here? Answer in your own words: “Plants take in [blank], water, and [blank].”",
+          "The missing words start with “s” and “c”."
+        ],
+        [
+          "chlorophyll",
+          [
+            "chlorophyll",
+            "leaves"
+          ],
+          "What is missing here? Answer in your own words: “[blank] in the [blank] captures the sunlight.”",
+          "The missing words start with “c” and “l”."
+        ],
+        [
+          "plants",
+          [
+            "plants",
+            "water"
+          ],
+          "What is missing here? Answer in your own words: “The [blank] turns the [blank] and carbon dioxide into glucose, which stores energy.”",
+          "The missing words start with “p” and “w”."
+        ],
+        [
+          "oxygen",
+          [
+            "oxygen"
+          ],
+          "What is missing here? Answer in your own words: “[blank] is released into the air as a by-product.”",
+          "The missing word starts with “o”."
+        ]
+      ],
+      "links": [
+        "photosynthesis-to-plants",
+        "carbon-dioxide-to-plants"
+      ],
+      "warnings": [],
+      "practice": [
+        [
+          "mastered",
+          50,
+          "Your answer matches the lesson check."
+        ],
+        [
+          "mastered",
+          50,
+          "Your answer matches the lesson check."
+        ],
+        [
+          "mastered",
+          50,
+          "Your answer matches the lesson check. Marrow read “oxygn” as “oxygen”."
+        ],
+        [
+          "mastered",
+          50,
+          "Your answer matches the lesson check. Marrow read “Oksigen” as “oxygen”."
+        ],
+        [
+          "blind_spot",
+          30,
+          "Not yet. Hint: The missing word starts with “o”."
+        ],
+        [
+          "blind_spot",
+          30,
+          "Not yet. Hint: The missing word starts with “o”."
+        ],
+        [
+          "blind_spot",
+          30,
+          "Check this idea: your answer goes against the lesson. Oxygen is released into the air as a by-product."
+        ],
+        [
+          "mastered",
+          50,
+          "Your answer matches the lesson check."
+        ],
+        [
+          "mastered",
+          50,
+          "Your answer matches the lesson check. Marrow read “leavs” as “leaves”."
+        ],
+        [
+          "blind_spot",
+          30,
+          "Not yet. Hint: The missing words start with “c” and “l”."
+        ],
+        [
+          "blind_spot",
+          30,
+          "Not yet. Hint: The missing words start with “c” and “l”."
+        ],
+        [
+          "mastered",
+          40,
+          "Your answer matches the lesson check."
+        ],
+        [
+          "partial",
+          30,
+          "Closer. Part of this idea is still missing. Hint: The missing words start with “s” and “c”."
+        ]
+      ]
+    }
+  },
+  {
+    "name": "fill-in-practice-water-cycle",
+    "title": "Water cycle",
+    "raw_text": "The water cycle is the process that moves water around the Earth. The sun heats water in oceans and lakes, and it evaporates to form water vapour. Water vapour rises, cools and condenses to form clouds. Water falls back to the land as precipitation, such as rain, snow or hail. Some water runs off the land into rivers, and some soaks into the ground to become groundwater. Plants release water vapour from their leaves in a process called transpiration.",
+    "practice": {
+      "recall": "The sun heats the ocean and the water evaporates.",
+      "answers": [
+        [
+          4,
+          "leaves, transpiration"
+        ],
+        [
+          4,
+          "Plants lose water from their leaves by transpiration."
+        ],
+        [
+          4,
+          "Plants release water vapour from their leaves in a process called photosynthesis."
+        ],
+        [
+          4,
+          "transpiration"
+        ],
+        [
+          0,
+          "oceans and lakes"
+        ],
+        [
+          0,
+          "The sun heats water in rivers and lakes."
+        ],
+        [
+          2,
+          "precipitation, hail"
+        ],
+        [
+          2,
+          "Water falls back to the land as rain, such as rain, snow or hail."
+        ]
+      ]
+    },
+    "expected": {
+      "id": "notes-water-cycle-b79b0ef5",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "oceans",
+          [
+            "oceans",
+            "lakes"
+          ],
+          "What is missing here? Answer in your own words: “The sun heats water in [blank] and [blank], and it evaporates to form water vapour.”",
+          "The missing words start with “o” and “l”."
+        ],
+        [
+          "condenses",
+          [
+            "condenses",
+            "water"
+          ],
+          "What is missing here? Answer in your own words: “[blank] vapour rises, cools and [blank] to form clouds.”",
+          "The missing words start with “w” and “c”."
+        ],
+        [
+          "precipitation",
+          [
+            "precipitation",
+            "hail"
+          ],
+          "What is missing here? Answer in your own words: “Water falls back to the land as [blank], such as rain, snow or [blank].”",
+          "The missing words start with “p” and “h”."
+        ],
+        [
+          "ground",
+          [
+            "ground",
+            "rivers"
+          ],
+          "What is missing here? Answer in your own words: “Some water runs off the land into [blank], and some soaks into the [blank] to become groundwater.”",
+          "The missing words start with “r” and “g”."
+        ],
+        [
+          "transpiration",
+          [
+            "transpiration",
+            "leaves"
+          ],
+          "What is missing here? Answer in your own words: “Plants release water vapour from their [blank] in a process called [blank].”",
+          "The missing words start with “l” and “t”."
+        ]
+      ],
+      "links": [
+        "condenses-to-ground",
+        "condenses-to-transpiration"
+      ],
+      "warnings": [],
+      "practice": [
+        [
+          "mastered",
+          40,
+          "Your answer matches the lesson check."
+        ],
+        [
+          "mastered",
+          40,
+          "Your answer matches the lesson check."
+        ],
+        [
+          "blind_spot",
+          20,
+          "Not yet. Hint: The missing words start with “l” and “t”."
+        ],
+        [
+          "blind_spot",
+          20,
+          "Not yet. Hint: The missing words start with “l” and “t”."
+        ],
+        [
+          "mastered",
+          30,
+          "Your answer matches the lesson check."
+        ],
+        [
+          "partial",
+          20,
+          "Closer. Part of this idea is still missing. Hint: The missing words start with “o” and “l”."
+        ],
+        [
+          "mastered",
+          40,
+          "Your answer matches the lesson check."
+        ],
+        [
+          "blind_spot",
+          20,
+          "Not yet. Hint: The missing words start with “p” and “h”."
+        ]
+      ]
+    }
+  },
+  {
+    "name": "photosynthesis-blank-order",
+    "title": "Photosynthesis",
+    "raw_text": "Photosynthesis happens in the chloroplasts of plant cells. Chlorophyll, a green pigment, absorbs light energy from the sun. The plant takes in carbon dioxide through small pores called stomata and water through its roots. Using the light energy, the plant turns carbon dioxide and water into glucose, a sugar it uses for food. Oxygen is released into the air as a by-product. The glucose can be stored as starch for later.",
+    "practice": {
+      "recall": "Photosynthesis happens in the mitochondria of animal cells. The plant breathes out carbon dioxide through the stomata and takes in oxygen.",
+      "answers": [
+        [
+          3,
+          "glucose and water"
+        ],
+        [
+          3,
+          "water and glucose"
+        ],
+        [
+          0,
+          "chloroplasts photosynthesis"
+        ],
+        [
+          0,
+          "photosynthesis, chloroplasts"
+        ],
+        [
+          1,
+          "green, chlorophyll"
+        ],
+        [
+          1,
+          "chlorophyll and green"
+        ]
+      ]
+    },
+    "expected": {
+      "id": "notes-photosynthesis-6340dcbb",
+      "subject": "My notes",
+      "concepts": [
+        [
+          "photosynthesis",
+          [
+            "photosynthesis",
+            "chloroplasts"
+          ],
+          "What is missing here? Answer in your own words: “[blank] happens in the [blank] of plant cells.”",
+          "The missing words start with “p” and “c”."
+        ],
+        [
+          "chlorophyll",
+          [
+            "chlorophyll",
+            "green"
+          ],
+          "What is missing here? Answer in your own words: “[blank], a [blank] pigment, absorbs light energy from the sun.”",
+          "The missing words start with “c” and “g”."
+        ],
+        [
+          "plant",
+          [
+            "plant",
+            "stomata"
+          ],
+          "What is missing here? Answer in your own words: “The [blank] takes in carbon dioxide through small pores called [blank] and water through its roots.”",
+          "The missing words start with “p” and “s”."
+        ],
+        [
+          "glucose",
+          [
+            "glucose",
+            "water"
+          ],
+          "What is missing here? Answer in your own words: “Using the light energy, the plant turns carbon dioxide and [blank] into [blank], a sugar it uses for food.”",
+          "The missing words start with “w” and “g”."
+        ],
+        [
+          "oxygen",
+          [
+            "oxygen"
+          ],
+          "What is missing here? Answer in your own words: “[blank] is released into the air as a by-product.”",
+          "The missing word starts with “o”."
+        ]
+      ],
+      "links": [
+        "plant-to-glucose"
+      ],
+      "warnings": [],
+      "practice": [
+        [
+          "blind_spot",
+          50,
+          "Not yet. Hint: The missing words start with “w” and “g”."
+        ],
+        [
+          "mastered",
+          70,
+          "Your answer matches the lesson check."
+        ],
+        [
+          "partial",
+          50,
+          "Closer. Part of this idea is still missing. Hint: The missing words start with “p” and “c”."
+        ],
+        [
+          "mastered",
+          60,
+          "Your answer matches the lesson check."
+        ],
+        [
+          "blind_spot",
+          50,
+          "Not yet. Hint: The missing words start with “c” and “g”."
+        ],
+        [
+          "mastered",
+          70,
+          "Your answer matches the lesson check."
+        ]
       ]
     }
   }

@@ -559,7 +559,10 @@ function ReviewCheck({
   const matched = verdict !== null && verdict !== "unavailable" && verdict.outcome.status_after === "mastered";
 
   async function submit() {
-    if ((answer.match(/[\p{L}\p{N}]{2,}/gu)?.length ?? 0) < 2) {
+    // One word can fill the blank of a fill-in question: "transpiration". A formula counts each
+    // letter: "I = V / R".
+    const words = answer.match(answer.includes("=") ? /[\p{L}\p{N}]+/gu : /[\p{L}\p{N}]{2,}/gu);
+    if ((words?.length ?? 0) < (review.prompt.includes("[blank]") ? 1 : 2)) {
       setError(t.studio.results.repairShortErr);
       answerRef.current?.focus();
       return;
