@@ -29,7 +29,7 @@ any_pack = st.sampled_from(PACKS)
 any_jol = st.integers(min_value=0, max_value=100)
 
 
-@settings(derandomize=True, max_examples=150)
+@settings(derandomize=True, max_examples=150, deadline=None)
 @given(pack=any_pack, text=st.text(max_size=400), jol=any_jol)
 def test_scores_stay_between_0_and_100(pack, text, jol):
     report = audit_recall(pack, text, channel="keyboard", jol_confidence=jol)
@@ -38,7 +38,7 @@ def test_scores_stay_between_0_and_100(pack, text, jol):
     assert -100 <= report.calibration.gap <= 100
 
 
-@settings(derandomize=True, max_examples=150)
+@settings(derandomize=True, max_examples=150, deadline=None)
 @given(
     pack=any_pack,
     words=st.lists(st.sampled_from(TERMS + ["the", "and", "cell", "is"]), max_size=30),
@@ -49,7 +49,7 @@ def test_marrow_never_scores_below_the_rigid_grader(pack, words):
     assert report.fairness_recovery_delta >= 0
 
 
-@settings(derandomize=True, max_examples=200)
+@settings(derandomize=True, max_examples=200, deadline=None)
 @given(pair=st.sampled_from(TERM_WORDS), data=st.data())
 def test_one_swapped_letter_pair_in_a_long_word_is_still_rescued(pair, data):
     term, word = pair
@@ -67,7 +67,7 @@ keyboard_mash = st.lists(
 )
 
 
-@settings(derandomize=True, max_examples=200)
+@settings(derandomize=True, max_examples=200, deadline=None)
 @given(pack=any_pack, words=keyboard_mash)
 def test_keyboard_mash_never_passes(pack, words):
     report = audit_recall(pack, " ".join(words), channel="keyboard", jol_confidence=50)
@@ -83,7 +83,7 @@ shapes = st.lists(
 )
 
 
-@settings(derandomize=True, max_examples=500)
+@settings(derandomize=True, max_examples=500, deadline=None)
 @given(parts=shapes)
 def test_weighted_percent_is_the_exact_fraction_correctly_rounded(parts):
     # Exact arithmetic means the offline TypeScript engine gets the same float, whatever

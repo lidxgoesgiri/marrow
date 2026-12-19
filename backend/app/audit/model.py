@@ -9,7 +9,10 @@ RescueReason = Literal["ocr_noise_fix", "bilingual_codeswitch", "phonetic_match"
 ConceptStatus = Literal["mastered", "partial", "blind_spot"]
 CalibrationBand = Literal["well_calibrated", "overconfident", "underconfident"]
 AntiGamingFlag = Literal[
-    "too_short_to_verify", "copied_from_lesson", "keyword_list_without_explanation"
+    "too_short_to_verify",
+    "copied_from_lesson",
+    "close_to_lesson_wording",
+    "keyword_list_without_explanation",
 ]
 
 

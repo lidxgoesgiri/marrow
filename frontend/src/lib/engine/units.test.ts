@@ -638,3 +638,19 @@ describe("an idea counts only where the recall states it", () => {
     expect(new Set(report.rescued_tokens.map((t) => t.learner_token))).toEqual(new Set(["chlorofil", "leafs"]));
   });
 });
+
+describe("notes that share a subject inside a longer word", () => {
+  it("does not read a restated note as a borrowed predicate", () => {
+    // "The water runs off into rivers" restates "Rainwater runs off into rivers": same thing.
+    const notes =
+      "The water cycle moves water between the land, the oceans and the air. The sun heats water in oceans and lakes, and the water evaporates into water vapour. As the vapour rises, it cools and condenses into tiny droplets that form clouds. When the droplets join and get heavy, they fall as precipitation, such as rain or snow. Rainwater runs off into rivers or soaks into the ground, where it becomes groundwater. Plants also release water vapour through their leaves in a process called transpiration.";
+    const { pack } = extractStudyPack("The water cycle", notes);
+    const report = auditRecall(
+      pack,
+      "The sun heats ocean water so it evaporates into vapour. The vapour rises, cools and condenses into droplets that make clouds. Heavy droplets fall as precipitation like rain or snow. The water runs off into rivers or soaks into the ground as groundwater, and plants give off vapour through transpiration.",
+      "keyboard",
+      70,
+    );
+    expect(report.concept_results.some((c) => c.conflict)).toBe(false);
+  });
+});

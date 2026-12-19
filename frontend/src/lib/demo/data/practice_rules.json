@@ -431,7 +431,7 @@
     "short": "If the resistance goes up, the current {}.",
     "groups": {
       "current": "currents arus corriente electricity amps amperes i electron electrons amp ampere",
-      "resistance": "resistances hambatan resistansi resistencia ohms r",
+      "resistance": "resistances hambatan resistansi resistencia ohms r opposition",
       "voltage": "voltages volt volts voltase tegangan voltaje v",
       "up": "up increase increases increased increasing rise rises rose risen rising grow grows grew grown growing more higher high bigger big larger greater raise raises raised raising boost boosts boosted climb climbs climbed double doubles doubled stronger faster quicker accelerate accelerates accelerated naik bertambah meningkat membesar besar tinggi menaikkan dinaikkan menambah ditambah mempercepat cepat sube suben aumenta aumentan crece mayor mas doubling twice large",
       "down": "down decrease decreases decreased decreasing fall falls fell falling drop drops dropped dropping less lower lowers lowered lowering low smaller small fewer weaker reduce reduces reduced reducing shrink shrinks shrank shrinking cut cuts turun berkurang menurun mengecil kecil rendah sedikit menurunkan diturunkan mengurangi dikurangi baja bajan disminuye disminuyen menor menos halve halves halved halving half",
@@ -450,6 +450,8 @@
     },
     "held": [
       "voltage same",
+      "same push",
+      "push same",
       "same voltage",
       "voltage ! change",
       "at that voltage",
@@ -462,12 +464,18 @@
       "current slow",
       "slow current",
       "it down",
+      "down it",
+      "down it up resistance",
+      "up resistance down it",
       "inverse"
     ],
     "conflicts": [
       "current up",
       "up current",
       "it up",
+      "up it",
+      "up it up resistance",
+      "up resistance up it",
       "current same",
       "same current",
       "it same",

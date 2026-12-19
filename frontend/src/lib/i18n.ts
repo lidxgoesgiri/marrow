@@ -261,7 +261,9 @@ export const MESSAGES = {
         too_short_to_verify:
           "Your recall is too short to check. Write a few more words about what you remember.",
         copied_from_lesson:
-          "Your recall matches the lesson text word for word. Close the notes and use your own words.",
+          "Your recall repeats the lesson text almost word for word. Close the notes and use your own words.",
+        close_to_lesson_wording:
+          "Much of your recall follows the lesson's own wording, so it is capped at 50%. Say the ideas in your own words to show what you understand.",
         keyword_list_without_explanation:
           "You listed key words. Explain how they connect to earn full credit.",
       } as Record<AntiGamingFlag, string>,
@@ -714,7 +716,7 @@ export const MESSAGES = {
       q5Evidence: [
         "Scores are averages per group of synthetic recalls written by the team, not results from learners.",
         "Maya’s sample goes from 85% to 100% after practice. In our tests, “I don’t know”, “I don’t remember” and “I don’t understand” earn no credit even when the sentence names key terms.",
-        "Marrow caps the score at 50% for a bare list of key terms separated by commas, “and” or “+”, for a long run of key terms with no small words between them, for a list of at least five key terms after any introduction, and for answers whose sentences only introduce key terms, such as “It covers glucose and oxygen”, “We talked about the mitochondria” or “Glucose and oxygen are things”, also when colons, semicolons or dashes separate the terms, and for hedged filler around the terms, such as “Maybe glucose and oxygen go somewhere, maybe mitochondria do something with energy and ATP …”. Other topic-only wording, such as “The mitochondria are mentioned”, and runs of key terms mixed with verbs, such as “resistance slows current voltage push charge flow multiplied decreases”, can still score high.",
+        "A pasted lesson scores 0%, and a recall that keeps much of the lesson's wording is capped at 50%. Marrow also caps the score at 50% for a bare list of key terms separated by commas, “and” or “+”, for a long run of key terms with no small words between them, for a list of at least five key terms after any introduction, and for answers whose sentences only introduce key terms, such as “It covers glucose and oxygen”, “We talked about the mitochondria” or “Glucose and oxygen are things”, also when colons, semicolons or dashes separate the terms, and for hedged filler around the terms, such as “Maybe glucose and oxygen go somewhere, maybe mitochondria do something with energy and ATP …”. Other topic-only wording, such as “The mitochondria are mentioned”, and runs of key terms mixed with verbs, such as “resistance slows current voltage push charge flow multiplied decreases”, can still score high. These checks cover the tested phrasings and close variants: other hedges, vague verbs, a wrong count such as “five branches” or swapped units can still earn credit.",
         "Marrow catches some reversed relationships, such as “more resistance, more current” at a fixed voltage. A wrong explanation with the right terms can still earn credit in other wording.",
         "The confidence check shows over- and under-confidence, such as Sam feeling 90% sure of a 64% recall.",
       ],
@@ -1104,7 +1106,9 @@ export const MESSAGES = {
         too_short_to_verify:
           "Ingatanmu terlalu singkat untuk diperiksa. Tulis beberapa kata lagi tentang hal yang kamu ingat.",
         copied_from_lesson:
-          "Jawabanmu sama persis dengan teks pelajaran. Tutup catatan dan jelaskan dengan kalimatmu sendiri.",
+          "Jawabanmu hampir sama persis dengan teks pelajaran. Tutup catatan dan jelaskan dengan kalimatmu sendiri.",
+        close_to_lesson_wording:
+          "Sebagian besar jawabanmu mengikuti kata-kata pelajaran, jadi nilainya dibatasi 50%. Jelaskan gagasannya dengan kalimatmu sendiri untuk menunjukkan pemahamanmu.",
         keyword_list_without_explanation:
           "Kamu baru menuliskan daftar kata kunci. Jelaskan hubungannya agar mendapat nilai penuh.",
       } as Record<AntiGamingFlag, string>,
@@ -1561,7 +1565,7 @@ export const MESSAGES = {
       q5Evidence: [
         "Skor adalah rata-rata tiap kelompok ingatan sintetis buatan tim, bukan hasil dari pelajar.",
         "Skor contoh Maya naik dari 85% menjadi 100% setelah latihan. Dalam pengujian, kalimat seperti “aku tidak tahu”, “aku tidak ingat”, atau “aku tidak paham” tidak mendapat nilai meskipun menyebut istilah kunci.",
-        "Marrow membatasi skor hingga 50% untuk daftar istilah kunci yang hanya dipisahkan koma, “and”, atau “+”, untuk deretan panjang istilah kunci tanpa kata kecil di antaranya, untuk daftar berisi sedikitnya lima istilah kunci setelah kalimat pengantar apa pun, dan untuk jawaban yang kalimatnya hanya memperkenalkan istilah, seperti “It covers glucose and oxygen”, “We talked about the mitochondria”, atau “Glucose and oxygen are things”, juga bila istilahnya dipisahkan titik dua, titik koma, atau tanda pisah, dan untuk kata pengisi yang ragu-ragu di sekitar istilah, seperti “Maybe glucose and oxygen go somewhere, maybe mitochondria do something with energy and ATP …”. Kalimat lain yang hanya menyebut topik, seperti “The mitochondria are mentioned”, dan deretan istilah kunci yang dicampur kata kerja, seperti “resistance slows current voltage push charge flow multiplied decreases”, masih bisa mendapat skor tinggi.",
+        "Pelajaran yang ditempel mendapat 0%, dan ingatan yang banyak memakai kata-kata pelajaran dibatasi 50%. Marrow juga membatasi skor hingga 50% untuk daftar istilah kunci yang hanya dipisahkan koma, “and”, atau “+”, untuk deretan panjang istilah kunci tanpa kata kecil di antaranya, untuk daftar berisi sedikitnya lima istilah kunci setelah kalimat pengantar apa pun, dan untuk jawaban yang kalimatnya hanya memperkenalkan istilah, seperti “It covers glucose and oxygen”, “We talked about the mitochondria”, atau “Glucose and oxygen are things”, juga bila istilahnya dipisahkan titik dua, titik koma, atau tanda pisah, dan untuk kata pengisi yang ragu-ragu di sekitar istilah, seperti “Maybe glucose and oxygen go somewhere, maybe mitochondria do something with energy and ATP …”. Kalimat lain yang hanya menyebut topik, seperti “The mitochondria are mentioned”, dan deretan istilah kunci yang dicampur kata kerja, seperti “resistance slows current voltage push charge flow multiplied decreases”, masih bisa mendapat skor tinggi. Pemeriksaan ini mencakup frasa yang diuji dan variasi dekatnya: ungkapan ragu lain, kata kerja samar, jumlah yang salah seperti “five branches”, atau satuan yang tertukar masih bisa mendapat nilai.",
         "Marrow mengenali beberapa hubungan terbalik, misalnya “more resistance, more current” saat tegangan tetap. Penjelasan keliru dengan istilah yang tepat masih bisa mendapat nilai jika susunan katanya berbeda.",
         "Uji keyakinan menampilkan terlalu yakin atau kurang yakin, seperti Sam yang merasa 90% yakin atas skor 64%.",
       ],

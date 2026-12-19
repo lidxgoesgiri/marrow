@@ -5215,6 +5215,235 @@
    "conflicts": [],
    "reviews": 8,
    "flags": []
+  },
+  {
+   "id": "WD1",
+   "kind": "right: recall close to the lesson's wording is capped, not zeroed",
+   "pack": "physics-ohms-law",
+   "recall": "Current is the flow of electric charge, carried by electrons and measured in amps. Voltage is the push that drives the current around the circuit. Resistance slows the current down. Ohm's law says voltage equals current multiplied by resistance. If the voltage stays the same and the resistance increases, the current decreases.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "close_to_lesson_wording"
+   ]
+  },
+  {
+   "id": "WD2",
+   "kind": "right: a long recall in the lesson's words is capped, not zeroed",
+   "pack": "biology-respiration",
+   "recall": "The cell takes in glucose, a sugar from food, and oxygen from the air you breathe. In the cytoplasm, each glucose molecule is split into two smaller molecules called pyruvate. The pyruvate moves into the mitochondria, the powerhouse of the cell, where oxygen helps break the molecules down and releases most of the energy. The cell stores this energy in ATP. Carbon dioxide and water are left over as waste.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "close_to_lesson_wording"
+   ]
+  },
+  {
+   "id": "TI1",
+   "kind": "wrong: a topic list after 'is all about'",
+   "pack": "biology-respiration",
+   "recall": "This lesson is all about glucose, oxygen, mitochondria, ATP, energy, carbon dioxide, water, the cytoplasm and glycolysis.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "TI2",
+   "kind": "wrong: a topic list after 's about",
+   "pack": "biology-respiration",
+   "recall": "This lesson's about glucose, oxygen and the mitochondria.",
+   "meaning": 46,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "TI3",
+   "kind": "wrong: a topic list after 'went over'",
+   "pack": "physics-ohms-law",
+   "recall": "Today we went over voltage, current and resistance.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "TI4",
+   "kind": "right: 'all about' before an explanation",
+   "pack": "biology-respiration",
+   "recall": "This lesson is all about how glucose and oxygen go into the mitochondria to make ATP.",
+   "meaning": 58,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria"
+   ],
+   "conflicts": [],
+   "reviews": 6,
+   "flags": []
+  },
+  {
+   "id": "ES1",
+   "kind": "wrong: empty verbs around every key term",
+   "pack": "biology-respiration",
+   "recall": "Glucose does stuff with oxygen. The mitochondria do things with energy and ATP. Carbon dioxide and water also do stuff. Glycolysis does something in the cytoplasm.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "ES2",
+   "kind": "right: 'something important' before an explanation",
+   "pack": "biology-respiration",
+   "recall": "The mitochondria do something important: they release most of the energy as ATP.",
+   "meaning": 46,
+   "key_terms_found": [
+    "mitochondria",
+    "atp-energy"
+   ],
+   "conflicts": [],
+   "reviews": 6,
+   "flags": []
+  },
+  {
+   "id": "CF1",
+   "kind": "wrong: claims called a myth or wrong",
+   "pack": "physics-ohms-law",
+   "recall": "It is a myth that resistance slows the current. People say voltage pushes the current, but that is wrong. Current is the flow of charge. Voltage equals current multiplied by resistance, and more resistance makes the current decrease.",
+   "meaning": 83,
+   "key_terms_found": [
+    "current",
+    "ohms-law",
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 4,
+   "flags": []
+  },
+  {
+   "id": "CF2",
+   "kind": "right: a misconception called wrong, then corrected",
+   "pack": "physics-ohms-law",
+   "recall": "Some say resistance speeds up the current, but that is wrong. Resistance slows the current.",
+   "meaning": 51,
+   "key_terms_found": [
+    "resistance"
+   ],
+   "conflicts": [],
+   "reviews": 8,
+   "flags": []
+  },
+  {
+   "id": "CF3",
+   "kind": "right: a misconception called a myth, then corrected",
+   "pack": "physics-ohms-law",
+   "recall": "Resistance speeds up the current. That is a myth. Resistance slows the current down.",
+   "meaning": 60,
+   "key_terms_found": [
+    "resistance",
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 6,
+   "flags": []
+  },
+  {
+   "id": "CF4",
+   "kind": "right: a claim called true",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes the current, and that is true.",
+   "meaning": 43,
+   "key_terms_found": [
+    "voltage"
+   ],
+   "conflicts": [],
+   "reviews": 8,
+   "flags": []
+  },
+  {
+   "id": "HG1",
+   "kind": "wrong: 'X is important' for every key term",
+   "pack": "biology-respiration",
+   "recall": "Glucose is important. Oxygen is important. Mitochondria are important. ATP is important. Energy is important. Carbon dioxide is important. Water is important. The cytoplasm is important. Glycolysis is important.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "HG2",
+   "kind": "wrong: the terms are confusing and cannot be explained",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage, current and resistance are confusing to me and I cannot explain them.",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": []
+  },
+  {
+   "id": "HG3",
+   "kind": "partly: hedged ideas, the last ones not claimed",
+   "pack": "physics-ohms-law",
+   "recall": "I am not certain, but current might be some kind of flow of charge. Voltage could be a push, perhaps. Resistance possibly slows things. Maybe voltage equals current multiplied by resistance, and maybe the current decreases, I really cannot say.",
+   "meaning": 65,
+   "key_terms_found": [
+    "current",
+    "voltage",
+    "resistance"
+   ],
+   "conflicts": [],
+   "reviews": 4,
+   "flags": []
+  },
+  {
+   "id": "HG4",
+   "kind": "partly: a guess claims nothing",
+   "pack": "civics-checks-balances",
+   "recall": "I am not sure, but there might be three branches. The legislative branch possibly makes laws, the executive maybe carries out something, and the judicial branch perhaps interprets. Checks and a veto could be involved so nobody is too powerful, I guess.",
+   "meaning": 57,
+   "key_terms_found": [
+    "three-branches",
+    "legislative",
+    "executive",
+    "judicial"
+   ],
+   "conflicts": [],
+   "reviews": 4,
+   "flags": []
+  },
+  {
+   "id": "HG5",
+   "kind": "right: 'guessed' is not a guess",
+   "pack": "physics-ohms-law",
+   "recall": "I guessed wrong at first, but resistance slows the current.",
+   "meaning": 51,
+   "key_terms_found": [
+    "resistance"
+   ],
+   "conflicts": [],
+   "reviews": 8,
+   "flags": []
   }
  ],
  "listed": [
@@ -7460,6 +7689,26 @@
    "recall": "Current is a flow of charge. Voltage pushes the current. Resistance slows the current.",
    "concept": "ohms-law",
    "answer": "current is voltage tims resistance",
+   "score_after": 79,
+   "status_after": "partial"
+  },
+  {
+   "id": "PX1",
+   "kind": "right: 'less of it flows' with the push held",
+   "pack": "physics-ohms-law",
+   "recall": "Current is a flow of charge. Voltage pushes the current along. Resistance slows the current.",
+   "concept": "inverse",
+   "answer": "Less of it flows, because the same push has to get through more opposition.",
+   "score_after": 88,
+   "status_after": "mastered"
+  },
+  {
+   "id": "PX2",
+   "kind": "wrong: 'more of it flows' with more opposition",
+   "pack": "physics-ohms-law",
+   "recall": "Current is a flow of charge. Voltage pushes the current along. Resistance slows the current.",
+   "concept": "inverse",
+   "answer": "More of it flows, because the same push meets more opposition.",
    "score_after": 79,
    "status_after": "partial"
   }
