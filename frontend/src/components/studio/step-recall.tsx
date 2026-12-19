@@ -41,7 +41,7 @@ export function meaningWords(text: string) {
 /** Every word says "I don't remember", read the way the grader reads it: nothing to grade yet. */
 export function onlyUnsure(text: string) {
   const tokens = tokenize(text);
-  const unsure = unsureWords(tokens);
+  const unsure = unsureWords(tokens, text);
   return tokens.length > 0 && tokens.every((t) => unsure.has(t.start));
 }
 
@@ -86,7 +86,7 @@ export function StepRecall({
   const error = !tooShort
     ? null
     : unsure
-      ? t.studio.recall.unsure
+      ? text.trim().endsWith("?") ? t.studio.recall.questionOnly : t.studio.recall.unsure
       : method === "paper_photo"
         ? short.photo
         : method === "voice"

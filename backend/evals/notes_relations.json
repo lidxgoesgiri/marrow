@@ -1,0 +1,70 @@
+[
+  {
+    "title": "A map of a fictional park",
+    "raw": "The red bridge is north of the library. The blue lake is east of the market. The yellow tower is south of the station. The green playground is west of the museum.",
+    "correct": "I remember the library has a red bridge to its north. East of the market is the blue lake. South of the station is a yellow tower. West of the museum is a green playground.",
+    "reversed": "I remember the library has a red bridge to its south. West of the market is the blue lake. North of the station is a yellow tower. East of the museum is a green playground."
+  },
+  {
+    "title": "Changing states of water",
+    "raw": "Evaporation converts liquid water into water vapor when heat is added. Condensation changes water vapor into liquid droplets as the air cools. Freezing turns liquid water into solid ice. Melting changes solid ice into liquid water.",
+    "correct": "During melting, solid ice becomes liquid water. During freezing, liquid water becomes solid ice. Condensation produces liquid droplets from water vapor. Evaporation takes liquid water and makes water vapor.",
+    "reversed": "During freezing, solid ice becomes liquid water. During melting, liquid water becomes solid ice. Evaporation produces liquid droplets from water vapor. Condensation takes liquid water and makes water vapor."
+  },
+  {
+    "title": "Blood flow",
+    "raw": "Arteries carry blood away from the heart. Veins bring blood back to the heart. Valves prevent blood from flowing backwards.",
+    "correct": "The arteries carry blood away from the heart. The veins bring blood back to the heart. The valves stop the blood flowing backwards.",
+    "reversed": "Arteries bring blood back to the heart. Veins carry blood away from the heart. Valves allow blood to flow backwards.",
+    "controls": [
+      "The veins carry blood back to the heart.",
+      "Veins carry blood to the heart.",
+      "Blood flowing backwards is stopped by the valves."
+    ]
+  },
+  {
+    "title": "Newsroom",
+    "raw": "Writers draft stories for the newspaper. Editors review stories before publication. Filters block unwanted messages from strangers.",
+    "correct": "At the newspaper writers draft new stories. Before publication editors review the stories. Our filters block unwanted messages from strangers.",
+    "reversed": "Writers review stories before publication. Editors draft stories for the newspaper. Filters allow unwanted messages from strangers."
+  },
+  {
+    "title": "Museum rules",
+    "raw": "Cameras are not allowed in the gallery. The guard keeps visitors out of the storeroom. Tickets cost less than guidebooks.",
+    "correct": "In the gallery cameras are not allowed. The guard keeps the visitors out of the storeroom. A ticket costs less than a guidebook.",
+    "reversed": "Cameras are allowed in the gallery. The guard lets visitors into the storeroom. Guidebooks cost less than tickets.",
+    "controls": [
+      "Cameras are forbidden in the gallery.",
+      "Guidebooks cost more than tickets."
+    ]
+  },
+  {
+    "title": "Gas exchange",
+    "raw": "Oxygen moves from the air sacs into the blood. Carbon dioxide passes out of the blood into the air sacs. When we breathe in, the diaphragm moves down.",
+    "correct": "Oxygen goes from the air sacs into the blood. Carbon dioxide leaves the blood and goes into the air sacs. The diaphragm moves down when we breathe in.",
+    "reversed": "Oxygen moves from the blood into the air sacs. Carbon dioxide passes out of the air sacs into the blood. When we breathe in, the diaphragm moves up.",
+    "controls": [
+      "Oxygen enters the blood from the air sacs.",
+      "The diaphragm goes down as we breathe in."
+    ]
+  },
+  {
+    "title": "Circuit parts",
+    "raw": "A resistor reduces the current in a circuit. A closed switch lets current flow around the circuit. Electrons flow from the negative terminal to the positive terminal.",
+    "correct": "In a circuit, a resistor reduces the current. A closed switch lets the current flow around the circuit. Electrons travel from the negative terminal to the positive terminal.",
+    "reversed": "A resistor increases the current in a circuit. A closed switch stops current flowing around the circuit. Electrons flow from the positive terminal to the negative terminal.",
+    "controls": [
+      "Resistors lower the current.",
+      "Current can flow around the circuit when the switch is closed."
+    ]
+  },
+  {
+    "title": "Who pays whom",
+    "raw": "Borrowers pay interest to lenders. Japan exports cars to Australia. Muscles pull on bones.",
+    "correct": "Interest is paid by borrowers to the lenders. Cars are exported by Japan to Australia. Bones are pulled on by muscles.",
+    "reversed": "Lenders pay interest to borrowers. Australia exports cars to Japan. Muscles push on bones.",
+    "controls": [
+      "Borrowers give interest to lenders."
+    ]
+  }
+]

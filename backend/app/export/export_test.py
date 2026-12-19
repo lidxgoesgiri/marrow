@@ -39,7 +39,7 @@ def test_html_proof_shows_mastery_after_repair():
         ],
     )
     html = build_proof_html(sealed, None, NOW.date())
-    assert "85% to 100%" in html
+    assert "85% to 100% (+15 points)" in html
 
 
 def test_ics_has_two_all_day_reviews_in_rfc5545_form():

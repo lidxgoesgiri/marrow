@@ -589,9 +589,14 @@ function bySentence(tokens: Token[]): Map<number, Token[]> {
  * Where the words start of each sentence part in which the learner says they do not know. A
  * contrast word ends the part: "I am not sure, but glucose goes in" says glucose goes in.
  */
-export function unsureWords(tokens: Token[]): Set<number> {
+export function unsureWords(tokens: Token[], text: string): Set<number> {
   const found = new Set<number>();
-  for (const words of bySentence(tokens).values()) {
+  const spans = sentenceSpans(text);
+  for (const [sentence, words] of bySentence(tokens)) {
+    if (text.slice(words.at(-1)!.end, spans[sentence][1]).includes("?")) {
+      for (const token of words) found.add(token.start);
+      continue;
+    }
     const norms = words.map((t) => t.norm);
     const cuts = norms.flatMap((norm, i) => (CONTRAST.has(norm) ? [i] : []));
     for (const phrase of UNSURE.map((p) => p.split(" "))) {
@@ -625,6 +630,346 @@ export function answersQuestion(concept: ConceptNode, found: ConceptGrade, token
         const before = words.slice(Math.max(0, start - ACCEPT_REACH), start);
         if (!before.some((t) => DENIALS.has(t.norm) || t.norm === "cannot")) return true;
       }
+    }
+  }
+  return false;
+}
+
+// Only infer a reversal with the same subject and both distinct endpoints.
+const OPPOSITE = new Map([["north", "south"], ["south", "north"], ["east", "west"], ["west", "east"]]);
+const TRANSFORMS = new Set("turns turn converts convert changes change transforms transform".split(" "));
+
+// Words that block versus let something through: "valves prevent backflow" against "allow".
+const BLOCKING = new Set(
+  "prevent prevents prevented stop stops stopped block blocks blocked keep keeps kept hold holds held forbid forbids forbidden ban bans banned".split(
+    " ",
+  ),
+);
+const ALLOWING = new Set("allow allows allowed let lets permit permits permitted enable enables enabled".split(" "));
+// Which way something goes: "carry blood away from the heart" against "bring it back".
+const AWAY = new Set("away out outward outwards".split(" "));
+const BACK = new Set("back toward towards inward inwards".split(" "));
+const RISE = new Set("up upward upwards rise rises rising rose".split(" "));
+const SINK = new Set("down downward downwards fall falls falling fell sink sinks sank sinking".split(" "));
+// Verbs and comparisons whose opposite says the reverse: "a resistor reduces the current".
+const PAIRS: [string, string][] = [
+  ["increase increases increased raise raises raised boost boosts boosted", "decrease decreases decreased reduce reduces reduced lower lowers lowered"],
+  ["push pushes pushed", "pull pulls pulled"],
+  ["absorb absorbs absorbed", "release releases released reflect reflects reflected emit emits"],
+  ["store stores stored", "release releases released"],
+  ["help helps helped protect protects protected", "harm harms harmed hurt hurts damage damages"],
+  ["encourage encourages encouraged", "discourage discourages discouraged"],
+  ["attract attracts attracted", "repel repels repelled"],
+  ["heat heats heated warm warms warmed", "cool cools cooled"],
+  ["open opens opened", "close closes closed"],
+  ["add adds added", "remove removes removed"],
+  ["gain gains gained", "lose loses lost"],
+  ["buy buys bought", "sell sells sold"],
+  ["lend lends lent", "borrow borrows borrowed"],
+  ["faster quicker", "slower"],
+  ["stronger", "weaker"],
+  ["bigger larger", "smaller"],
+  ["cheaper", "dearer costlier expensive"],
+];
+const OPPOSED: [Set<string>, Set<string>][] = (
+  [
+    [BLOCKING, ALLOWING],
+    [AWAY, BACK],
+    [RISE, SINK],
+    ...PAIRS.map(([a, b]) => [new Set(a.split(" ")), new Set(b.split(" "))] as [Set<string>, Set<string>]),
+  ] as [Set<string>, Set<string>][]
+).flatMap(([mine, theirs]) => [
+  [mine, theirs],
+  [theirs, mine],
+] as [Set<string>, Set<string>][]);
+// "Up" and "down" give a direction only after a verb of motion: "the diaphragm moves down", not
+// "enzymes speed up the breakdown" or "food breaks down".
+const MOVES = new Set(
+  "move moves moved moving go goes went going flow flows flowed travel travels travelled climb climbs climbed drift drifts drifted slide slides slid swim swims swam fly flies flew pass passes passed come comes came".split(
+    " ",
+  ),
+);
+// Words that state the same relation from the other side: "Black moves after White" is "White
+// moves before Black".
+const CONVERSES: [string, string][] = [
+  ["before", "after"],
+  ["above", "below"],
+  ["over", "under"],
+  ["more", "less"],
+  ["earlier", "later"],
+  ["first", "last"],
+  ["older", "younger"],
+  ["higher", "lower"],
+  ["closer", "farther"],
+  ["closer", "further"],
+  ["nearer", "farther"],
+  ["bigger", "smaller"],
+  ["larger", "smaller"],
+  ["heavier", "lighter"],
+  ["faster", "slower"],
+  ["stronger", "weaker"],
+  ["taller", "shorter"],
+  ["longer", "shorter"],
+  ["hotter", "colder"],
+  ["warmer", "cooler"],
+  ["denser", "less"],
+];
+// Every word with an opposite, as stems: they are what changes, not what the sentence is about.
+const OPPOSITES = new Set(OPPOSED.flatMap(([mine, theirs]) => [...mine, ...theirs].map((w) => stem(w))));
+// Words of motion join a sentence as "from" and "to" do: "carry blood away from the heart".
+const MOTION = new Set([...AWAY, ...BACK, ..."through across around along onto inside outside".split(" ")]);
+// A note can open with when or where: "When you breathe in, the diaphragm moves down."
+const LEADING = new Set("when if in during after before while because as on at once".split(" "));
+// Where something goes: "from the lungs into the blood".
+const TARGETS = new Set("into to toward towards onto".split(" "));
+
+/** One sentence of a learner's notes, read for the checks below. */
+interface Note {
+  subject: string | null; // null when no word of it can stand for this sentence alone
+  terms: Set<string>; // the idea's key terms, which also tie a sentence to it
+  verb: string | null; // the first content word after the subject
+  own: Set<string>;
+  norms: Set<string>;
+  denied: string | null; // what a negation in the note denies: "not allowed" -> "allowed"
+  flow: [string, string] | null; // "from X into Y"
+  than: [string, string] | null; // "longer than Y": the comparison and Y
+}
+
+/** The words of a sentence, with "up" and "down" kept only as directions of motion. */
+function directionsOf(words: Token[]): Set<string> {
+  return new Set(
+    words
+      .filter((t, i) => (t.norm !== "up" && t.norm !== "down") || (i > 0 && MOVES.has(words[i - 1].norm)))
+      .map((t) => t.norm),
+  );
+}
+
+/** The words after a leading clause: "When you breathe in, the diaphragm moves down". */
+function mainOf(words: Token[]): Token[] {
+  if (words.length && LEADING.has(words[0].norm) && words.at(-1)!.clause !== words[0].clause) {
+    const rest = words.filter((t) => t.clause !== words[0].clause);
+    return rest.length ? rest : words;
+  }
+  return words;
+}
+
+const firstContent = (words: Token[]): Token | null => contentTokens(words)[0] ?? null;
+
+/** How many words mark a source at i: "from" is one, "out of" two, anything else none. */
+function sourceAt(words: Token[], i: number): number {
+  if (words[i].norm === "from") return 1;
+  if (words[i].norm === "out" && words[i + 1]?.norm === "of") return 2;
+  return 0;
+}
+
+/**
+ * (X, Y) of "from X into Y" or "out of X into Y". With two sources, the one right before the
+ * destination: "heat from the sun evaporates water from the ocean into the air".
+ */
+function flowOf(words: Token[]): [string, string] | null {
+  for (let i = 0; i < words.length; i++) {
+    const size = sourceAt(words, i);
+    if (!size) continue;
+    const rest = words.slice(i + size);
+    const source = firstContent(rest);
+    if (!source) return null;
+    const after = rest.slice(rest.indexOf(source) + 1);
+    const at = after.findIndex((t) => TARGETS.has(t.norm));
+    if (at < 0) return null;
+    if (after.slice(0, at).some((_, k) => sourceAt(after, k) > 0)) continue;
+    const target = firstContent(after.slice(at + 1));
+    if (!target || target.stem === source.stem) return null;
+    return [source.stem, target.stem];
+  }
+  return null;
+}
+
+const COMPARATIVES = new Set(["more", "less", "fewer", "better", "worse"]);
+
+/** (comparison, first thing, second thing) of "summer days are longer than winter days". */
+function comparedOf(words: Token[]): [string, string, string] | null {
+  const norms = words.map((t) => t.norm);
+  const at = norms.indexOf("than");
+  if (at <= 0) return null;
+  const first = firstContent(words.slice(0, at));
+  const second = firstContent(words.slice(at + 1));
+  // The comparison is the nearest comparative before "than": "closer to the Sun than".
+  const word =
+    norms
+      .slice(0, at)
+      .reverse()
+      .find((n) => COMPARATIVES.has(n) || (cpLen(n) > 4 && n.endsWith("er"))) ?? null;
+  if (!first || !second || word === null) return null;
+  return [word, first.stem, second.stem];
+}
+
+/**
+ * The note's subject, the content words after it and how the sentence relates them. Only a key
+ * term of the idea or a word no other note uses can be the subject ("water" in a water cycle
+ * cannot), tried on the first two content words: "Root hairs" stands as "hairs".
+ */
+function noteOf(concept: ConceptNode, elsewhere: Set<string>): Note | null {
+  const words = mainOf(tokenize(concept.plain_definition)).filter((t) => !ARTICLES.has(t.norm));
+  const terms = new Set(concept.key_terms.flatMap((kt) => tokenize(kt.term).map((t) => t.stem)));
+  if (words.length < 3) return null;
+  const subject = contentTokens(words).slice(0, 2).find((t) => terms.has(t.stem) || !elsewhere.has(t.stem)) ?? null;
+  const after = subject ? words.slice(words.indexOf(subject) + 1) : words;
+  // "Not" or "never" deny the verb; "without a stamp" is a condition, not a denial.
+  const denial = after.findIndex((t) => DENIALS.has(t.norm));
+  const denied = denial >= 0 && subject ? firstContent(after.slice(denial + 1)) : null;
+  const verb = firstContent(after);
+  const compared = comparedOf(words);
+  return {
+    subject: subject ? subject.stem : null,
+    terms,
+    verb: verb && subject ? verb.stem : null,
+    own: new Set(contentTokens(after).map((t) => t.stem)),
+    norms: directionsOf(words),
+    denied: denied ? denied.stem : null,
+    flow: flowOf(words),
+    than: compared && subject && compared[1] === subject.stem ? [compared[0], compared[2]] : null,
+  };
+}
+
+const meets = (a: Set<string>, b: Set<string>) => [...a].some((x) => b.has(x));
+
+/**
+ * Ideas of a learner's own notes said the other way round, in a sentence about the idea: another
+ * idea's predicate ("Arteries bring blood back to the heart" when the veins do that), the opposite
+ * verb or direction ("Valves allow ...", "A resistor increases the current"), the two sides of the
+ * verb swapped ("Lenders pay interest to borrowers"), the ends of a movement swapped ("from the
+ * blood into the lungs"), a comparison turned round, or a denial dropped ("Phones are allowed"
+ * against "not allowed"). A synonym of its own verb ("The veins carry blood back") keeps a word
+ * only its own note has, so it stays right; so does a passive sentence, which names the doer after
+ * "by".
+ */
+export function notesSwapped(pack: StudyPack, sentences: Iterable<Token[]>): Set<string> {
+  const stemsOf = new Map(pack.concepts.map((c) => [c.id, new Set(tokenize(c.plain_definition).map((t) => t.stem))]));
+  const notes = new Map<string, Note>();
+  for (const concept of pack.concepts) {
+    const elsewhere = new Set<string>();
+    for (const [id, stems] of stemsOf) if (id !== concept.id) for (const stem of stems) elsewhere.add(stem);
+    const found = noteOf(concept, elsewhere);
+    if (found) notes.set(concept.id, found);
+  }
+  const swapped = new Set<string>();
+  for (const words of sentences) {
+    if (words.some((t) => NEGATIONS.has(t.norm))) continue;
+    const stems = words.map((t) => t.stem);
+    const content = contentTokens(words).map((t) => t.stem);
+    const passive = words.some((t) => t.norm === "by");
+    const flow = flowOf(words);
+    const compared = comparedOf(words);
+    for (const [cid, note] of notes) {
+      // The swapped ends of a movement, in a sentence about this idea: its subject, or a key term
+      // other than the two ends when the note has no subject of its own ("In osmosis, water moves
+      // from a dilute solution into a concentrated one").
+      if (note.flow !== null && flow !== null && flow[0] === note.flow[1] && flow[1] === note.flow[0]) {
+        const anchor = note.subject !== null ? new Set([note.subject]) : new Set([...note.terms].filter((t) => !note.flow!.includes(t)));
+        if (stems.some((s) => anchor.has(s))) {
+          swapped.add(cid);
+          continue;
+        }
+      }
+      if (note.subject === null || !stems.includes(note.subject)) continue;
+      const after = words.slice(stems.indexOf(note.subject) + 1);
+      if (note.denied !== null) {
+        if (after.some((t) => t.stem === note.denied)) swapped.add(cid);
+        continue;
+      }
+      const said = new Set(contentTokens(after).map((t) => t.stem));
+      const saidNorms = directionsOf(after);
+      // The sentence is about this subject when it opens its main clause: "The burner warms up
+      // the air" is not about a note whose subject is "warm".
+      const leads = (firstContent(mainOf(words)) ?? words[0]).stem === note.subject;
+      const whole = new Set(words.map((t) => t.norm));
+      const converse = CONVERSES.some(([a, b]) => (note.norms.has(a) && whole.has(b)) || (note.norms.has(b) && whole.has(a)));
+      // Another note that mentions this subject too may be the one the sentence restates.
+      const borrowed =
+        leads &&
+        !passive &&
+        [...notes].some(([oid, other]) => {
+          if (oid === cid || other.denied !== null || stemsOf.get(oid)!.has(note.subject!)) return false;
+          const theirs = [...said].filter((x) => other.own.has(x) && !note.own.has(x));
+          const mine = [...said].some((x) => note.own.has(x) && !other.own.has(x));
+          return theirs.length >= 2 && !mine;
+        });
+      // An opposite verb says the reverse only about the same thing: "The membrane lets nutrients
+      // in" is not the reverse of "keeps harmful substances out".
+      const rest = [...note.own].filter((x) => x !== note.verb && !OPPOSITES.has(x));
+      const sameThing = rest.filter((x) => said.has(x)).length >= Math.min(2, rest.length);
+      const opposed =
+        leads &&
+        sameThing &&
+        OPPOSED.some(([mine, theirs]) => meets(note.norms, mine) && meets(saidNorms, theirs) && !meets(saidNorms, mine));
+      // The other side of the verb comes first, then the verb: "Lenders pay interest to borrowers"
+      // against "Borrowers pay interest to lenders". A comparison has its own check: "Guidebooks
+      // cost more than tickets" is right.
+      const sides =
+        !passive &&
+        !converse &&
+        compared === null &&
+        content.length >= 3 &&
+        note.own.has(content[0]) &&
+        content[0] !== note.subject &&
+        content[0] !== note.verb &&
+        content[1] === note.verb &&
+        content.slice(2).includes(note.subject);
+      const turned =
+        note.than !== null &&
+        compared !== null &&
+        compared[0] === note.than[0] &&
+        compared[1] === note.than[1] &&
+        compared[2] === note.subject;
+      if (borrowed || opposed || sides || turned) swapped.add(cid);
+    }
+  }
+  return swapped;
+}
+
+function notesReversed(definition: string, sentences: Iterable<Token[]>): boolean {
+  const source = tokenize(definition);
+  if (!source.length || source.some((t) => NEGATIONS.has(t.norm))) return false;
+  const parts = source.map((t) => t.norm);
+  const candidates = [...sentences].filter((s) => !s.some((t) => NEGATIONS.has(t.norm)));
+  for (const [i, word] of parts.entries()) {
+    if (!OPPOSITE.has(word) || parts[i + 1] !== "of") continue;
+    const subject = contentTokens(source.slice(0, i));
+    const reference = contentTokens(source.slice(i + 2));
+    if (!subject.length || !reference.length) return false;
+    for (const sentence of candidates) {
+      for (const [j, token] of sentence.entries()) {
+        if (token.norm !== OPPOSITE.get(word)) continue;
+        if (sentence[j + 1]?.norm === "of") {
+          const other = contentTokens(sentence.slice(j + 2));
+          if (other[0]?.stem === reference[0].stem && sentence.some((t) => t.stem === subject.at(-1)!.stem)) return true;
+        }
+        if (sentence[j - 2]?.norm === "to" && sentence[j - 1]?.norm === "its") {
+          const before = sentence.slice(0, j - 2).map((t) => t.stem);
+          const ref = before.indexOf(reference[0].stem);
+          if (ref >= 0 && before.slice(ref + 1).includes(subject.at(-1)!.stem)) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  const verb = parts.findIndex((word) => TRANSFORMS.has(word));
+  const pivot = parts.indexOf("into", verb + 1);
+  if (verb < 0 || pivot < 0) return false;
+  const start = new Set(contentTokens(source.slice(verb + 1, pivot)).map((t) => t.stem));
+  const end = new Set(contentTokens(source.slice(pivot + 1)).map((t) => t.stem));
+  for (const sentence of candidates) {
+    if (!sentence.slice(0, 3).some((t) => t.norm === parts[0])) continue;
+    for (const [i, token] of sentence.entries()) {
+      if (!["from", "into", "becomes", "become", "makes", "make", "to"].includes(token.norm)) continue;
+      let left = new Set(sentence.slice(0, i).map((t) => t.stem));
+      let right = new Set(sentence.slice(i + 1).map((t) => t.stem));
+      if (token.norm === "from") [left, right] = [right, left];
+      const onlyLeft = [...left].filter((s) => !right.has(s));
+      if (onlyLeft.some((s) => end.has(s) && !start.has(s)) &&
+          [...right].some((s) => start.has(s) && !end.has(s)) &&
+          !onlyLeft.some((s) => start.has(s) && !end.has(s))) return true;
     }
   }
   return false;
@@ -692,7 +1037,11 @@ export function misstated(pack: StudyPack, text: string, tokens: Token[], graded
     candidates.push(english, read);
   }
   const found = new Set<string>();
+  const swapped = pack.is_synthetic ? new Set<string>() : notesSwapped(pack, sentences.values());
   for (const concept of pack.concepts) {
+    if (!pack.is_synthetic && (swapped.has(concept.id) || notesReversed(concept.plain_definition, sentences.values()))) {
+      found.add(concept.id);
+    }
     for (const phrase of concept.misconceptions ?? []) {
       const want = tokenize(phrase).map((t) => t.stem);
       const changes = want.some((word) => UP.has(word) || DOWN.has(word));
@@ -1102,6 +1451,8 @@ export function copiedFromLesson(pack: StudyPack, allTokens: Token[], minTokens 
 }
 
 // An introduction can hide a long list. A single vague sentence should not erase a real explanation.
+const TOPIC_INTRO = /(?:^| )(?:talked about|learned about|learnt about|read about|discussed|mention|mentioned|mentions|covered|studied|reviewed|membahas|belajar tentang|mempelajari|menyebutkan)(?: the)?$/;
+
 function namesOnly(text: string, spans: [number, number][]): boolean {
   // Overlapping hits from different ideas count once. Keep multiword terms together.
   const terms: [number, number][] = [];
@@ -1114,8 +1465,11 @@ function namesOnly(text: string, spans: [number, number][]): boolean {
   for (const [left, right] of sentenceSpans(text)) {
     const named = terms.filter(([a]) => left <= a && a < right);
     if (!named.length) continue;
-    const gaps = named.slice(1).map(([c], i) => text.slice(named[i][1], c).trim().toLowerCase());
-    if (gaps.some((gap) => ![",", "+", "and", ", and", ",and"].includes(gap))) {
+    const prefix = text.slice(left, named[0][0]).trim().toLowerCase().replace(/\s+/g, " ");
+    const topic = TOPIC_INTRO.test(prefix);
+    let gaps = named.slice(1).map(([c], i) => text.slice(named[i][1], c).trim().toLowerCase());
+    if (topic) gaps = gaps.filter(Boolean).map((gap) => gap.replace(/\bthe\b/g, "").trim());
+    if (gaps.some((gap) => ![",", "+", "and", ", and", ",and", "dan", ", dan"].includes(gap))) {
       onlyEmpty = false;
       continue;
     }
@@ -1127,7 +1481,8 @@ function namesOnly(text: string, spans: [number, number][]): boolean {
       .filter((w) => w && !PADDING.has(w))
       .join(" ");
     if (named.length >= 5 && (!tail || EMPTY_PREDICATES.has(tail))) return true;
-    if (text.slice(left, named[0][0]).trim() || !EMPTY_PREDICATES.has(tail)) onlyEmpty = false;
+    if (topic && /^(?:(?:and|dan) [a-z]+|today|yesterday|in class|last week|in the lesson|hari ini|kemarin|di kelas)?$/.test(tail)) continue;
+    if (prefix || !EMPTY_PREDICATES.has(tail)) onlyEmpty = false;
   }
   return onlyEmpty;
 }
@@ -1143,6 +1498,7 @@ function keywordList(text: string, tokens: Token[], words: Token[], spans: [numb
       (t.stop && !ARTICLES.has(t.norm)) ||
       UP.has(t.stem) ||
       DOWN.has(t.stem) ||
+      MOTION.has(t.norm) ||
       CAUSAL_WORDS.has(t.norm) ||
       CAUSAL_WORDS.has(translate(t.norm) ?? ""),
   );

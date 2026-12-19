@@ -25,7 +25,6 @@ export function ScoreDuel({
   rigid,
   meaning,
   penalized,
-  repaired,
   flagged = false,
   headingLevel = "h3",
   className,
@@ -33,7 +32,6 @@ export function ScoreDuel({
   rigid: number;
   meaning: number;
   penalized: number;
-  repaired?: number | null;
   /** A check such as copying the lesson stopped the grading; a note below says why. */
   flagged?: boolean;
   headingLevel?: "h2" | "h3" | "h4";
@@ -41,7 +39,6 @@ export function ScoreDuel({
 }) {
   const { t } = useT();
   const delta = meaning - rigid;
-  const shownMeaning = repaired ?? meaning;
 
   // Each card is a subgrid of the same four rows, so the titles share one height and the numbers line up.
   return (
@@ -63,19 +60,17 @@ export function ScoreDuel({
       />
       <ScoreCard
         heading={headingLevel}
-        tone={shownMeaning > rigid ? "rescued" : "same"}
+        tone={meaning > rigid ? "rescued" : "same"}
         title={t.scoreDuel.marrowTitle}
-        score={shownMeaning}
+        score={meaning}
         note={
-          flagged && shownMeaning === 0
+          flagged && meaning === 0
             ? t.scoreDuel.notScored
-            : repaired != null && repaired !== meaning
-              ? t.scoreDuel.repairedFrom(meaning)
-              : delta > 0
-                ? t.scoreDuel.fairer(delta)
-                : meaning === 0
-                  ? t.studio.results.duelBothEmpty
-                  : t.scoreDuel.sameScore
+            : delta > 0
+              ? t.scoreDuel.fairer(delta)
+              : meaning === 0
+                ? t.studio.results.duelBothEmpty
+                : t.scoreDuel.sameScore
         }
       />
       <p className="text-sm text-muted-foreground sm:col-span-2">{t.scoreDuel.keyTermsNote}</p>

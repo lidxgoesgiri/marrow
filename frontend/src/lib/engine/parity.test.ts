@@ -1,3 +1,4 @@
+import { extractStudyPack } from "./extract";
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import type { Channel, SealedAudit } from "@/lib/api/types";
@@ -284,4 +285,21 @@ describe("answers picked to break the grader get the Python verdicts", () => {
     ]);
     expect(applyRepairs(sealed, [answer]).outcomes[0].status_before).toBe("mastered");
   });
+});
+
+const notePairs: {title: string; raw: string; correct: string; reversed: string; controls?: string[]}[] =
+  JSON.parse(readFileSync(new URL("backend/evals/notes_relations.json", REPO), "utf8"));
+
+it.each(notePairs)("checks reversed relationships from notes: $title", (testCase) => {
+  const {pack} = extractStudyPack(testCase.title, testCase.raw);
+  const correct = auditRecall(pack, testCase.correct, "keyboard", 70);
+  const wrong = auditRecall(pack, testCase.reversed, "keyboard", 70);
+  expect(correct.meaning_score).toBe(100);
+  expect(correct.concept_results.some((c) => c.conflict)).toBe(false);
+  expect(wrong.concept_results.every((c) => c.conflict)).toBe(true);
+  expect([wrong.meaning_score, wrong.rigid_baseline.score]).toEqual([0, 0]);
+  // Synonyms, passive sentences and equivalent comparisons stay right.
+  for (const text of testCase.controls ?? []) {
+    expect(auditRecall(pack, text, "keyboard", 70).concept_results.some((c) => c.conflict)).toBe(false);
+  }
 });

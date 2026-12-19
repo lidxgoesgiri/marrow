@@ -270,6 +270,17 @@ function sentencesOf(
     if (FALSE.has(token.norm)) untrue.add(token.sentence);
     // "used up rather than stored" reads "used up ! stored", as "not stored" does.
     if (i + 1 < tokens.length && rather.has(tokens[i + 1].start)) continue;
+    // "If I double resistance" uses a pronoun, unlike "I doubles".
+    const after = tokens[i + 1];
+    if (token.norm === "i" && after?.sentence === token.sentence &&
+        ["double", "halve", "increase", "decrease", "raise", "lower"].includes(after.norm) &&
+        key === "physics-ohms-law/inverse") continue;
+    // "Cuts the current in half" is one decrease, not two.
+    if (token.norm === "half" && list.at(-2) === "down" && list.at(-1) === "current") continue;
+    // "Half as large" and "twice as large" each indicate just one direction.
+    if (key === "physics-ohms-law/inverse" && ["large", "much", "high", "big"].includes(token.norm) &&
+        i >= 2 && tokens[i - 1].norm === "as" && ["twice", "half"].includes(tokens[i - 2].norm) &&
+        tokens[i - 2].sentence === token.sentence) continue;
     const read = soundsLike(tokens, i, too);
     if (read) token = { ...token, norm: read, stem: read, stop: STOPWORDS.has(read) };
     let word: string | null;
@@ -335,14 +346,19 @@ export function relationVerdict(
         found.push([first, last, right, denied || untrue.has(sentence) || !said(list, clauses, first)]);
       }
     }
+    // Allow a qualified denial followed by a correction within one sentence.
+    let affirmed = false;
+    let rejected = false;
     for (const [first, last, right, denied] of found) {
       if (found.some(([a, b]) => a <= first && last <= b && b - a > last - first)) continue;
       if (!right && !denied) return "against";
       if (right) {
-        stated = stated || !denied;
-        against = against || denied;
+        affirmed ||= !denied;
+        rejected ||= denied;
       }
     }
+    stated ||= affirmed;
+    against ||= rejected && !affirmed;
     // A stated product is evidence too. An otherwise valid verb cannot override it.
     if (rule.products) {
       for (const [i, word] of list.entries()) {
@@ -358,8 +374,8 @@ export function relationVerdict(
   // "Which two things…?" is answered by naming them; the rule only catches an answer that goes
   // against the idea ("glucose and oxygen come out"), and key terms decide the rest.
   if (rule.list) return against ? "against" : null;
-  if (stated) return "said";
-  return against ? "against" : "absent";
+  if (against) return "against";
+  return stated ? "said" : "absent";
 }
 
 /**

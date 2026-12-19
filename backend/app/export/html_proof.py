@@ -82,7 +82,8 @@ def build_proof_html(
     if repair.updated_score is not None:
         rows.append(
             f'<tr><th scope="row">After practice answers</th>'
-            f"<td>{report.meaning_score}% to {repair.updated_score}%</td></tr>"
+            f"<td>{report.meaning_score}% to {repair.updated_score}% "
+            f"(+{repair.score_gain} {'point' if repair.score_gain == 1 else 'points'})</td></tr>"
         )
     calibration = report.calibration
     rows.append(
@@ -121,7 +122,7 @@ def build_proof_html(
     if sealed.lesson_source == "learner_notes":
         origin = (
             "<p>Lesson source: the learner's own notes. Marrow built the answer key from them "
-            "and did not check the notes themselves.</p>"
+            "and did not check the notes themselves. Scores show key term coverage. Compare each explanation with the source before relying on it.</p>"
         )
     else:
         origin = ""

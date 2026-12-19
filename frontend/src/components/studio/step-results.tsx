@@ -114,11 +114,15 @@ export function StepResults({
   const next = openIdeas[0] && concepts.get(openIdeas[0].concept_id)?.micro_check.prompt;
   const attempted = Object.keys(outcomes).length > 0;
   const translatedPrompt = next && question(next);
+  const selfCheck = !bundled && !copied
+    ? report.concept_results.find((item) => item.status === "mastered" && item.evidence_quote)
+    : undefined;
   const speakIndonesian = lang === "id" && (!next || !!translatedPrompt);
   const spoken = speakIndonesian ? [
+    bundled ? "" : t.studio.results.ownNotesCheck,
     `Skor awal Marrow ${report.meaning_score} persen. Penilai ejaan ketat memberi ${report.rigid_baseline.score} persen.`,
     practiced != null
-      ? `Setelah latihan, skormu ${practiced} persen. Istilah kunci kini ditemukan untuk ${found} dari ${total} gagasan.`
+      ? `Setelah latihan, skormu ${practiced} persen, naik ${repair.score_gain} poin. Istilah kunci kini ditemukan untuk ${found} dari ${total} gagasan.`
       : "",
     flags.length
       ? t.labels.flagAdvice[flags[0]]
@@ -128,9 +132,10 @@ export function StepResults({
           ? "Semua pertanyaan sudah dijawab."
           : "",
   ].filter(Boolean).join(" ") : [
+    bundled ? "" : t.studio.results.ownNotesCheck,
     report.tts_summary.replace(/ Next, (practice this idea|answer this question): .*$/, ""),
     practiced != null
-      ? `After your practice answers, the score is ${practiced} percent, with key terms found for ${found} of ${total} ideas.`
+      ? `After your practice answers, the score is ${practiced} percent, up ${repair.score_gain} ${repair.score_gain === 1 ? "point" : "points"}, with key terms found for ${found} of ${total} ideas.`
       : "",
     flags.length ? "" : next ? `Next, answer this question: ${next}` : attempted ? "No idea is left open." : "",
   ]
@@ -159,7 +164,7 @@ export function StepResults({
         </p>
       )}
 
-      {/* Once every idea is closed, the summary itself carries the 100% message instead of a second card. */}
+      {/* Keep the practice result separate from the comparison on the initial answer. */}
       <div
         className={cn(
           "flex flex-wrap items-center justify-between gap-3 rounded-xl border p-4",
@@ -169,11 +174,14 @@ export function StepResults({
         <div className={cn(reachedFullMastery && "flex items-start gap-3")}>
           {reachedFullMastery && <Award aria-hidden className="mt-0.5 size-5 shrink-0 text-rescued" />}
           <div>
-            {reachedFullMastery && <p className="font-bold text-rescued">{t.studio.results.masteryTitle}</p>}
             <p id="res-summary" tabIndex={-1} className="tabular-nums rounded-md text-lg font-bold">
-              {t.studio.results.summaryLine(report.rigid_baseline.score, practiced ?? report.meaning_score)}
+              {practiced != null
+                ? t.studio.results.practiceResult(practiced, repair.score_gain)
+                : bundled
+                  ? t.studio.results.summaryLine(report.rigid_baseline.score, report.meaning_score)
+                  : t.studio.results.coverage(report.meaning_score)}
             </p>
-            {reachedFullMastery && <p className="mt-0.5">{t.studio.results.masteryBody(report.meaning_score)}</p>}
+            {reachedFullMastery && <p className="mt-0.5">{t.studio.results.revisit}</p>}
           </div>
         </div>
         {openIdeas.length > 0 && (
@@ -190,7 +198,7 @@ export function StepResults({
       <section aria-labelledby="res-scores" className="grid gap-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h3 id="res-scores" className="text-2xl font-bold">
-            {t.studio.results.twoGrades}
+            {bundled ? t.studio.results.twoGrades : t.studio.results.firstCoverage}
           </h3>
           <SpeakButton
             id="feedback"
@@ -206,18 +214,27 @@ export function StepResults({
           rigid={report.rigid_baseline.score}
           meaning={report.meaning_score}
           penalized={report.rigid_baseline.penalized_tokens.length}
-          repaired={practiced}
           flagged={flags.length > 0}
           headingLevel="h4"
         />
-        {/* Own notes have no list of wrong statements, so a false sentence can still earn credit. */}
-        {!bundled && <p className="text-sm text-muted-foreground">{t.studio.results.ownNotesCheck}</p>}
+        {!bundled && (
+          <div className="grid gap-3">
+            <p className="max-w-[65ch]">{t.studio.results.ownNotesCheck}</p>
+            {selfCheck && (
+              <SourceCheck
+                key={report.audit_id}
+                quote={selfCheck.evidence_quote!}
+                source={concepts.get(selfCheck.concept_id)!.plain_definition}
+                onEdit={onEditRecall}
+              />
+            )}
+          </div>
+        )}
         {/* Mounted empty and filled only when an answer changes the score. */}
         <p role="status" className="sr-only">
-          {practiced != null &&
-            `${reachedFullMastery ? `${t.studio.results.masteryTitle}. ` : ""}${t.studio.results.masteryAnnounced(practiced)}`}
+          {practiced != null && t.studio.results.masteryAnnounced(practiced, repair.score_gain)}
         </p>
-        <div className="flex items-start gap-3 rounded-xl border bg-card p-4">
+        {bundled && <div className="flex items-start gap-3 rounded-xl border bg-card p-4">
           <Gauge aria-hidden className="mt-1 size-5 shrink-0 text-primary" />
           <div>
             <p className="font-bold">
@@ -234,7 +251,7 @@ export function StepResults({
               </p>
             )}
           </div>
-        </div>
+        </div>}
         {flags.length > 0 && (
           <div className="flex items-start gap-3 rounded-xl border border-blindspot/30 bg-blindspot-surface p-4">
             <AlertTriangle aria-hidden className="mt-1 size-5 shrink-0 text-blindspot" />
@@ -302,6 +319,33 @@ export function StepResults({
         onSave={onSave}
       />
     </div>
+  );
+}
+
+function SourceCheck({ quote, source, onEdit }: { quote: string; source: string; onEdit: () => void }) {
+  const { t } = useT();
+  const copy = t.studio.results;
+  const [reviewed, setReviewed] = useState(false);
+  return (
+    <details className="rounded-xl border border-border-strong/40 bg-card px-4">
+      <summary className="cursor-pointer py-3 font-bold text-primary">{copy.selfCheck}</summary>
+      <div className="grid gap-4 pb-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          {[[copy.inYourWords, quote], [copy.sourceLine, source]].map(([label, text]) => (
+            <figure key={label} className="grid min-w-0 content-start gap-1">
+              <figcaption className="font-bold">{label}</figcaption>
+              <blockquote className="border-l-4 border-primary pl-3 wrap-anywhere">{text}</blockquote>
+            </figure>
+          ))}
+        </div>
+        <p>{copy.selfPrompt}</p>
+        <div className="flex flex-wrap gap-3">
+          <Button type="button" variant="outline" onClick={() => setReviewed(true)}>{copy.looksRight}</Button>
+          <Button type="button" onClick={onEdit}>{copy.editCheck}</Button>
+        </div>
+        <p role="status" className="empty:sr-only">{reviewed ? copy.reviewed : ""}</p>
+      </div>
+    </details>
   );
 }
 

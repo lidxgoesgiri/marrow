@@ -54,7 +54,7 @@ class ConceptNode(BaseModel):
     micro_check: MicroCheck
     misconceptions: list[Phrase] = Field(
         default_factory=list,
-        max_length=32,
+        max_length=40,
         description="Common wrong statements about this idea, a few words each. When the "
         "learner writes one in a sentence, the idea earns no credit and stays open.",
     )
