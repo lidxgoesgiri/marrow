@@ -111,7 +111,18 @@ EMPTY_PREDICATES = {
     "is a phrase",
     "exist",
     "are important",
+    "is important",
+    "matter",
+    "matters",
+    "are related",
+    "is related",
+    "are connected",
+    "is connected",
+    "are interesting",
+    "is interesting",
 }
+# Words that only pad an empty predicate: "are all important too", "matter as well".
+PADDING = frozenset("all too also really very both so as well just".split())
 # Articles and possessives add no explanation: "the glucose the oxygen" is still a list.
 ARTICLES = frozenset(
     "a an the this these those my your our their his her its some any si sang para "
@@ -210,7 +221,33 @@ UNSURE = (
     "no clue",
     "no idea",
     "not sure",
+    "not really sure",
     "unsure",
+    "dunno",
+    "donno",
+    # Vague on purpose: "something about glucose", "they were in there somewhere".
+    "something about",
+    "something to do with",
+    "kayaknya tentang",
+    "sepertinya tentang",
+    "in there somewhere",
+    "somewhere in there",
+    "i could not tell",
+    "i couldn t tell",
+    "i couldnt tell",
+    "i cannot tell",
+    "i can t tell",
+    "i cant tell",
+    # "I don't get how ..." (a question word follows, so "current does not get through" stays).
+    "not get what",
+    "not get how",
+    "not get why",
+    "t get what",
+    "t get how",
+    "t get why",
+    "dont get what",
+    "dont get how",
+    "dont get why",
     "forgot",
     "forget",
     "forgotten",
@@ -1060,7 +1097,11 @@ def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
         if any(gap not in {",", "+", "and", ", and", ",and"} for gap in gaps):
             only_empty = False
             continue
-        tail = " ".join(text[named[-1][1] : right].rstrip(".!?;\n").lower().split())
+        tail = " ".join(
+            w
+            for w in text[named[-1][1] : right].rstrip(".!?;\n").lower().split()
+            if w not in PADDING
+        )
         if len(named) >= 5 and (not tail or tail in EMPTY_PREDICATES):
             return True
         if text[left : named[0][0]].strip() or tail not in EMPTY_PREDICATES:

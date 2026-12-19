@@ -35,6 +35,10 @@ const RULES: [RegExp, (m: RegExpMatchArray) => [string, string]][] = [
     /^You named a key term\. Now answer the question in a sentence: (.+)$/,
     (m) => ["Kamu menyebut satu istilah kunci. Sekarang jawab pertanyaannya dalam satu kalimat:", m[1]],
   ],
+  [
+    /^Marrow could not match this to the lesson check\. Compare it with the hint, then try other words: (.+)$/,
+    (m) => ["Marrow belum bisa mencocokkan jawaban ini dengan kriteria latihan. Bandingkan dengan petunjuk, lalu coba kata-kata lain:", m[1]],
+  ],
   [/^Your answer matches the lesson check\.$/, () => ["Jawabanmu cocok dengan kriteria latihan.", ""]],
   [
     /^Your answer matches the lesson check\. Marrow read “(.+)” as “(.+)”\.$/,

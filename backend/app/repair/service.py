@@ -55,6 +55,13 @@ REFERS = frozenset(
 )
 UNSURE_FEEDBACK = "That is fine. Open the hint, read it once, then say the idea in your own words."
 NAMED_FEEDBACK = "You named a key term. Now answer the question in a sentence: {prompt}"
+# A whole sentence the rules could not read: asking for "a sentence" again would be wrong.
+UNMATCHED_FEEDBACK = (
+    "Marrow could not match this to the lesson check. Compare it with the hint, then try other "
+    "words: {prompt}"
+)
+# From this many words an answer counts as a sentence, not a named term.
+SENTENCE_WORDS = 4
 
 
 def _copied(
@@ -276,8 +283,9 @@ def apply_repairs(
             elif answered is False:
                 # The question asks what happens; a key term alone does not say it. A fill-in
                 # question gets the first-letter hint again.
+                named = UNMATCHED_FEEDBACK if len(words) >= SENTENCE_WORDS else NAMED_FEEDBACK
                 feedback = (
-                    NAMED_FEEDBACK.format(prompt=concept.micro_check.prompt)
+                    named.format(prompt=concept.micro_check.prompt)
                     if found.hits and not fill_in
                     else _feedback(concept, before, bool(found.hits), [])
                 )

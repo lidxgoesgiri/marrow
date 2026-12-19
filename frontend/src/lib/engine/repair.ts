@@ -54,6 +54,11 @@ const REFERS = new Set("it its they them their this these those ini itu dia mere
 const UNSURE_FEEDBACK = "That is fine. Open the hint, read it once, then say the idea in your own words.";
 const namedFeedback = (prompt: string) =>
   `You named a key term. Now answer the question in a sentence: ${prompt}`;
+// A whole sentence the rules could not read: asking for "a sentence" again would be wrong.
+const unmatchedFeedback = (prompt: string) =>
+  `Marrow could not match this to the lesson check. Compare it with the hint, then try other words: ${prompt}`;
+// From this many words an answer counts as a sentence, not a named term.
+const SENTENCE_WORDS = 4;
 
 /**
  * Where a pasted answer comes from, "hint" or "lesson"; null for the learner's own words.
@@ -286,9 +291,10 @@ export function applyRepairs(
       } else if (answered === false) {
         // The question asks what happens; a key term alone does not say it. A fill-in question
         // gets the first-letter hint again.
+        const named = words.length >= SENTENCE_WORDS ? unmatchedFeedback : namedFeedback;
         message =
           found.hits.length && !fillIn
-            ? namedFeedback(concept.micro_check.prompt)
+            ? named(concept.micro_check.prompt)
             : feedback(concept, before, found.hits.length > 0, []);
       } else if (answered) {
         unexplained.delete(concept.id);

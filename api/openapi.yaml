@@ -1370,7 +1370,7 @@ components:
             maxLength: 60
             minLength: 1
           type: array
-          maxItems: 24
+          maxItems: 32
           title: Misconceptions
           description: Common wrong statements about this idea, a few words each. When the learner writes
             one in a sentence, the idea earns no credit and stays open.

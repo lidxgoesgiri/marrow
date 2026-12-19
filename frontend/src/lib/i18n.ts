@@ -525,6 +525,7 @@ export const MESSAGES = {
         twoGrades: "Two grades for the same answer",
         duelNoKeyTerms: "No key terms found.",
         duelBothEmpty: "Same score: neither grader found a key term yet.",
+        ownNotesCheck: "For your own notes, Marrow checks key words only. It cannot tell whether a sentence is true.",
         readFeedback: "Read feedback aloud",
         feedbackLanguageNote: "",
         feedback: feedbackEn,
@@ -1358,6 +1359,7 @@ export const MESSAGES = {
         twoGrades: "Dua nilai untuk jawaban yang sama",
         duelNoKeyTerms: "Tidak ada istilah kunci yang ditemukan.",
         duelBothEmpty: "Skor sama: kedua penilai belum menemukan istilah kunci.",
+        ownNotesCheck: "Untuk catatanmu sendiri, Marrow hanya memeriksa kata kunci. Marrow tidak bisa menilai apakah sebuah kalimat benar.",
         readFeedback: "Bacakan umpan balik",
         feedbackLanguageNote:
           "Judul gagasan dan kutipan materi contoh tetap dalam bahasa Inggris.",

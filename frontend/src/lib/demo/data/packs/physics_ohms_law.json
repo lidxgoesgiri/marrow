@@ -239,7 +239,14 @@
         "current rises resistance rises",
         "current increases resistance increases",
         "current goes up resistance goes up",
-        "current goes down resistance goes down"
+        "current goes down resistance goes down",
+        "current and resistance rise together",
+        "resistance doubles current doubles",
+        "current doubles resistance doubles",
+        "resistance halves current halves",
+        "current halves resistance halves",
+        "double resistance double current",
+        "double current double resistance"
       ]
     }
   ],

@@ -2,20 +2,22 @@
   "biology-respiration/glycolysis": {
     "groups": {
       "glucose": "sugar glukosa gula",
-      "split": "splitting splitted break breaks breaking broken broke divide divided cut cuts cutting chop chops chopped chopping dipecah dipecahnya memecah terpecah pecah dibelah",
+      "split": "splitting splitted break breaks breaking broken broke divide divided cut cuts cutting chop chops chopped chopping dipecah dipecahnya memecah terpecah pecah dibelah halve halved halving",
       "convert": "converted convert turn change transform transformed changed turned diubah berubah",
       "into": "menjadi jadi menghasilkan yielding yield producing produce forming form",
       "made": "formed produced created come came",
       "pyruvate": "piruvat pyruvic",
-      "two": "dua dos 2",
+      "two": "dua dos 2 pair couple sepasang",
       "three": "tiga tres 3",
       "half": "halves",
       "oxygen": "oksigen o2",
       "water": "air h2o",
       "mitochondria": "mitochondrion mitokondria powerhouse",
-      "!": "before outside sebelum luar"
+      "!": "before outside sebelum luar",
+      "badplace": "nucleus nuclei ribosome ribosomes membrane membranes chloroplast chloroplasts vacuole vacuoles golgi reticulum nukleus ribosom membran kloroplas blood bloodstream lung lungs stomach liver heart",
+      "enter": "enters entered entering memasuki masuk"
     },
-    "ignore": "the a an is are was gets got being first down up then of in during process step molecule molecules molekul molecula moleculas part parts piece pieces en el la los las un una unos unas se de del do does did doing doesn don didn isn aren wasn weren won wouldn can could will would shall should may might must has have had having some little bit inside within di dalam",
+    "ignore": "the a an is are was gets got being first down up then of in during process step molecule molecules molekul molecula moleculas part parts piece pieces en el la los las un una unos unas se de del do does did doing doesn don didn isn aren wasn weren won wouldn can could will would shall should may might must has have had having some little bit inside within di dalam each every",
     "relations": [
       "glucose split",
       "split glucose",
@@ -32,7 +34,8 @@
       "glycolysis into",
       "pyruvate made from glucose",
       "pyruvate made from one glucose",
-      "glucose made into"
+      "glucose made into",
+      "split it into"
     ],
     "conflicts": [
       "pyruvate into glucose",
@@ -51,7 +54,21 @@
       "fotosintesis",
       "split mitochondria",
       "pyruvate mitochondria",
-      "mitochondria glucose split"
+      "mitochondria glucose split",
+      "pyruvate badplace",
+      "pyruvate cell badplace",
+      "split badplace",
+      "split cell badplace",
+      "glucose badplace",
+      "badplace glucose",
+      "badplace split",
+      "pyruvate ! cell",
+      "split ! cell",
+      "pyruvate by mitochondria",
+      "pyruvate after it enter mitochondria",
+      "pyruvate after enter mitochondria",
+      "badplace",
+      "mitochondria glycolysis"
     ],
     "products": [
       "pyruvate",
@@ -92,7 +109,7 @@
       "review": "reviewing reviewed memeriksa",
       "test": "follow fit respect obey match violate follows fits comply complies break broke"
     },
-    "ignore": "the a an is are that with to they it whether if do does new branch y el la los las un una unos unas se de del did doing doesn don didn isn aren wasn weren won wouldn can could will would shall should may might must has have had having",
+    "ignore": "the a an is are that with to they it whether if do does new branch y el la los las un una unos unas se de del did doing doesn don didn isn aren wasn weren won wouldn can could will would shall should may might must has have had having fair and just",
     "relations": [
       "interpret law",
       "interpret constitution",
@@ -217,16 +234,22 @@
       "interpret": "interprets interpreted interpreting menafsirkan interpreta",
       "court": "courts judge judges pengadilan tribunal tribunales",
       "congress": "parliament legislature lawmakers kongres parlemen dpr congreso parlamento",
-      "executive": "president presidents executive minister presiden eksekutif presidente ejecutivo it they"
+      "executive": "president presidents executive minister presiden eksekutif presidente ejecutivo it they",
+      "follow": "follows followed following obey obeys obeyed obeying"
     },
-    "ignore": "the a an is are all new branch branches also y el la los las un una unos unas se de del do does did doing doesn don didn isn aren wasn weren won wouldn can could will would shall should may might must has have had having",
+    "ignore": "the a an is are all new branch branches also y el la los las un una unos unas se de del do does did doing doesn don didn isn aren wasn weren won wouldn can could will would shall should may might must has have had having people everyone citizens",
     "relations": [
       "carry out law",
       "carry law",
       "carry out them",
       "carry them out",
       "carry them",
-      "law carry"
+      "law carry",
+      "put law into action",
+      "put into action",
+      "put them into action",
+      "make sure law follow",
+      "make sure follow law"
     ],
     "conflicts": [
       "executive make law",
@@ -240,13 +263,14 @@
       "stop": "stops stopped stopping prevent prevents prevented preventing avoid avoids avoided block blocks limit limits mencegah cegah menghentikan menghindari evitar impedir",
       "keep": "keeps kept",
       "too": "much absolute terlalu demasiado",
-      "power": "powerful powers kekuasaan berkuasa kuasa poder poderoso",
+      "power": "powerful powers kekuasaan berkuasa kuasa poder poderoso strong stronger kuat",
       "tyranny": "tyrant tyrants tyrannical dictator dictators dictatorship tirani diktator kediktatoran tirania dictador dictadura",
       "abuse": "abused abusing menyalahgunakan abuso",
       "grab": "grabs grabbing",
-      "help": "helps helped helping give gives gave giving let lets allow allows allowed bantu membantu memberi ayuda"
+      "help": "helps helped helping give gives gave giving let lets allow allows allowed bantu membantu memberi ayuda",
+      "control": "controls controlled controlling dominate dominates dominated dominating menguasai mengendalikan"
     },
-    "ignore": "the a an is are be been was were one any each every some branch branches other others another get gets getting got become becomes becoming so that it they them to can could will would may might have has having does do did of its their very government president congress court courts parliament agar supaya biar ada yang cabang lembaga para que el la los las un una unos unas se de del doing doesn don didn isn aren wasn weren won wouldn shall should must had",
+    "ignore": "the a an is are be been was were one any each every some branch branches other others another get gets getting got become becomes becoming so that it they them to can could will would may might have has having does do did of its their very government president congress court courts parliament agar supaya biar ada yang cabang lembaga para que el la los las un una unos unas se de del doing doesn don didn isn aren wasn weren won wouldn shall should must had single group groups people person everything all end ends ended ending up with part parts satu punya memiliki besar pun menjadi tujuannya tujuan",
     "relations": [
       "stop too power",
       "stop from too power",
@@ -263,13 +287,24 @@
       "stop power grab",
       "stop from power grab",
       "keep from power grab",
-      "! power grab"
+      "! power grab",
+      "stop control",
+      "stop from control",
+      "keep from control",
+      "! control",
+      "! grab too power",
+      "stop grab too power",
+      "stop from grab too power",
+      "keep from grab too power",
+      "! power too"
     ],
     "conflicts": [
       "help too power",
       "help tyranny",
       "help abuse power",
-      "help power grab"
+      "help power grab",
+      "help control",
+      "help grab"
     ]
   },
   "physics-ohms-law/ohms-law": {
@@ -278,7 +313,7 @@
       "i": "current currents arus corriente",
       "r": "resistance resistances ohms hambatan resistansi resistencia",
       "equal": "equals equaled is are sama samadengan igual iguala es",
-      "times": "multiplied multiply multiplies x kali dikali dikalikan por product",
+      "times": "multiplied multiply multiplies x kali dikali dikalikan por product multiplying",
       "divide": "divided divides over dibagi entre dividido",
       "plus": "add added adds ditambah mas"
     },
@@ -301,7 +336,13 @@
       "i times r v",
       "r times i v",
       "times i and r v",
-      "times r and i v"
+      "times r and i v",
+      "times i r v",
+      "times r i v",
+      "v times i r",
+      "v times r i",
+      "v times i and r",
+      "v times r and i"
     ],
     "conflicts": [
       "r equal v times i",
@@ -317,14 +358,14 @@
       "current": "currents arus corriente electricity amps amperes i electron electrons",
       "resistance": "resistances hambatan resistansi resistencia ohms r",
       "voltage": "voltages volt volts voltase tegangan voltaje v",
-      "up": "up increase increases increased increasing rise rises rose risen rising grow grows grew grown growing more higher high bigger big larger greater raise raises raised raising boost boosts boosted climb climbs climbed double doubles doubled stronger faster quicker accelerate accelerates accelerated naik bertambah meningkat membesar besar tinggi menaikkan dinaikkan menambah ditambah mempercepat cepat sube suben aumenta aumentan crece mayor mas",
-      "down": "down decrease decreases decreased decreasing fall falls fell falling drop drops dropped dropping less lower lowers lowered lowering low smaller small fewer weaker reduce reduces reduced reducing shrink shrinks shrank shrinking cut cuts turun berkurang menurun mengecil kecil rendah sedikit menurunkan diturunkan mengurangi dikurangi baja bajan disminuye disminuyen menor menos",
+      "up": "up increase increases increased increasing rise rises rose risen rising grow grows grew grown growing more higher high bigger big larger greater raise raises raised raising boost boosts boosted climb climbs climbed double doubles doubled stronger faster quicker accelerate accelerates accelerated naik bertambah meningkat membesar besar tinggi menaikkan dinaikkan menambah ditambah mempercepat cepat sube suben aumenta aumentan crece mayor mas doubling",
+      "down": "down decrease decreases decreased decreasing fall falls fell falling drop drops dropped dropping less lower lowers lowered lowering low smaller small fewer weaker reduce reduces reduced reducing shrink shrinks shrank shrinking cut cuts turun berkurang menurun mengecil kecil rendah sedikit menurunkan diturunkan mengurangi dikurangi baja bajan disminuye disminuyen menor menos halve halves halved halving",
       "slow": "slow slows slowed slowing slower oppose opposes opposed opposing limit limits limited limiting block blocks blocked blocking resist resists resisted resisting restrict restricts restricted impede impedes impeded hinder hinders hindered lambat melambat memperlambat menghambat membatasi frena",
       "same": "constant steady unchanged fixed tetap sama igual",
       "inverse": "inversely inverse terbalik",
       "change": "changes changed changing vary varies varied berubah cambia"
     },
-    "ignore": "the a an is are was were be been being will would can could may might should does do did doesn don didn isn wasn gets get got getting goes go going went gone become becomes became becoming turns turn stays stay keeps keep also so then when whenever if as because while since and there its way lot lots much far even very really amount level value electric circuit wire through in of means mean meaning gives give gave giving makes make made making causes cause caused leads lead results result menjadi jadi lebih makin semakin juga akan kalau jika bila ketika saat karena sehingga maka dan yang itu ini listrik rangkaian kabel flow flows flowing speed speeds y el la los las un una unos unas se de del doing aren weren won wouldn shall must has have had having held hold holds holding kept remain remains remained",
+    "ignore": "the a an is are was were be been being will would can could may might should does do did doesn don didn isn wasn gets get got getting goes go going went gone become becomes became becoming turns turn stays stay keeps keep also so then when whenever if as because while since and there its way lot lots much far even very really amount level value electric circuit wire through in of means mean meaning gives give gave giving makes make made making causes cause caused leads lead results result menjadi jadi lebih makin semakin juga akan kalau jika bila ketika saat karena sehingga maka dan yang itu ini listrik rangkaian kabel flow flows flowing speed speeds y el la los las un una unos unas se de del doing aren weren won wouldn shall must has have had having held hold holds holding kept remain remains remained half",
     "moves": {
       "resistance": "up",
       "current": "down"
@@ -357,7 +398,13 @@
       "down voltage",
       "up voltage",
       "current ! change",
-      "it ! change"
+      "it ! change",
+      "current resistance up together",
+      "resistance current up together",
+      "current resistance down together",
+      "resistance current down together",
+      "current resistance up down together",
+      "resistance current up down together"
     ]
   },
   "physics-ohms-law/voltage": {
