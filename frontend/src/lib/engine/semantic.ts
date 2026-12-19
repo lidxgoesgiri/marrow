@@ -45,6 +45,8 @@ const PASSIVE = new Set("is are was were be been being get gets got gotten getti
 const BACKWARD = new Set("because from by since karena dari oleh porque por".split(" "));
 // Marks that relate ideas in note form ("glucose + o2 -> atp"); longest first, so "=>" is one mark.
 const RELATION_MARKS = /->|=>|→|=|\+|:/g;
+// Words that relate two things as "=" does: "Ohm's law says current equals voltage times ...".
+const RELATION_WORDS = new Set("equals equal means mean says say berarti artinya".split(" "));
 // Words and marks that only join listed items: "glucose and oxygen and ATP", "glucose + oxygen".
 const LIST_JOINS = new Set("and dan y e or atau o u plus".split(" "));
 const LIST_MARKS = ["+", ":"];
@@ -71,7 +73,7 @@ const COPY_RUNS = 25;
 // Direction words as stems, with the Indonesian and Spanish ones learners mix in.
 export const UP = new Set(
   `increase increased increasing up more higher rise rising rose raise raised raising grow
-  growing bigger larger greater faster stronger
+  growing bigger larger greater faster stronger add adds added adding
   naik bertambah meningkat sube aumenta mayor`.split(/\s+/),
 );
 export const DOWN = new Set(
@@ -79,6 +81,12 @@ export const DOWN = new Set(
   smaller fewer reduce reduced reducing slower weaker
   turun berkurang menurun baja disminuye menos menor`.split(/\s+/),
 );
+// Direction words read through a typo: "incrase" is "increase". Others only through a doubled or
+// dropped letter ("upp", "biger"): "going" is one letter from "growing", "later" from "larger".
+const TYPO_DIRECTIONS = (
+  "increase increased increasing decrease decreased decreasing meningkat menurun bertambah " +
+  "berkurang"
+).split(" ");
 // "t" is what the tokenizer leaves of "doesn't" and "isn't".
 const NEGATIONS = new Set(
   (
@@ -112,6 +120,8 @@ const MISCONCEPTION_GAP = 2;
 // A misconception does not reach across one of these: "what the cell takes in, while carbon
 // dioxide and water are the waste" takes in no carbon dioxide.
 const CONTRAST = new Set("while whereas but although though sedangkan tapi tetapi namun pero".split(" "));
+// Words that open a new condition after a comma: "…, kalau hambatan naik".
+const CONDITIONS = new Set("if when whenever because kalau jika apabila ketika karena cuando".split(" "));
 // "Make sure" is "ensure": "the courts make sure laws follow the constitution" does not say the
 // courts make laws.
 const MAKE = new Set("make makes made making".split(" "));
@@ -595,6 +605,39 @@ function numberOf(stem: string): number | undefined {
   return /^[0-9]{1,3}$/.test(stem) ? Number(stem) : NUMBERS.get(stem);
 }
 
+/** The word with each doubled letter written once: "upp" and "up", "biger" and "bigger". */
+const single = (word: string): string => word.replace(/(.)\1+/gu, "$1");
+
+const SINGLE_DIRECTIONS = new Map<string, string>();
+for (const word of [...UP, ...DOWN].sort().reverse()) SINGLE_DIRECTIONS.set(single(word), word);
+
+/**
+ * Direction words read through a slip of spelling, so a misspelt reversal is still read: "more
+ * resistanse makes the current incrase", "the curent goes upp". A key term stays the key term
+ * it was read as.
+ */
+export function steered(tokens: Token[], graded: ConceptGrade[]): Token[] {
+  const terms = new Set(graded.flatMap((g) => g.hits.map((h) => h.start)));
+  return tokens.map((token) => {
+    if (
+      UP.has(token.stem) ||
+      DOWN.has(token.stem) ||
+      token.stop ||
+      terms.has(token.start) ||
+      cpLen(token.norm) < 3
+    ) {
+      return token;
+    }
+    const word =
+      SINGLE_DIRECTIONS.get(single(token.norm)) ??
+      TYPO_DIRECTIONS.find((w) => {
+        const reason = classify(token.norm, w);
+        return reason === "edit_distance" || reason === "phonetic_match";
+      });
+    return word ? { ...token, stem: word } : token;
+  });
+}
+
 function bySentence(tokens: Token[]): Map<number, Token[]> {
   const sentences = new Map<number, Token[]>();
   for (const token of tokens) {
@@ -657,7 +700,13 @@ export function answersQuestion(concept: ConceptNode, found: ConceptGrade, token
 
 // Only infer a reversal with the same subject and both distinct endpoints.
 const OPPOSITE = new Map([["north", "south"], ["south", "north"], ["east", "west"], ["west", "east"]]);
-const TRANSFORMS = new Set("turns turn converts convert changes change transforms transform".split(" "));
+const TRANSFORMS = new Set(
+  "turns turn converts convert changes change transforms transform diubah berubah mengubah diolah mengolah".split(" "),
+);
+// What a transformation ends in: "turns water into ice", "diubah menjadi glukosa".
+const INTO = new Set(["into", "menjadi", "jadi"]);
+// Words a sentence turns on to name the two ends of a change.
+const PIVOTS = new Set([...INTO, ..."from dari becomes become makes make to".split(" ")]);
 
 // Words that block versus let something through: "valves prevent backflow" against "allow".
 const BLOCKING = new Set(
@@ -690,6 +739,21 @@ const PAIRS: [string, string][] = [
   ["stronger", "weaker"],
   ["bigger larger", "smaller"],
   ["cheaper", "dearer costlier expensive"],
+  // Indonesian notes: "Klorofil menyerap cahaya" against "memantulkan cahaya".
+  [
+    "menyerap diserap mengambil diambil menerima diterima menyimpan disimpan",
+    "memantulkan dipantulkan melepas dilepas melepaskan dilepaskan mengeluarkan dikeluarkan",
+  ],
+  ["membuat dibuat", "membuang dibuang"],
+  [
+    "naik menaikkan meningkat meningkatkan bertambah menambah menambahkan",
+    "turun menurunkan menurun berkurang mengurangi",
+  ],
+  ["masuk memasukkan", "keluar"],
+  ["membuka dibuka", "menutup ditutup"],
+  ["mendorong didorong", "menarik ditarik"],
+  ["memanaskan dipanaskan", "mendinginkan didinginkan"],
+  ["membantu melindungi", "merusak merugikan"],
 ];
 const OPPOSED: [Set<string>, Set<string>][] = (
   [
@@ -904,7 +968,9 @@ export function notesSwapped(pack: StudyPack, sentences: Iterable<Token[]>): Set
       const leads = (firstContent(mainOf(words)) ?? words[0]).stem === note.subject;
       const whole = new Set(words.map((t) => t.norm));
       const converse = CONVERSES.some(([a, b]) => (note.norms.has(a) && whole.has(b)) || (note.norms.has(b) && whole.has(a)));
-      // Another note that mentions this subject too may be the one the sentence restates.
+      // Another note that mentions this subject too may be the one the sentence restates, with
+      // its verb: "Fotosintesis membutuhkan cahaya matahari" takes nothing from "Klorofil
+      // menyerap cahaya matahari".
       const borrowed =
         leads &&
         !passive &&
@@ -912,7 +978,7 @@ export function notesSwapped(pack: StudyPack, sentences: Iterable<Token[]>): Set
           if (oid === cid || other.denied !== null || stemsOf.get(oid)!.has(note.subject!)) return false;
           const theirs = [...said].filter((x) => other.own.has(x) && !note.own.has(x));
           const mine = [...said].some((x) => note.own.has(x) && !other.own.has(x));
-          return theirs.length >= 2 && !mine;
+          return theirs.length >= 2 && !mine && other.verb !== null && said.has(other.verb);
         });
       // An opposite verb says the reverse only about the same thing: "The membrane lets nutrients
       // in" is not the reverse of "keeps harmful substances out".
@@ -975,17 +1041,27 @@ function notesReversed(definition: string, sentences: Iterable<Token[]>): boolea
   }
 
   const verb = parts.findIndex((word) => TRANSFORMS.has(word));
-  const pivot = parts.indexOf("into", verb + 1);
-  if (verb < 0 || pivot < 0) return false;
-  const start = new Set(contentTokens(source.slice(verb + 1, pivot)).map((t) => t.stem));
+  if (verb < 0) return false;
+  const pivot = parts.findIndex((word, i) => i > verb && INTO.has(word));
+  if (pivot < 0) return false;
+  let start = new Set(contentTokens(source.slice(verb + 1, pivot)).map((t) => t.stem));
+  // "Karbon dioksida dan air diubah menjadi glukosa" names what changes before the verb.
+  const passive = start.size === 0;
+  if (passive) start = new Set(contentTokens(source.slice(0, verb)).map((t) => t.stem));
   const end = new Set(contentTokens(source.slice(pivot + 1)).map((t) => t.stem));
+  // A sentence about such a change can open with either end: "glukosa diubah menjadi ...".
+  const opens = new Set([parts[0]]);
+  if (passive) {
+    for (const s of start) if (!end.has(s)) opens.add(s);
+    for (const s of end) if (!start.has(s)) opens.add(s);
+  }
   for (const sentence of candidates) {
-    if (!sentence.slice(0, 3).some((t) => t.norm === parts[0])) continue;
+    if (!sentence.slice(0, 3).some((t) => opens.has(t.norm) || opens.has(t.stem))) continue;
     for (const [i, token] of sentence.entries()) {
-      if (!["from", "into", "becomes", "become", "makes", "make", "to"].includes(token.norm)) continue;
+      if (!PIVOTS.has(token.norm)) continue;
       let left = new Set(sentence.slice(0, i).map((t) => t.stem));
       let right = new Set(sentence.slice(i + 1).map((t) => t.stem));
-      if (token.norm === "from") [left, right] = [right, left];
+      if (token.norm === "from" || token.norm === "dari") [left, right] = [right, left];
       const onlyLeft = [...left].filter((s) => !right.has(s));
       if (onlyLeft.some((s) => end.has(s) && !start.has(s)) &&
           [...right].some((s) => start.has(s) && !end.has(s)) &&
@@ -1002,7 +1078,8 @@ function notesReversed(definition: string, sentences: Iterable<Token[]>): boolea
  * changes: "less resistance makes the current faster" states the reverse. Only the word right
  * before the subject is read for that.
  */
-export function misstated(pack: StudyPack, text: string, tokens: Token[], graded: ConceptGrade[]): Set<string> {
+export function misstated(pack: StudyPack, text: string, said: Token[], graded: ConceptGrade[]): Set<string> {
+  const tokens = steered(said, graded);
   const sentences = new Map<number, Token[]>();
   tokens.forEach((token, i) => {
     if (MAKE.has(token.stem) && i + 1 < tokens.length && SURE.has(tokens[i + 1].norm)) return;
@@ -1070,6 +1147,12 @@ export function misstated(pack: StudyPack, text: string, tokens: Token[], graded
         candidates.some(([words, have]) =>
           starts(want, have).some(
             ([first, last]) =>
+              // A new condition starts a new statement: "arus lebih lambat, kalau hambatan naik"
+              // does not say current slows resistance. "When resistance doubles, current
+              // doubles" is still one claim.
+              !words
+                .slice(first + 1, last + 1)
+                .some((t, k) => t.clause !== words[first + k].clause && CONDITIONS.has(t.norm)) &&
               !words.slice(first, last + 1).some((t) => CONTRAST.has(t.norm)) &&
               !negated(words, first, last) &&
               !(changes && less(words, have, first)),
@@ -1146,11 +1229,46 @@ export function grade(pack: StudyPack, text: string, tokens: Token[], mode: Mode
       foundBy.set(`${concept.id}\0${keyTerm.term}`, find(keyTerm, words, english, text, mode, known));
     }
   }
+  // One misspelt word names one key term of an idea: "resistans" is resistance, not the
+  // "resists" of "slows". A form two terms share, as in "V = I x R", counts for both.
+  for (const concept of pack.concepts) {
+    const spelled = new Map(
+      concept.key_terms.map((kt): [string, [number, number][]] => [
+        kt.term,
+        foundBy
+          .get(`${concept.id}\0${kt.term}`)!
+          .filter((h) => h.form === kt.term)
+          .map((h) => [h.start, h.end]),
+      ]),
+    );
+    for (const kt of concept.key_terms) {
+      const key = `${concept.id}\0${kt.term}`;
+      foundBy.set(
+        key,
+        foundBy
+          .get(key)!
+          .filter(
+            (h) =>
+              h.form === kt.term ||
+              h.reason === "exact" ||
+              ![...spelled].some(
+                ([other, spans]) => other !== kt.term && spans.some(([a, b]) => a < h.end && h.start < b),
+              ),
+          ),
+      );
+    }
+  }
+  // How many ideas use each key term: "current" belongs to most ideas of Ohm's law.
+  const uses = new Map<string, number>();
+  for (const concept of pack.concepts) {
+    for (const keyTerm of concept.key_terms) uses.set(keyTerm.term, (uses.get(keyTerm.term) ?? 0) + 1);
+  }
   const [reached, denied] = deniedWords(
     tokens,
     new Set([...foundBy.values()].flatMap((found) => found.map((h) => h.start))),
   );
   const clause = new Map(tokens.map((t) => [t.start, t.clause]));
+  const sentenceOf = new Map(tokens.map((t) => [t.clause, t.sentence]));
   const following = new Map<number, number>();
   tokens.slice(1).forEach((b, i) => {
     if (tokens[i].sentence === b.sentence) following.set(tokens[i].end, b.start);
@@ -1229,12 +1347,26 @@ export function grade(pack: StudyPack, text: string, tokens: Token[], mode: Mode
     // Denied with nothing left to credit only where the whole idea was named: "glucose is never
     // split during glycolysis in the cytoplasm", not "the president, not Congress".
     const whole = [...refused].some((at) => named.has(at) && named.get(at)!.size === byTerm.size);
+    // "Current is not a flow of charge" denies the idea even where "current" turns up in other
+    // ideas' sentences. A clause with no denial still states it with a key term no other idea
+    // uses, where it names two of its terms or corrects the denial in the same sentence:
+    // "Resistance does not slow the current, it reduces it".
+    const corrected = new Set([...refused].map((at) => sentenceOf.get(at)));
+    const restated = hits.some(
+      (h) =>
+        !refused.has(clause.get(h.start)!) &&
+        uses.get(h.keyTerm) === 1 &&
+        ((named.get(clause.get(h.start)!)?.size ?? 0) >= Math.min(2, byTerm.size) ||
+          corrected.has(h.sentence)),
+    );
     return {
       concept,
       hits,
       covered,
       missing,
-      denied: (hits.length > 0 || whole) && hits.every((h) => refused.has(clause.get(h.start)!)),
+      denied:
+        (hits.length > 0 || whole) &&
+        (hits.every((h) => refused.has(clause.get(h.start)!)) || (whole && !restated)),
     };
   });
   const score = weightedPercent(
@@ -1276,7 +1408,8 @@ function held(words: Token[], at: number): boolean {
   return at >= 0 && words.slice(Math.max(0, at - 2), at + 4).some((t) => HELD.has(t.norm));
 }
 
-export function reversedIdeas(graded: ConceptGrade[], tokens: Token[]): Set<string> {
+export function reversedIdeas(graded: ConceptGrade[], said: Token[]): Set<string> {
+  const tokens = steered(said, graded);
   const bySentence = new Map<number, Token[]>();
   for (const token of tokens) {
     const list = bySentence.get(token.sentence) ?? [];
@@ -1523,8 +1656,97 @@ function namesOnly(text: string, spans: [number, number][]): boolean {
   return onlyEmpty;
 }
 
+// A learner who says they list words lists them: "The words I remember are ...", "Key words:".
+const LIST_INTRO = new RegExp(
+  "(?:^| )(?:(?:the|my|some) )?(?:(?:key|main|important) )?(?:words?|terms?|keywords?)" +
+    "(?: that)?(?: (?:i|we))?(?: can)?(?: (?:remember|recall|know|learned|learnt))?" +
+    "(?: are| is|:)$" +
+    "|(?:^| )kata(?:-kata| kata)?(?: kunci(?:nya)?)?(?: yang (?:saya|aku) ingat)?(?: adalah|:)$",
+);
+// Words that only lead a sentence on from the one before: "Then slows resistance."
+const LEADS_ON = new Set("then and next also lalu kemudian terus dan juga".split(" "));
+// A run of terms this long with no small word or mark between them is a list.
+const RUN_ON_WORDS = 10;
+
+function sentenceWords(text: string, tokens: Token[]): [[number, number], Token[]][] {
+  const spans = sentenceSpans(text);
+  return [...bySentence(tokens)]
+    .sort(([a], [b]) => a - b)
+    .map(([s, words]): [[number, number], Token[]] => [spans[s], words]);
+}
+
+/** A small word that builds a sentence: not an article, a word that joins a list, or a word
+ * that leads on from the sentence before. */
+function grammar(words: Token[]): boolean {
+  const start = words.length && LEADS_ON.has(words[0].norm) ? 1 : 0;
+  return words.slice(start).some((t) => t.stop && !ARTICLES.has(t.norm) && !LIST_JOINS.has(t.norm));
+}
+
+/** One long sentence of key terms with no small word or mark between them: "flow charge push
+ * current slows resistance voltage equals current times resistance more resistance less current". */
+function runOn(text: string, tokens: Token[], spans: [number, number][]): boolean {
+  for (const [[left, right], words] of sentenceWords(text, tokens)) {
+    if (words.length < RUN_ON_WORDS || (text.slice(left, right).match(RELATION_MARKS) ?? []).length || grammar(words)) {
+      continue;
+    }
+    // Commas that part statements ("DPR membuat undang-undang, presiden menjalankan ...") are not
+    // a list's; commas that part single words are: "flow, charge, push, ...".
+    const clauses = new Map<number, number>();
+    for (const t of words) clauses.set(t.clause, (clauses.get(t.clause) ?? 0) + 1);
+    if (2 * [...clauses.values()].filter((size) => size === 1).length < clauses.size - 1) continue;
+    const named = words.filter((t) => spans.some(([a, b]) => a <= t.start && t.start < b)).length;
+    if (5 * named >= 3 * words.length) return true;
+  }
+  return false;
+}
+
+/** The answer says it lists words, and no other sentence adds a small word that builds a
+ * sentence: "The words I remember are flow charge push current. Then slows resistance.". */
+function declaredList(text: string, tokens: Token[], spans: [number, number][]): boolean {
+  let declared = false;
+  for (const [[left, right], words] of sentenceWords(text, tokens)) {
+    const named = [...new Set(spans.filter(([a]) => left <= a && a < right).map(([a]) => a))].sort((a, b) => a - b);
+    if (!named.length) continue;
+    const prefix = text.slice(left, named[0]).trim().toLowerCase().replace(/\s+/g, " ");
+    const listed = words.filter((t) => t.start >= named[0]);
+    if (named.length >= 2 && LIST_INTRO.test(prefix) && !grammar(listed)) declared = true;
+    else if (grammar(words)) return false;
+  }
+  return declared;
+}
+
+// Joining words a dyslexic speller still writes: "wen the curent goes doun becuz ..." explains.
+const GLUE = new Set([
+  ...[...STOPWORDS].filter((w) => !ARTICLES.has(w)),
+  ...CAUSAL_WORDS,
+  ...UP,
+  ...DOWN,
+  ...MOTION,
+  ...RELATION_WORDS,
+]);
+const SINGLE_GLUE = new Set([...GLUE].map(single));
+// Common joining words read through a typo; a short fixed list, so "sure" is never "sube".
+const TYPO_GLUE = (
+  "because when then that this with from into what which where while there their they them " +
+  "than also does have been were will would could should about after before over under through " +
+  "down karena kalau jika yang dengan untuk dari akan juga lebih menjadi adalah ketika"
+).split(" ");
+
+/** A joining word with a slip of spelling: "upp", "wen", "doun", "becuz". */
+function misspeltGlue(norm: string): boolean {
+  if (cpLen(norm) < 3 || !/^\p{L}+$/u.test(norm) || GLUE.has(norm) || ARTICLES.has(norm)) return false;
+  return (
+    SINGLE_GLUE.has(single(norm)) ||
+    TYPO_GLUE.some((word) => {
+      const reason = classify(norm, word);
+      return reason === "edit_distance" || reason === "phonetic_match";
+    })
+  );
+}
+
 function keywordList(text: string, tokens: Token[], words: Token[], spans: [number, number][]): boolean {
   if (!tokens.length) return false;
+  if (runOn(text, tokens, spans) || declaredList(text, tokens, spans)) return true;
   // Joining words and relation marks in everything written: "Notes:" does not explain a list.
   const marks = text.match(RELATION_MARKS) ?? [];
   // Direction words state a relationship too: "resistance goes up, current goes down".
@@ -1536,7 +1758,9 @@ function keywordList(text: string, tokens: Token[], words: Token[], spans: [numb
       DOWN.has(t.stem) ||
       MOTION.has(t.norm) ||
       CAUSAL_WORDS.has(t.norm) ||
-      CAUSAL_WORDS.has(translate(t.norm) ?? ""),
+      CAUSAL_WORDS.has(translate(t.norm) ?? "") ||
+      RELATION_WORDS.has(t.norm) ||
+      (!spans.some(([a, b]) => a <= t.start && t.start < b) && misspeltGlue(t.norm)),
   );
   const listing = words.length >= 5 && (marks.length + glue.length) / (tokens.length + marks.length) < 0.15;
   const repeating =

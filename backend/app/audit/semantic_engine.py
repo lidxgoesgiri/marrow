@@ -100,6 +100,8 @@ BACKWARD = frozenset("because from by since karena dari oleh porque por".split()
 RELATION_MARKS = re.compile(
     "|".join(map(re.escape, sorted((*CAUSAL_SYMBOLS, "+", ":"), key=len, reverse=True)))
 )
+# Words that relate two things as "=" does: "Ohm's law says current equals voltage times ...".
+RELATION_WORDS = frozenset("equals equal means mean says say berarti artinya".split())
 # Words and marks that only join listed items: "glucose and oxygen and ATP", "glucose + oxygen".
 LIST_JOINS = frozenset("and dan y e or atau o u plus".split())
 LIST_MARKS = ("+", ":")
@@ -139,7 +141,7 @@ COPY_RUNS = 25
 # Direction words as stems, with the Indonesian and Spanish ones learners mix in.
 UP = frozenset(
     "increase increased increasing up more higher rise rising rose raise raised raising grow "
-    "growing bigger larger greater faster stronger "
+    "growing bigger larger greater faster stronger add adds added adding "
     "naik bertambah meningkat sube aumenta mayor".split()
 )
 DOWN = frozenset(
@@ -147,6 +149,12 @@ DOWN = frozenset(
     "smaller fewer reduce reduced reducing slower weaker "
     "turun berkurang menurun baja disminuye menos menor".split()
 )
+# Direction words read through a typo: "incrase" is "increase". Others only through a doubled or
+# dropped letter ("upp", "biger"): "going" is one letter from "growing", "later" from "larger".
+TYPO_DIRECTIONS = (
+    "increase increased increasing decrease decreased decreasing meningkat menurun bertambah "
+    "berkurang"
+).split()
 # "t" is what the tokenizer leaves of "doesn't" and "isn't".
 NEGATIONS = frozenset(
     "not no never cannot without t wrong false incorrect tidak bukan tak nggak gak salah nunca "
@@ -178,6 +186,8 @@ MISCONCEPTION_GAP = 2
 # A misconception does not reach across one of these: "what the cell takes in, while carbon
 # dioxide and water are the waste" takes in no carbon dioxide.
 CONTRAST = frozenset("while whereas but although though sedangkan tapi tetapi namun pero".split())
+# Words that open a new condition after a comma: "…, kalau hambatan naik".
+CONDITIONS = frozenset("if when whenever because kalau jika apabila ketika karena cuando".split())
 # "Make sure" is "ensure": "the courts make sure laws follow the constitution" does not say the
 # courts make laws.
 MAKE = frozenset("make makes made making".split())
@@ -567,8 +577,34 @@ def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Gradin
         for concept in pack.concepts
         for key_term in concept.key_terms
     }
+    # One misspelt word names one key term of an idea: "resistans" is resistance, not the
+    # "resists" of "slows". A form two terms share, as in "V = I x R", counts for both.
+    for concept in pack.concepts:
+        spelled = {
+            kt.term: [(h.start, h.end) for h in found_by[concept.id, kt.term] if h.form == kt.term]
+            for kt in concept.key_terms
+        }
+        for kt in concept.key_terms:
+            found_by[concept.id, kt.term] = [
+                h
+                for h in found_by[concept.id, kt.term]
+                if h.form == kt.term
+                or h.reason == "exact"
+                or not any(
+                    a < h.end and h.start < b
+                    for other, spans in spelled.items()
+                    if other != kt.term
+                    for a, b in spans
+                )
+            ]
+    # How many ideas use each key term: "current" belongs to most ideas of Ohm's law.
+    uses: dict[str, int] = {}
+    for concept in pack.concepts:
+        for key_term in concept.key_terms:
+            uses[key_term.term] = uses.get(key_term.term, 0) + 1
     reached, denied = _denied(tokens, {h.start for found in found_by.values() for h in found})
     clause = {t.start: t.clause for t in tokens}
+    sentence_of = {t.clause: t.sentence for t in tokens}
     following = {
         a.end: b.start for a, b in zip(tokens, tokens[1:], strict=False) if a.sentence == b.sentence
     }
@@ -642,13 +678,28 @@ def grade(pack: StudyPack, text: str, tokens: list[Token], mode: Mode) -> Gradin
         # Denied with nothing left to credit only where the whole idea was named: "glucose is
         # never split during glycolysis in the cytoplasm", not "the president, not Congress".
         whole = any(len(named[at]) == len(by_term) for at in refused if at in named)
+        # "Current is not a flow of charge" denies the idea even where "current" turns up in
+        # other ideas' sentences. A clause with no denial still states it with a key term no
+        # other idea uses, where it names two of its terms or corrects the denial in the same
+        # sentence: "Resistance does not slow the current, it reduces it".
+        corrected = {sentence_of[at] for at in refused}
+        restated = any(
+            clause[h.start] not in refused
+            and uses[h.key_term] == 1
+            and (
+                len(named.get(clause[h.start], ())) >= min(2, len(by_term))
+                or h.sentence in corrected
+            )
+            for h in hits
+        )
         graded.append(
             ConceptGrade(
                 concept,
                 tuple(hits),
                 tuple(covered),
                 tuple(missing),
-                (bool(hits) or whole) and all(clause[h.start] in refused for h in hits),
+                (bool(hits) or whole)
+                and (all(clause[h.start] in refused for h in hits) or (whole and not restated)),
             )
         )
     score = weighted_percent(
@@ -765,6 +816,41 @@ def _number(stem: str) -> int | None:
     return NUMBERS.get(stem)
 
 
+def _single(word: str) -> str:
+    """The word with each doubled letter written once: "upp" and "up", "biger" and "bigger"."""
+    return re.sub(r"(.)\1+", r"\1", word)
+
+
+SINGLE_DIRECTIONS = {_single(word): word for word in sorted(UP | DOWN, reverse=True)}
+
+
+def steered(tokens: list[Token], graded: Iterable[ConceptGrade]) -> list[Token]:
+    """Direction words read through a slip of spelling, so a misspelt reversal is still read:
+    "more resistanse makes the current incrase", "the curent goes upp". A key term stays the
+    key term it was read as."""
+    terms = {hit.start for g in graded for hit in g.hits}
+    read = []
+    for token in tokens:
+        word = None
+        if not (
+            token.stem in UP
+            or token.stem in DOWN
+            or token.stop
+            or token.start in terms
+            or len(token.norm) < 3
+        ):
+            word = SINGLE_DIRECTIONS.get(_single(token.norm)) or next(
+                (
+                    w
+                    for w in TYPO_DIRECTIONS
+                    if classify(token.norm, w) in ("edit_distance", "phonetic_match")
+                ),
+                None,
+            )
+        read.append(replace(token, stem=word) if word else token)
+    return read
+
+
 def unsure_words(tokens: list[Token], text: str) -> set[int]:
     """Where the words start of each sentence part in which the learner says they do not know.
     A contrast word ends the part: "I am not sure, but glucose goes in" says glucose goes in."""
@@ -825,7 +911,16 @@ TRANSFORMS = {
     "change",
     "transforms",
     "transform",
+    "diubah",
+    "berubah",
+    "mengubah",
+    "diolah",
+    "mengolah",
 }
+# What a transformation ends in: "turns water into ice", "diubah menjadi glukosa".
+INTO = frozenset(["into", "menjadi", "jadi"])
+# Words a sentence turns on to name the two ends of a change.
+PIVOTS = INTO | frozenset("from dari becomes become makes make to".split())
 
 
 def _notes_reversed(definition: str, sentences: Iterable[list[Token]]) -> bool:
@@ -864,21 +959,29 @@ def _notes_reversed(definition: str, sentences: Iterable[list[Token]]) -> bool:
         return False
 
     verb = next((i for i, w in enumerate(parts) if w in TRANSFORMS), None)
-    if verb is None or "into" not in parts[verb + 1 :]:
+    if verb is None:
         return False
-    pivot = parts.index("into", verb + 1)
+    pivot = next((i for i in range(verb + 1, len(parts)) if parts[i] in INTO), None)
+    if pivot is None:
+        return False
     start = {t.stem for t in content_tokens(source[verb + 1 : pivot])}
+    # "Karbon dioksida dan air diubah menjadi glukosa" names what changes before the verb.
+    passive = not start
+    if passive:
+        start = {t.stem for t in content_tokens(source[:verb])}
     end = {t.stem for t in content_tokens(source[pivot + 1 :])}
     start, end = start - end, end - start
+    # A sentence about such a change can open with either end: "glukosa diubah menjadi ...".
+    opens = {parts[0]} | (start | end if passive else set())
     for sentence in candidates:
-        if not any(t.norm == parts[0] for t in sentence[:3]):
+        if not any(t.norm in opens or t.stem in opens for t in sentence[:3]):
             continue
         for i, token in enumerate(sentence):
-            if token.norm not in {"from", "into", "becomes", "become", "makes", "make", "to"}:
+            if token.norm not in PIVOTS:
                 continue
             left = {t.stem for t in sentence[:i]}
             right = {t.stem for t in sentence[i + 1 :]}
-            if token.norm == "from":
+            if token.norm in ("from", "dari"):
                 left, right = right, left
             if end & (left - right) and start & right and not start & (left - right):
                 return True
@@ -920,6 +1023,21 @@ PAIRS = (
     ("stronger", "weaker"),
     ("bigger larger", "smaller"),
     ("cheaper", "dearer costlier expensive"),
+    # Indonesian notes: "Klorofil menyerap cahaya" against "memantulkan cahaya".
+    (
+        "menyerap diserap mengambil diambil menerima diterima menyimpan disimpan",
+        "memantulkan dipantulkan melepas dilepas melepaskan dilepaskan mengeluarkan dikeluarkan",
+    ),
+    ("membuat dibuat", "membuang dibuang"),
+    (
+        "naik menaikkan meningkat meningkatkan bertambah menambah menambahkan",
+        "turun menurunkan menurun berkurang mengurangi",
+    ),
+    ("masuk memasukkan", "keluar"),
+    ("membuka dibuka", "menutup ditutup"),
+    ("mendorong didorong", "menarik ditarik"),
+    ("memanaskan dipanaskan", "mendinginkan didinginkan"),
+    ("membantu melindungi", "merusak merugikan"),
 )
 OPPOSED = tuple(
     pair
@@ -1143,12 +1261,16 @@ def notes_swapped(pack: StudyPack, sentences: Iterable[list[Token]]) -> set[str]
                 (a in note.norms and b in whole) or (b in note.norms and a in whole)
                 for a, b in CONVERSES
             )
-            # Another note that mentions this subject too may be the one the sentence restates.
+            # Another note that mentions this subject too may be the one the sentence restates,
+            # with its verb: "Fotosintesis membutuhkan cahaya matahari" takes nothing from
+            # "Klorofil menyerap cahaya matahari".
             borrowed = (
                 leads
                 and not passive
                 and any(
-                    len(said & (other.own - note.own)) >= 2 and not said & (note.own - other.own)
+                    len(said & (other.own - note.own)) >= 2
+                    and not said & (note.own - other.own)
+                    and other.verb in said
                     for oid, other in notes.items()
                     if oid != cid and other.denied is None and note.subject not in stems_of[oid]
                 )
@@ -1197,6 +1319,8 @@ def misstated(
     changes: "less resistance makes the current faster" states the reverse. Only the word right
     before the subject is read for that.
     """
+    graded = list(graded)
+    tokens = steered(tokens, graded)
     sentences: dict[int, list[Token]] = {}
     for i, token in enumerate(tokens):
         if not (token.stem in MAKE and i + 1 < len(tokens) and tokens[i + 1].norm in SURE):
@@ -1247,8 +1371,15 @@ def misstated(
         for phrase in concept.misconceptions:
             want = [t.stem for t in tokenize(phrase)]
             changes = any(word in UP or word in DOWN for word in want)
+            # A new condition starts a new statement: "arus lebih lambat, kalau hambatan naik"
+            # does not say current slows resistance. "When resistance doubles, current doubles"
+            # is still one claim.
             if want and any(
-                not any(t.norm in CONTRAST for t in words[first : last + 1])
+                not any(
+                    words[k].clause != words[k - 1].clause and words[k].norm in CONDITIONS
+                    for k in range(first + 1, last + 1)
+                )
+                and not any(t.norm in CONTRAST for t in words[first : last + 1])
                 and not _negated(words, first, last)
                 and not (changes and _less(words, have, first))
                 for words, have in candidates
@@ -1308,6 +1439,7 @@ def reversed_ideas(graded: Iterable[ConceptGrade], tokens: list[Token]) -> set[s
     A cautious rule: it misses some reversals rather than accuse a correct answer.
     """
     graded = list(graded)
+    tokens = steered(tokens, graded)
     by_sentence: dict[int, list[Token]] = {}
     for token in tokens:
         by_sentence.setdefault(token.sentence, []).append(token)
@@ -1544,11 +1676,100 @@ def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
     return only_empty
 
 
+# A learner who says they list words lists them: "The words I remember are ...", "Key words:".
+LIST_INTRO = re.compile(
+    r"(?:^| )(?:(?:the|my|some) )?(?:(?:key|main|important) )?(?:words?|terms?|keywords?)"
+    r"(?: that)?(?: (?:i|we))?(?: can)?(?: (?:remember|recall|know|learned|learnt))?"
+    r"(?: are| is|:)$"
+    r"|(?:^| )kata(?:-kata| kata)?(?: kunci(?:nya)?)?(?: yang (?:saya|aku) ingat)?(?: adalah|:)$"
+)
+# Words that only lead a sentence on from the one before: "Then slows resistance."
+LEADS_ON = frozenset("then and next also lalu kemudian terus dan juga".split())
+# A run of terms this long with no small word or mark between them is a list.
+RUN_ON_WORDS = 10
+
+
+def _sentence_words(text: str, tokens: list[Token]) -> list[tuple[tuple[int, int], list[Token]]]:
+    spans = sentence_spans(text)
+    found: dict[int, list[Token]] = {}
+    for token in tokens:
+        found.setdefault(token.sentence, []).append(token)
+    return [(spans[s], words) for s, words in sorted(found.items())]
+
+
+def _grammar(words: list[Token]) -> bool:
+    """A small word that builds a sentence: not an article, a word that joins a list, or a word
+    that leads on from the sentence before."""
+    start = 1 if words and words[0].norm in LEADS_ON else 0
+    return any(
+        t.stop and t.norm not in ARTICLES and t.norm not in LIST_JOINS for t in words[start:]
+    )
+
+
+def _run_on(text: str, tokens: list[Token], spans: list[tuple[int, int]]) -> bool:
+    """One long sentence of key terms with no small word or mark between them: "flow charge push
+    current slows resistance voltage equals current times resistance more resistance less
+    current"."""
+    for (left, right), words in _sentence_words(text, tokens):
+        if len(words) < RUN_ON_WORDS or RELATION_MARKS.search(text[left:right]) or _grammar(words):
+            continue
+        # Commas that part statements ("DPR membuat undang-undang, presiden menjalankan ...")
+        # are not a list's; commas that part single words are: "flow, charge, push, ...".
+        clauses: dict[int, int] = {}
+        for t in words:
+            clauses[t.clause] = clauses.get(t.clause, 0) + 1
+        if 2 * sum(size == 1 for size in clauses.values()) < len(clauses) - 1:
+            continue
+        named = sum(any(a <= t.start < b for a, b in spans) for t in words)
+        if 5 * named >= 3 * len(words):
+            return True
+    return False
+
+
+def _declared_list(text: str, tokens: list[Token], spans: list[tuple[int, int]]) -> bool:
+    """The answer says it lists words, and no other sentence adds a small word that builds a
+    sentence: "The words I remember are flow charge push current. Then slows resistance."."""
+    declared = False
+    for (left, right), words in _sentence_words(text, tokens):
+        named = sorted({a for a, _ in spans if left <= a < right})
+        if not named:
+            continue
+        prefix = " ".join(text[left : named[0]].lower().split())
+        listed = [t for t in words if t.start >= named[0]]
+        if len(named) >= 2 and LIST_INTRO.search(prefix) and not _grammar(listed):
+            declared = True
+        elif _grammar(words):
+            return False
+    return declared
+
+
+# Joining words a dyslexic speller still writes: "wen the curent goes doun becuz ..." explains.
+GLUE = (STOPWORDS - ARTICLES) | CAUSAL_WORDS | UP | DOWN | MOTION | RELATION_WORDS
+SINGLE_GLUE = frozenset(_single(word) for word in GLUE)
+# Common joining words read through a typo; a short fixed list, so "sure" is never "sube".
+TYPO_GLUE = (
+    "because when then that this with from into what which where while there their they them "
+    "than also does have been were will would could should about after before over under through "
+    "down karena kalau jika yang dengan untuk dari akan juga lebih menjadi adalah ketika"
+).split()
+
+
+def _misspelt_glue(norm: str) -> bool:
+    """A joining word with a slip of spelling: "upp", "wen", "doun", "becuz"."""
+    if len(norm) < 3 or not norm.isalpha() or norm in GLUE or norm in ARTICLES:
+        return False
+    return _single(norm) in SINGLE_GLUE or any(
+        classify(norm, word) in ("edit_distance", "phonetic_match") for word in TYPO_GLUE
+    )
+
+
 def _keyword_list(
     text: str, tokens: list[Token], words: list[Token], spans: list[tuple[int, int]]
 ) -> bool:
     if not tokens:
         return False
+    if _run_on(text, tokens, spans) or _declared_list(text, tokens, spans):
+        return True
     # Share of joining words and relation marks in everything written: one "Notes:" in front
     # of a list of terms does not turn the list into an explanation.
     # Direction words state a relationship too: "resistance goes up, current goes down".
@@ -1563,6 +1784,8 @@ def _keyword_list(
         or t.norm in MOTION
         or t.norm in CAUSAL_WORDS
         or translate(t.norm) in CAUSAL_WORDS
+        or t.norm in RELATION_WORDS
+        or (not any(a <= t.start < b for a, b in spans) and _misspelt_glue(t.norm))
     ]
     listing = len(words) >= 5 and (len(marks) + len(glue)) / (len(tokens) + len(marks)) < 0.15
     repeating = len(tokens) > 12 and len({t.norm for t in tokens}) / len(tokens) < 0.35

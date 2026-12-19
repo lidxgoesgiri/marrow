@@ -179,7 +179,7 @@ export function StepRecall({
           {t.studio.recall.textareaLabel}
         </label>
         <p id="recall-hint" className="text-muted-foreground">
-          {t.studio.recall.textareaHint}
+          {lesson.source === "learner_notes" ? t.studio.recall.textareaHintNotes : t.studio.recall.textareaHint}
         </p>
         <Textarea
           id="recall-text"
