@@ -358,6 +358,14 @@ function find(
         if (width < 1 || i + width > words.length) continue;
         const window = words.slice(i, i + width);
         if (window[0].sentence !== window[window.length - 1].sentence) continue;
+        // A split or merged word is written in one place: in "laws and also makes" the
+        // skipped words keep "laws" and "makes" from being "lawmakers".
+        if (
+          width !== size &&
+          window.slice(1).some((b, k) => text.slice(window[k].end, b.start).replaceAll("-", "").trim())
+        ) {
+          continue;
+        }
         // A merged or split word only when no part matches alone: "I like glucose"
         // is the word "glucose", not a split spelling of it.
         const parts: [number, Token[]][] = [

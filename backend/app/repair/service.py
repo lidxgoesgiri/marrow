@@ -22,7 +22,15 @@ from app.normalize.compare import classify
 from app.normalize.tokenizer import Token, content_tokens, sentence_spans, tokenize
 from app.platform.apperr import AppError
 from app.repair.model import RepairAnswer, RepairOutcome, SpacedReviewItem
-from app.repair.relations import BUT, NO, Verdict, names_answer, relation_verdict
+from app.repair.relations import (
+    BUT,
+    NO,
+    Verdict,
+    names_answer,
+    relation_verdict,
+    short_answer,
+    short_sentence,
+)
 from app.study.model import ConceptNode, StudyPack
 from app.study.service import BLANK, fill_in_blanks
 
@@ -237,24 +245,31 @@ def apply_repairs(
         rescued = []
         # A formula counts each letter: "I = V / R".
         words = tokens if "=" in answer.answer_text else [w for w in tokens if len(w.norm) >= 2]
-        # One word fills a blank or names the answer to "Which branch makes the laws?".
-        if len(words) < (1 if fill_in or names_answer(pack.id, concept.id) else 2):
+        # One word fills a blank or answers "Which branch makes the laws?" or "Where…?".
+        if len(words) < (1 if fill_in or short_answer(pack.id, concept.id) else 2):
             feedback = "Write a few words about this idea, then check again."
         elif copied := _copied(pack, concept, tokens, shown):
             feedback = HINT_COPY_FEEDBACK if copied == "hint" else COPIED_FEEDBACK
         else:
+            text = answer.answer_text
+            # One word stands for the sentence the question asks for: "interpret" is "The
+            # courts interpret the laws.", so the rule can tell "interpret" from "make".
+            if len([t for t in tokens if t.norm not in ARTICLES]) == 1 and not unsure_words(
+                tokens, text
+            ):
+                sentence = short_sentence(pack.id, concept.id, text.strip().rstrip(".!"))
+                if sentence:
+                    text, tokens = sentence, tokenize(sentence)
             # "I do not know what glycolysis means" names a term and states nothing.
-            unsure = unsure_words(tokens, answer.answer_text)
+            unsure = unsure_words(tokens, text)
             said = [t for t in tokens if t.start not in unsure]
-            graded = grade(pack, answer.answer_text, said, "marrow").concepts
+            graded = grade(pack, text, said, "marrow").concepts
             found = next(g for g in graded if g.concept.id == concept.id)
             strict = next(
-                g
-                for g in grade(pack, answer.answer_text, said, "rigid").concepts
-                if g.concept.id == concept.id
+                g for g in grade(pack, text, said, "rigid").concepts if g.concept.id == concept.id
             )
             single = {h.start for g in graded for h in g.hits if " " not in h.surface.strip()}
-            verdict = relation_verdict(pack.id, concept.id, graded, said, answer.answer_text)
+            verdict = relation_verdict(pack.id, concept.id, graded, said, text)
             if verdict is None and fill_in:
                 verdict = _fills_blanks(concept, found, graded, said)
             # A rule reads a denial with the phrase it denies, closer than the grader's own
@@ -264,9 +279,7 @@ def apply_repairs(
                 (found.denied and not ruled)
                 or verdict == "against"
                 or concept.id
-                in (
-                    reversed_ideas(graded, said) | misstated(pack, answer.answer_text, said, graded)
-                )
+                in (reversed_ideas(graded, said) | misstated(pack, text, said, graded))
             )
             answered = (
                 answers_question(concept, found, said) if verdict is None else verdict == "said"
@@ -291,10 +304,12 @@ def apply_repairs(
                 # The question asks what happens; a key term alone does not say it. A fill-in
                 # question gets the first-letter hint again.
                 named = UNMATCHED_FEEDBACK if len(words) >= SENTENCE_WORDS else NAMED_FEEDBACK
+                # Key terms the one-word sentence supplied were not named by the learner.
+                own = bool(found.hits) and text == answer.answer_text
                 feedback = (
                     named.format(prompt=concept.micro_check.prompt)
-                    if found.hits and not fill_in
-                    else _feedback(concept, before, bool(found.hits), [])
+                    if own and not fill_in
+                    else _feedback(concept, before, own, [])
                 )
             elif answered:
                 unexplained.discard(concept.id)

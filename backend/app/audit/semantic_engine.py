@@ -438,6 +438,13 @@ def _find(
                 window = words[i : i + width]
                 if window[0].sentence != window[-1].sentence:
                     continue
+                # A split or merged word is written in one place: in "laws and also makes" the
+                # skipped words keep "laws" and "makes" from being "lawmakers".
+                if width != size and any(
+                    text[a.end : b.start].replace("-", "").strip()
+                    for a, b in zip(window, window[1:], strict=False)
+                ):
+                    continue
                 # A merged or split word only when no part matches alone: "I like glucose"
                 # is the word "glucose", not a split spelling of it.
                 if width > size and any(
