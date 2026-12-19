@@ -522,6 +522,26 @@ export function statements(tokens: Token[]): number[] {
  * (`terms`): its subject. No subject when the statement names the cause after the denial: "the
  * current is not slowed by resistance" is about resistance.
  */
+// A sentence that calls a claim false denies the claim: "It is false that the mitochondria
+// release the energy", "It is not true that current is a flow of charge".
+const FALSE_WORDS = new Set("false wrong untrue incorrect falso".split(" "));
+const TRUE_WORDS = new Set("true correct right case cierto verdad".split(" "));
+const CLAIM_WORDS = new Set(["that", "que"]);
+
+/** The statements a sentence calls false: the "that …" after "is false" or "is not true". */
+function calledFalse(tokens: Token[], parts: number[]): Set<number> {
+  const claims = new Set<number>();
+  tokens.forEach((token, i) => {
+    if (!CLAIM_WORDS.has(token.norm) || i < 1 || tokens[i - 1].clause !== token.clause) return;
+    const word = tokens[i - 1].norm;
+    const negated = tokens
+      .slice(Math.max(0, i - 4), i - 1)
+      .some((t) => NEGATORS.has(t.norm) && t.clause === token.clause);
+    if ((FALSE_WORDS.has(word) && !negated) || (TRUE_WORDS.has(word) && negated)) claims.add(parts[i]);
+  });
+  return claims;
+}
+
 function deniedWords(tokens: Token[], terms: Set<number>): [Set<number>, Map<number, [Token, Token[]]>] {
   const reached = new Set<number>();
   const denied = new Map<number, [Token, Token[]]>();
@@ -534,9 +554,11 @@ function deniedWords(tokens: Token[], terms: Set<number>): [Set<number>, Map<num
     if (BACKWARD.has(t.norm)) backward.set(parts[i], i);
   });
   const rather = ratherThan(tokens);
+  const claims = calledFalse(tokens, parts);
   tokens.forEach((token, i) => {
     const fresh = i > 0 && parts[i] !== parts[i - 1];
     if (fresh) subject = [];
+    if (claims.has(parts[i])) reached.add(token.start);
     // "Cells cannot live without glucose" says they need it: "without" turns it back.
     if (fresh || token.norm === "without") takingBack = false;
     else if (takingBack) reached.add(token.start);
@@ -551,8 +573,9 @@ function deniedWords(tokens: Token[], terms: Set<number>): [Set<number>, Map<num
   return [reached, denied];
 }
 
-// A gap can swap the role: "make energy from glucose" does not mean "make glucose".
-const ADJACENT = new Set(["breathe in", "take in", "oxygen out", "make glucose", "build glucose"]);
+// A gap can swap the role: "make energy from glucose" does not mean "make glucose", and "the
+// current, and voltage is the push" does not call the current the push.
+const ADJACENT = new Set(["breathe in", "take in", "oxygen out", "make glucose", "build glucose", "current is"]);
 
 /** Where `want` begins and ends inside `have`: in order, at most MISCONCEPTION_GAP words between. */
 function starts(want: string[], have: string[]): [number, number][] {
@@ -1620,6 +1643,22 @@ const TOPIC_INTRO =
 // After a topic introduction, "in" or "of" between two terms still only names them: "It covers
 // glycolysis in the cytoplasm".
 const TOPIC_GAPS = ["in", "of", "with", "inside", "within"];
+// Filler between key terms says nothing: "maybe mitochondria do something with energy and ATP".
+// It joins terms like a comma, but only in a sentence that hedges or stays vague on purpose.
+const VAGUE_MARKS = new Set(
+  "maybe perhaps probably possibly somehow somewhere something stuff whatever etc mungkin sesuatu entah".split(" "),
+);
+const VAGUE = new Set([
+  ...VAGUE_MARKS,
+  ..."go goes went do does did show shows showed up come comes came happen happens happened with the a an and also some pergi muncul melakukan dengan dan ada".split(
+    " ",
+  ),
+]);
+
+function vague(gap: string): boolean {
+  const found = gap.match(/[a-z]+/g) ?? [];
+  return found.length > 0 && found.every((word) => VAGUE.has(word));
+}
 
 function namesOnly(text: string, spans: [number, number][]): boolean {
   // Overlapping hits from different ideas count once. Keep multiword terms together.
@@ -1648,7 +1687,10 @@ function namesOnly(text: string, spans: [number, number][]): boolean {
     gaps = gaps.map((gap) => gap.replace(/\s*[:;\u2013\u2014-]\s*/g, ",").replace(/,+/g, ","));
     if (topic) gaps = gaps.filter(Boolean).map((gap) => gap.replace(/\bthe\b/g, "").trim());
     const joins = [",", "+", "and", ", and", ",and", "dan", ", dan", ...(topic ? TOPIC_GAPS : [])];
-    if (gaps.some((gap) => !joins.includes(gap))) {
+    const hedged = (text.slice(left, right).toLowerCase().match(/[a-z]+/g) ?? []).some((word) =>
+      VAGUE_MARKS.has(word),
+    );
+    if (gaps.some((gap) => !joins.includes(gap) && !(hedged && vague(gap)))) {
       onlyEmpty = false;
       continue;
     }
@@ -1659,9 +1701,12 @@ function namesOnly(text: string, spans: [number, number][]): boolean {
       .split(/\s+/)
       .filter((w) => w && !PADDING.has(w))
       .join(" ");
-    if (named.length >= 5 && (!tail || EMPTY_PREDICATES.has(tail))) return true;
+    // In a hedged sentence, filler before or after the terms says nothing either:
+    // "maybe current and voltage come up somehow".
+    const vagueTail = hedged && vague(tail);
+    if (named.length >= 5 && (!tail || EMPTY_PREDICATES.has(tail) || vagueTail)) return true;
     if (topic && /^(?:(?:and|dan) [a-z]+|today|yesterday|in class|last week|in the lesson|hari ini|kemarin|di kelas)?$/.test(tail)) continue;
-    if (prefix || !EMPTY_PREDICATES.has(tail)) onlyEmpty = false;
+    if ((prefix && !(hedged && vague(prefix))) || (!EMPTY_PREDICATES.has(tail) && !vagueTail)) onlyEmpty = false;
   }
   return onlyEmpty;
 }

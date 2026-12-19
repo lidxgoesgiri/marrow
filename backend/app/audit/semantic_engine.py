@@ -729,6 +729,28 @@ def statements(tokens: list[Token]) -> list[int]:
     return ids
 
 
+# A sentence that calls a claim false denies the claim: "It is false that the mitochondria
+# release the energy", "It is not true that current is a flow of charge".
+FALSE_WORDS = frozenset("false wrong untrue incorrect falso".split())
+TRUE_WORDS = frozenset("true correct right case cierto verdad".split())
+CLAIM_WORDS = frozenset(["that", "que"])
+
+
+def _called_false(tokens: list[Token], parts: list[int]) -> set[int]:
+    """The statements a sentence calls false: the "that …" after "is false" or "is not true"."""
+    claims = set()
+    for i, token in enumerate(tokens):
+        if token.norm not in CLAIM_WORDS or i < 1 or tokens[i - 1].clause != token.clause:
+            continue
+        word = tokens[i - 1].norm
+        negated = any(
+            t.norm in NEGATORS and t.clause == token.clause for t in tokens[max(0, i - 4) : i - 1]
+        )
+        if (word in FALSE_WORDS and not negated) or (word in TRUE_WORDS and negated):
+            claims.add(parts[i])
+    return claims
+
+
 def _denied(
     tokens: list[Token], terms: set[int]
 ) -> tuple[set[int], dict[int, tuple[Token, tuple[Token, ...]]]]:
@@ -745,10 +767,13 @@ def _denied(
     parts = statements(tokens)
     backward = {parts[i]: i for i, t in enumerate(tokens) if t.norm in BACKWARD}
     rather = rather_than(tokens)
+    claims = _called_false(tokens, parts)
     for i, token in enumerate(tokens):
         new = i > 0 and parts[i] != parts[i - 1]
         if new:
             subject = ()
+        if parts[i] in claims:
+            reached.add(token.start)
         # "Cells cannot live without glucose" says they need it: "without" turns it back.
         if new or token.norm == "without":
             taking_back = False
@@ -768,8 +793,9 @@ def _denied(
     return reached | denied.keys(), denied
 
 
-# A gap can swap the role: "make energy from glucose" does not mean "make glucose".
-ADJACENT = {"breathe in", "take in", "oxygen out", "make glucose", "build glucose"}
+# A gap can swap the role: "make energy from glucose" does not mean "make glucose", and "the
+# current, and voltage is the push" does not call the current the push.
+ADJACENT = {"breathe in", "take in", "oxygen out", "make glucose", "build glucose", "current is"}
 
 
 def _starts(want: list[str], have: list[str]) -> list[tuple[int, int]]:
@@ -1631,6 +1657,21 @@ TOPIC_INTRO = re.compile(
 # After a topic introduction, "in" or "of" between two terms still only names them: "It covers
 # glycolysis in the cytoplasm".
 TOPIC_GAPS = frozenset("in of with inside within".split())
+# Filler between key terms says nothing: "maybe mitochondria do something with energy and ATP".
+# It joins terms like a comma, but only in a sentence that hedges or stays vague on purpose.
+VAGUE_MARKS = frozenset(
+    "maybe perhaps probably possibly somehow somewhere something stuff whatever etc mungkin "
+    "sesuatu entah".split()
+)
+VAGUE = VAGUE_MARKS | frozenset(
+    "go goes went do does did show shows showed up come comes came happen happens happened "
+    "with the a an and also some pergi muncul melakukan dengan dan ada".split()
+)
+
+
+def _vague(gap: str) -> bool:
+    words = re.findall(r"[a-z]+", gap)
+    return bool(words) and all(word in VAGUE for word in words)
 
 
 def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
@@ -1666,7 +1707,10 @@ def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
         joins = {",", "+", "and", ", and", ",and", "dan", ", dan"} | (
             TOPIC_GAPS if topic else set()
         )
-        if any(gap not in joins for gap in gaps):
+        hedged = any(
+            word in VAGUE_MARKS for word in re.findall(r"[a-z]+", text[left:right].lower())
+        )
+        if any(gap not in joins and not (hedged and _vague(gap)) for gap in gaps):
             only_empty = False
             continue
         tail = " ".join(
@@ -1674,14 +1718,19 @@ def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
             for w in text[named[-1][1] : right].rstrip(".!?;\n").lower().split()
             if w not in PADDING
         )
-        if len(named) >= 5 and (not tail or tail in EMPTY_PREDICATES):
+        # In a hedged sentence, filler before or after the terms says nothing either:
+        # "maybe current and voltage come up somehow".
+        vague_tail = hedged and _vague(tail)
+        if len(named) >= 5 and (not tail or tail in EMPTY_PREDICATES or vague_tail):
             return True
         if topic and re.fullmatch(
             r"(?:(?:and|dan) [a-z]+|today|yesterday|in class|last week|in the lesson|hari ini|kemarin|di kelas)?",
             tail,
         ):
             continue
-        if prefix or tail not in EMPTY_PREDICATES:
+        if (prefix and not (hedged and _vague(prefix))) or (
+            tail not in EMPTY_PREDICATES and not vague_tail
+        ):
             only_empty = False
     return only_empty
 

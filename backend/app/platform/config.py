@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from functools import cache
 
 API_VERSION = "0.1.0"
-RULES_VERSION = "marrow-v1.14"
+RULES_VERSION = "marrow-v1.15"
 MAX_UPLOAD_BYTES = 4 * 1024 * 1024  # Vercel Functions reject request bodies over 4.5 MB
 _MODEL_NAME = re.compile(r"[A-Za-z0-9._-]+")
 DEFAULT_GEMINI_MODEL = "gemini-3.1-flash-lite"
