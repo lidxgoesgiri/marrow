@@ -527,7 +527,7 @@ export const MESSAGES = {
         practiceResult: (score: number, gain: number) =>
           `After practice ${score}% (+${gain} ${gain === 1 ? "point" : "points"})`,
         revisit: "Try recalling these ideas again on days 3 and 7.",
-        coverage: (score: number) => `Key term coverage ${score}%`,
+        coverage: (score: number) => `Key term coverage only: ${score}%`,
         firstCoverage: "Key term coverage on your first recall",
         selfCheck: "Compare with your notes",
         selfPrompt: "Does your answer describe the same relationship? Check who did what, the direction and the order.",
@@ -535,7 +535,7 @@ export const MESSAGES = {
         looksRight: "The meaning matches",
         reviewed: "You checked this idea. Your score has not changed.",
         editCheck: "Revise my answer",
-        ownNotesCheck: "This score measures key term coverage. Marrow catches some reversals, but even 100% can include a wrong explanation.",
+        ownNotesCheck: "This score counts the key terms from your notes. Only a few reversal patterns are checked, so a reversed or wrong explanation can still score high, even 100%. Compare your answer with your notes.",
         twoGrades: "Two grades for the same answer",
         duelNoKeyTerms: "No key terms found.",
         duelBothEmpty: "Same score: neither grader found a key term yet.",
@@ -714,7 +714,7 @@ export const MESSAGES = {
       q5Evidence: [
         "Scores are averages per group of synthetic recalls written by the team, not results from learners.",
         "Maya’s sample goes from 85% to 100% after practice. In our tests, “I don’t know”, “I don’t remember” and “I don’t understand” earn no credit even when the sentence names key terms.",
-        "Marrow caps the score at 50% for a bare list of key terms separated by commas, “and” or “+”, for a long run of key terms with no small words between them, for a list of at least five key terms after any introduction, and for answers whose sentences only introduce key terms, such as “It covers glucose and oxygen”, “We talked about the mitochondria” or “Glucose and oxygen are things”. Other topic-only wording, such as “The mitochondria are mentioned”, and some runs of key terms mixed with verbs, such as “current flow charge voltage push resistance slows multiplied decreases”, can still score high.",
+        "Marrow caps the score at 50% for a bare list of key terms separated by commas, “and” or “+”, for a long run of key terms with no small words between them, for a list of at least five key terms after any introduction, and for answers whose sentences only introduce key terms, such as “It covers glucose and oxygen”, “We talked about the mitochondria” or “Glucose and oxygen are things”, also when colons, semicolons or dashes separate the terms. Other topic-only wording, such as “The mitochondria are mentioned”, runs of key terms mixed with verbs, such as “resistance slows current voltage push charge flow multiplied decreases”, and vague sentences around key terms, such as “Maybe glucose and oxygen go somewhere, maybe mitochondria do something with energy and ATP …”, can still score high.",
         "Marrow catches some reversed relationships, such as “more resistance, more current” at a fixed voltage. A wrong explanation with the right terms can still earn credit in other wording.",
         "The confidence check shows over- and under-confidence, such as Sam feeling 90% sure of a 64% recall.",
       ],
@@ -1372,7 +1372,7 @@ export const MESSAGES = {
       results: {
         practiceResult: (score: number, gain: number) => `Setelah latihan ${score}% (+${gain} poin)`,
         revisit: "Coba ingat kembali gagasan ini pada hari ke-3 dan ke-7.",
-        coverage: (score: number) => `Cakupan istilah kunci ${score}%`,
+        coverage: (score: number) => `Hanya cakupan istilah kunci: ${score}%`,
         firstCoverage: "Cakupan istilah kunci pada jawaban awal",
         selfCheck: "Bandingkan dengan catatanmu",
         selfPrompt: "Apakah hubungan yang kamu jelaskan sama? Periksa pelaku, arah dan urutan kejadiannya.",
@@ -1380,7 +1380,7 @@ export const MESSAGES = {
         looksRight: "Maknanya sesuai",
         reviewed: "Kamu sudah memeriksa gagasan ini. Skormu tetap sama.",
         editCheck: "Perbaiki jawaban saya",
-        ownNotesCheck: "Skor ini mengukur cakupan istilah kunci. Marrow mengenali beberapa hubungan terbalik, tetapi penjelasan yang salah masih bisa mendapat 100%.",
+        ownNotesCheck: "Skor ini menghitung istilah kunci dari catatanmu. Hanya beberapa pola pembalikan yang dicek, jadi penjelasan yang terbalik atau keliru tetap bisa bernilai tinggi, bahkan 100%. Bandingkan jawabanmu dengan catatanmu.",
         twoGrades: "Dua nilai untuk jawaban yang sama",
         duelNoKeyTerms: "Tidak ada istilah kunci yang ditemukan.",
         duelBothEmpty: "Skor sama: kedua penilai belum menemukan istilah kunci.",
@@ -1561,7 +1561,7 @@ export const MESSAGES = {
       q5Evidence: [
         "Skor adalah rata-rata tiap kelompok ingatan sintetis buatan tim, bukan hasil dari pelajar.",
         "Skor contoh Maya naik dari 85% menjadi 100% setelah latihan. Dalam pengujian, kalimat seperti “aku tidak tahu”, “aku tidak ingat”, atau “aku tidak paham” tidak mendapat nilai meskipun menyebut istilah kunci.",
-        "Marrow membatasi skor hingga 50% untuk daftar istilah kunci yang hanya dipisahkan koma, “and”, atau “+”, untuk deretan panjang istilah kunci tanpa kata kecil di antaranya, untuk daftar berisi sedikitnya lima istilah kunci setelah kalimat pengantar apa pun, dan untuk jawaban yang kalimatnya hanya memperkenalkan istilah, seperti “It covers glucose and oxygen”, “We talked about the mitochondria”, atau “Glucose and oxygen are things”. Kalimat lain yang hanya menyebut topik, seperti “The mitochondria are mentioned”, dan sebagian deretan istilah kunci yang dicampur kata kerja, seperti “current flow charge voltage push resistance slows multiplied decreases”, masih bisa mendapat skor tinggi.",
+        "Marrow membatasi skor hingga 50% untuk daftar istilah kunci yang hanya dipisahkan koma, “and”, atau “+”, untuk deretan panjang istilah kunci tanpa kata kecil di antaranya, untuk daftar berisi sedikitnya lima istilah kunci setelah kalimat pengantar apa pun, dan untuk jawaban yang kalimatnya hanya memperkenalkan istilah, seperti “It covers glucose and oxygen”, “We talked about the mitochondria”, atau “Glucose and oxygen are things”, juga bila istilahnya dipisahkan titik dua, titik koma, atau tanda pisah. Kalimat lain yang hanya menyebut topik, seperti “The mitochondria are mentioned”, deretan istilah kunci yang dicampur kata kerja, seperti “resistance slows current voltage push charge flow multiplied decreases”, dan kalimat samar di sekitar istilah kunci, seperti “Maybe glucose and oxygen go somewhere, maybe mitochondria do something with energy and ATP …”, masih bisa mendapat skor tinggi.",
         "Marrow mengenali beberapa hubungan terbalik, misalnya “more resistance, more current” saat tegangan tetap. Penjelasan keliru dengan istilah yang tepat masih bisa mendapat nilai jika susunan katanya berbeda.",
         "Uji keyakinan menampilkan terlalu yakin atau kurang yakin, seperti Sam yang merasa 90% yakin atas skor 64%.",
       ],

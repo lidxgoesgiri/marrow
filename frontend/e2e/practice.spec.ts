@@ -155,7 +155,7 @@ test("a learner can compare a full term match with the source offline and revise
   await page.getByRole("button", { name: "Next: rate your confidence" }).click();
   await page.getByRole("button", { name: "I don’t know (50%)" }).click();
   await page.getByRole("button", { name: "Check my recall" }).click();
-  await expect(page.locator("#res-summary")).toHaveText("Key term coverage 100%");
+  await expect(page.locator("#res-summary")).toHaveText("Key term coverage only: 100%");
   const compare = page.locator("details").filter({ hasText: "Compare with your notes" });
   await compare.locator("summary").press("Enter");
   await expect(compare.getByText(/The red bridge is north of the library/)).toBeVisible();

@@ -4998,6 +4998,90 @@
    "flags": [
     "keyword_list_without_explanation"
    ]
+  },
+  {
+   "id": "LC1",
+   "kind": "wrong: a topic list after a colon",
+   "pack": "civics-checks-balances",
+   "recall": "Today we learned about three branches: legislative, executive, judicial, checks, veto and too powerful.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 12,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "LC2",
+   "kind": "wrong: a topic list across semicolons",
+   "pack": "civics-checks-balances",
+   "recall": "Today we learned about three branches; legislative; executive; judicial.",
+   "meaning": 36,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 12,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "LC3",
+   "kind": "wrong: a topic list joined by dashes",
+   "pack": "biology-respiration",
+   "recall": "We talked about glucose - oxygen - mitochondria - ATP.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "LC4",
+   "kind": "right: a colon before an explanation",
+   "pack": "biology-respiration",
+   "recall": "Respiration has two inputs: glucose and oxygen, and the mitochondria use them to make ATP.",
+   "meaning": 58,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria"
+   ],
+   "conflicts": [],
+   "reviews": 6,
+   "flags": []
+  },
+  {
+   "id": "LC5",
+   "kind": "right: explanations joined by semicolons",
+   "pack": "biology-respiration",
+   "recall": "Glucose and oxygen go in; carbon dioxide and water come out; the mitochondria make ATP.",
+   "meaning": 73,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria",
+    "waste-products"
+   ],
+   "conflicts": [],
+   "reviews": 4,
+   "flags": []
+  },
+  {
+   "id": "LC6",
+   "kind": "right: a colon before the roles",
+   "pack": "civics-checks-balances",
+   "recall": "There are three branches: the legislature makes laws, the executive carries them out and the courts interpret them.",
+   "meaning": 57,
+   "key_terms_found": [
+    "three-branches",
+    "legislative",
+    "executive",
+    "judicial"
+   ],
+   "conflicts": [],
+   "reviews": 4,
+   "flags": []
   }
  ],
  "listed": [
