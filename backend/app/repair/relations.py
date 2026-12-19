@@ -340,6 +340,20 @@ def names_answer(pack_id: str, concept_id: str) -> bool:
     return bool(_rules().get(f"{pack_id}/{concept_id}", {}).get("list"))
 
 
+def short_answer(pack_id: str, concept_id: str) -> bool:
+    """One word can answer the question: a name, a place, a direction or an action ("Where…?",
+    "What happens to the current?", "What do the courts do with the laws?")."""
+    rule = _rules().get(f"{pack_id}/{concept_id}", {})
+    return bool(rule.get("list") or rule.get("short"))
+
+
+def short_sentence(pack_id: str, concept_id: str, word: str) -> str | None:
+    """The sentence a one-word answer stands for: "interpret" is "The courts interpret the
+    laws." None when the word is read on its own ("veto")."""
+    template = _rules().get(f"{pack_id}/{concept_id}", {}).get("short")
+    return template.replace("{}", word) if isinstance(template, str) else None
+
+
 def answers_relation(
     pack_id: str, concept_id: str, graded: list[ConceptGrade], tokens: list[Token], text: str
 ) -> bool | None:

@@ -15776,6 +15776,438 @@
    "feedback": "Not yet. Hint: The legislative branch, such as a parliament or congress, makes the laws."
   }
  },
+ "SW1": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [
+     "mitochondria"
+    ],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 65,
+   "score_gain": 23,
+   "repaired_ids": [
+    "mitochondria"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "mitochondria",
+   "label": "Mitochondria release most of the energy",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "mitochondria"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "SW2": {
+  "repair": {
+   "covered": {
+    "inputs": [],
+    "mitochondria": [],
+    "atp-energy": [],
+    "waste-products": [],
+    "glycolysis": []
+   },
+   "updated_score": 42,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "mitochondria",
+   "label": "Mitochondria release most of the energy",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "mitochondria"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Most of the energy is released inside the mitochondria, the powerhouse of the cell."
+  }
+ },
+ "SW3": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": [
+     "decreases"
+    ]
+   },
+   "updated_score": 88,
+   "score_gain": 9,
+   "repaired_ids": [
+    "inverse"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "resistance",
+    "current",
+    "decreases"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "SW4": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 79,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "inverse",
+   "label": "More resistance means less current",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "resistance",
+    "current"
+   ],
+   "missing_terms": [
+    "decreases"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. If the voltage stays the same and the resistance goes up, the current goes down."
+  }
+ },
+ "SW5": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [
+     "voltage",
+     "push"
+    ],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 32,
+   "score_gain": 17,
+   "repaired_ids": [
+    "voltage"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "voltage",
+   "label": "Voltage pushes the current",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "voltage",
+    "push"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "SW6": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 15,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "resistance",
+   "label": "Resistance slows the current",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "resistance",
+    "slows"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Resistance is how much a material slows the current down. It is measured in ohms."
+  }
+ },
+ "SW7": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [
+     "judicial",
+     "interprets"
+    ],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 43,
+   "score_gain": 14,
+   "repaired_ids": [
+    "judicial"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "judicial",
+   "label": "The judicial branch interprets the laws",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "judicial",
+    "interprets"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "SW8": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 29,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "judicial",
+   "label": "The judicial branch interprets the laws",
+   "repaired": false,
+   "status_before": "blind_spot",
+   "status_after": "blind_spot",
+   "matched_terms": [],
+   "missing_terms": [
+    "judicial",
+    "interprets"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. The courts interpret the laws and decide whether they follow the constitution."
+  }
+ },
+ "SW9": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [
+     "executive",
+     "carries out"
+    ],
+    "judicial": [],
+    "checks": [],
+    "purpose": []
+   },
+   "updated_score": 43,
+   "score_gain": 14,
+   "repaired_ids": [
+    "executive"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "executive",
+   "label": "The executive branch carries out the laws",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "executive",
+    "carries out"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "SW10": {
+  "repair": {
+   "covered": {
+    "three-branches": [],
+    "legislative": [],
+    "executive": [],
+    "judicial": [],
+    "checks": [
+     "checks",
+     "veto"
+    ],
+    "purpose": []
+   },
+   "updated_score": 50,
+   "score_gain": 21,
+   "repaired_ids": [
+    "checks"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "checks",
+   "label": "Each branch can limit the others",
+   "repaired": true,
+   "status_before": "blind_spot",
+   "status_after": "mastered",
+   "matched_terms": [
+    "checks",
+    "veto"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [],
+   "feedback": "Your answer matches the lesson check."
+  }
+ },
+ "SW11": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 79,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "ohms-law",
+   "label": "Voltage equals current times resistance",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "voltage",
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "multiplied"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Write a few words about this idea, then check again."
+  }
+ },
+ "TM1": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [
+     "resistance",
+     "multiplied"
+    ],
+    "inverse": []
+   },
+   "updated_score": 92,
+   "score_gain": 13,
+   "repaired_ids": [
+    "ohms-law"
+   ],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "ohms-law",
+   "label": "Voltage equals current times resistance",
+   "repaired": true,
+   "status_before": "partial",
+   "status_after": "mastered",
+   "matched_terms": [
+    "voltage",
+    "current",
+    "resistance",
+    "multiplied"
+   ],
+   "missing_terms": [],
+   "rescued_tokens": [
+    {
+     "learner_token": "tims",
+     "matched_term": "times",
+     "key_term": "multiplied",
+     "concept_id": "ohms-law",
+     "rescue_reason": "edit_distance",
+     "rigid_grader_penalized": true
+    }
+   ],
+   "feedback": "Your answer matches the lesson check. Marrow read “tims” as “times”."
+  }
+ },
+ "TM2": {
+  "repair": {
+   "covered": {
+    "current": [],
+    "voltage": [],
+    "resistance": [],
+    "ohms-law": [],
+    "inverse": []
+   },
+   "updated_score": 79,
+   "score_gain": 0,
+   "repaired_ids": [],
+   "explained": []
+  },
+  "outcome": {
+   "concept_id": "ohms-law",
+   "label": "Voltage equals current times resistance",
+   "repaired": false,
+   "status_before": "partial",
+   "status_after": "partial",
+   "matched_terms": [
+    "voltage",
+    "current"
+   ],
+   "missing_terms": [
+    "resistance",
+    "multiplied"
+   ],
+   "rescued_tokens": [],
+   "feedback": "Check this idea: your answer goes against the lesson. Ohm's law: voltage equals current multiplied by resistance, written V = I × R."
+  }
+ },
  "Q1": {
   "repair": {
    "covered": {

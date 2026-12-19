@@ -15,7 +15,15 @@ import type {
 import { COPIED_FEEDBACK, collectRescues, halfUp, reversedFeedback } from "./audit";
 import { type Token, classify, contentTokens, cpLen, sentenceSpans, tokenize, translate } from "./normalize";
 import { BLANK, fillInBlanks } from "./extract";
-import { BUT, NO, type Verdict, namesAnswer, relationVerdict } from "./relations";
+import {
+  BUT,
+  NO,
+  type Verdict,
+  namesAnswer,
+  relationVerdict,
+  shortAnswer,
+  shortSentence,
+} from "./relations";
 import {
   ARTICLES,
   COPY_RATIO,
@@ -251,24 +259,33 @@ export function applyRepairs(
     // A formula counts each letter: "I = V / R".
     const words = answer.answer_text.includes("=") ? tokens : tokens.filter((w) => cpLen(w.norm) >= 2);
     const source = copied(pack, concept, tokens, shown);
-    // One word fills a blank or names the answer to "Which branch makes the laws?".
-    if (words.length < (fillIn || namesAnswer(pack.id, concept.id) ? 1 : 2)) {
+    // One word fills a blank or answers "Which branch makes the laws?" or "Where…?".
+    if (words.length < (fillIn || shortAnswer(pack.id, concept.id) ? 1 : 2)) {
       message = "Write a few words about this idea, then check again.";
     } else if (source) {
       message = source === "hint" ? HINT_COPY_FEEDBACK : COPIED_FEEDBACK;
     } else {
+      let text = answer.answer_text;
+      let read = tokens;
+      // One word stands for the sentence the question asks for: "interpret" is "The courts
+      // interpret the laws.", so the rule can tell "interpret" from "make".
+      if (tokens.filter((t) => !ARTICLES.has(t.norm)).length === 1 && !unsureWords(tokens, text).size) {
+        const sentence = shortSentence(pack.id, concept.id, text.trim().replace(/[.!]+$/, ""));
+        if (sentence) {
+          text = sentence;
+          read = tokenize(sentence);
+        }
+      }
       // "I do not know what glycolysis means" names a term and states nothing.
-      const unsure = unsureWords(tokens, answer.answer_text);
-      const said = tokens.filter((t) => !unsure.has(t.start));
-      const graded = grade(pack, answer.answer_text, said, "marrow").concepts;
+      const unsure = unsureWords(read, text);
+      const said = read.filter((t) => !unsure.has(t.start));
+      const graded = grade(pack, text, said, "marrow").concepts;
       const found = graded.find((g) => g.concept.id === concept.id)!;
-      const strict = grade(pack, answer.answer_text, said, "rigid").concepts.find(
-        (g) => g.concept.id === concept.id,
-      )!;
+      const strict = grade(pack, text, said, "rigid").concepts.find((g) => g.concept.id === concept.id)!;
       const single = new Set(
         graded.flatMap((g) => g.hits.filter((h) => !h.surface.trim().includes(" ")).map((h) => h.start)),
       );
-      let verdict = relationVerdict(pack.id, concept.id, graded, said, answer.answer_text);
+      let verdict = relationVerdict(pack.id, concept.id, graded, said, text);
       if (verdict === null && fillIn) verdict = fillsBlanks(concept, found, graded, said);
       // A rule reads a denial with the phrase it denies, closer than the grader's own check of
       // the denial's clause.
@@ -277,7 +294,7 @@ export function applyRepairs(
         (found.denied && !ruled) ||
         verdict === "against" ||
         reversedIdeas(graded, said).has(concept.id) ||
-        misstated(pack, answer.answer_text, said, graded).has(concept.id);
+        misstated(pack, text, said, graded).has(concept.id);
       const answered = verdict === null ? answersQuestion(concept, found, said) : verdict === "said";
       if (conflict) {
         message = new Set(said.map((t) => t.sentence)).size > 1
@@ -296,10 +313,9 @@ export function applyRepairs(
         // The question asks what happens; a key term alone does not say it. A fill-in question
         // gets the first-letter hint again.
         const named = words.length >= SENTENCE_WORDS ? unmatchedFeedback : namedFeedback;
-        message =
-          found.hits.length && !fillIn
-            ? named(concept.micro_check.prompt)
-            : feedback(concept, before, found.hits.length > 0, []);
+        // Key terms the one-word sentence supplied were not named by the learner.
+        const own = found.hits.length > 0 && text === answer.answer_text;
+        message = own && !fillIn ? named(concept.micro_check.prompt) : feedback(concept, before, own, []);
       } else if (answered) {
         unexplained.delete(concept.id);
         covered.set(

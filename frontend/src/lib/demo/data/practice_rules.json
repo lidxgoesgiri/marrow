@@ -114,6 +114,7 @@
     ]
   },
   "civics-checks-balances/judicial": {
+    "short": "The courts {} the laws.",
     "groups": {
       "law": "hukum undang",
       "interpret": "interpreting interpreted menafsirkan tafsirkan",
@@ -173,6 +174,7 @@
     ]
   },
   "physics-ohms-law/resistance": {
+    "short": "Resistance {} the current.",
     "groups": {
       "resistance": "resistances hambatan resistansi resistencia ohms r",
       "current": "currents arus corriente electricity amps amperes i",
@@ -217,6 +219,7 @@
     ]
   },
   "biology-respiration/mitochondria": {
+    "short": "Most of the energy is released in the {}.",
     "groups": {
       "mitochondria": "mitochondrion mitokondria",
       "release": "released produce generate make menghasilkan melepaskan releases releasing dilepaskan dihasilkan melepas",
@@ -251,6 +254,7 @@
     ]
   },
   "civics-checks-balances/executive": {
+    "short": "The executive branch {} the laws.",
     "groups": {
       "carry": "carries carried carrying enforce enforces enforced enforcing execute executes executed executing apply applies applied applying implement implements implemented implementing run runs ran running menjalankan melaksanakan menegakkan aplica aplican ejecuta ejecutan",
       "law": "laws hukum undang ley leyes legislation",
@@ -369,7 +373,7 @@
       "i": "current currents arus corriente",
       "r": "resistance resistances ohms hambatan resistansi resistencia",
       "equal": "equals equaled is are sama samadengan igual iguala es",
-      "times": "multiplied multiply multiplies x kali dikali dikalikan por product multiplying",
+      "times": "multiplied multiply multiplies x kali dikali dikalikan por product multiplying time",
       "divide": "divided divides over dibagi entre dividido divide dividing",
       "plus": "add added adds ditambah mas"
     },
@@ -424,6 +428,7 @@
     ]
   },
   "physics-ohms-law/inverse": {
+    "short": "If the resistance goes up, the current {}.",
     "groups": {
       "current": "currents arus corriente electricity amps amperes i electron electrons amp ampere",
       "resistance": "resistances hambatan resistansi resistencia ohms r",
@@ -481,6 +486,7 @@
     ]
   },
   "physics-ohms-law/voltage": {
+    "short": "Voltage {} the current.",
     "groups": {
       "voltage": "voltages volt volts voltase tegangan voltaje v potential",
       "current": "currents arus corriente electricity charge charges electron electrons muatan elektron carga amps amperes",
@@ -732,6 +738,7 @@
     ]
   },
   "civics-checks-balances/checks": {
+    "short": true,
     "groups": {
       "veto": "vetoes vetoed vetoing memveto veta vetar",
       "override": "overrides overridden overrode overriding",

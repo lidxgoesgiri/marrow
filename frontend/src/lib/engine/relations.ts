@@ -17,6 +17,7 @@ interface Rule {
   moves?: Record<string, string>;
   verbs?: Record<string, string>;
   list?: boolean;
+  short?: string | boolean;
 }
 
 /** "said": the answer states the idea. "against": it states the opposite, or denies the idea. "absent": neither. */
@@ -384,6 +385,24 @@ export function relationVerdict(
  */
 export function namesAnswer(packId: string, conceptId: string): boolean {
   return Boolean((rules as Record<string, Rule>)[`${packId}/${conceptId}`]?.list);
+}
+
+/**
+ * One word can answer the question: a name, a place, a direction or an action ("Where…?",
+ * "What happens to the current?", "What do the courts do with the laws?").
+ */
+export function shortAnswer(packId: string, conceptId: string): boolean {
+  const rule = (rules as Record<string, Rule>)[`${packId}/${conceptId}`];
+  return Boolean(rule?.list || rule?.short);
+}
+
+/**
+ * The sentence a one-word answer stands for: "interpret" is "The courts interpret the laws."
+ * Null when the word is read on its own ("veto").
+ */
+export function shortSentence(packId: string, conceptId: string, word: string): string | null {
+  const template = (rules as Record<string, Rule>)[`${packId}/${conceptId}`]?.short;
+  return typeof template === "string" ? template.replaceAll("{}", () => word) : null;
 }
 
 /** Whether the answer states the idea's relation. Null delegates to the generic grader. */

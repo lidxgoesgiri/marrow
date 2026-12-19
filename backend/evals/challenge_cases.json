@@ -4657,6 +4657,30 @@
    "reviews": 10
   },
   {
+   "id": "FR1",
+   "kind": "wrong: separate words are not one misspelled term",
+   "pack": "civics-checks-balances",
+   "recall": "The king carries out the laws and also makes the laws, and nobody can veto him.",
+   "meaning": 14,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 12,
+   "flags": []
+  },
+  {
+   "id": "FR2",
+   "kind": "right: a term split in two words",
+   "pack": "civics-checks-balances",
+   "recall": "The law makers write the laws.",
+   "meaning": 14,
+   "key_terms_found": [
+    "legislative"
+   ],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": []
+  },
+  {
    "id": "AU1",
    "pack": "physics-ohms-law",
    "recall": "flow charge push current slows resistance voltage equals current times resistance more resistance less current",
@@ -7091,6 +7115,136 @@
    "answer": "Courts",
    "score_after": 14,
    "status_after": "blind_spot"
+  },
+  {
+   "id": "SW1",
+   "kind": "right: one word names the place",
+   "pack": "biology-respiration",
+   "recall": "Glycolysis splits glucose into two pyruvate in the cytoplasm. Carbon dioxide and water are waste.",
+   "concept": "mitochondria",
+   "answer": "mitochondria",
+   "score_after": 65,
+   "status_after": "mastered"
+  },
+  {
+   "id": "SW2",
+   "kind": "wrong: one word names another place",
+   "pack": "biology-respiration",
+   "recall": "Glycolysis splits glucose into two pyruvate in the cytoplasm. Carbon dioxide and water are waste.",
+   "concept": "mitochondria",
+   "answer": "nucleus",
+   "score_after": 42,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "SW3",
+   "kind": "right: one direction word",
+   "pack": "physics-ohms-law",
+   "recall": "Current is a flow of charge. Voltage pushes the current. Resistance slows the current.",
+   "concept": "inverse",
+   "answer": "less",
+   "score_after": 88,
+   "status_after": "mastered"
+  },
+  {
+   "id": "SW4",
+   "kind": "wrong: the other direction in one word",
+   "pack": "physics-ohms-law",
+   "recall": "Current is a flow of charge. Voltage pushes the current. Resistance slows the current.",
+   "concept": "inverse",
+   "answer": "increases",
+   "score_after": 79,
+   "status_after": "partial"
+  },
+  {
+   "id": "SW5",
+   "kind": "right: one verb for what voltage does",
+   "pack": "physics-ohms-law",
+   "recall": "Current is a flow of charge.",
+   "concept": "voltage",
+   "answer": "pushes",
+   "score_after": 32,
+   "status_after": "mastered"
+  },
+  {
+   "id": "SW6",
+   "kind": "wrong: voltage's verb for resistance",
+   "pack": "physics-ohms-law",
+   "recall": "Current is a flow of charge.",
+   "concept": "resistance",
+   "answer": "pushes",
+   "score_after": 15,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "SW7",
+   "kind": "right: one verb for what the courts do",
+   "pack": "civics-checks-balances",
+   "recall": "Power is split into three branches. The legislature makes the laws.",
+   "concept": "judicial",
+   "answer": "interpret",
+   "score_after": 43,
+   "status_after": "mastered"
+  },
+  {
+   "id": "SW8",
+   "kind": "wrong: the legislature's verb for the courts",
+   "pack": "civics-checks-balances",
+   "recall": "Power is split into three branches. The legislature makes the laws.",
+   "concept": "judicial",
+   "answer": "make",
+   "score_after": 29,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "SW9",
+   "kind": "right: one verb for what the executive does",
+   "pack": "civics-checks-balances",
+   "recall": "Power is split into three branches. The legislature makes the laws.",
+   "concept": "executive",
+   "answer": "enforces",
+   "score_after": 43,
+   "status_after": "mastered"
+  },
+  {
+   "id": "SW10",
+   "kind": "right: one named check",
+   "pack": "civics-checks-balances",
+   "recall": "Power is split into three branches. The legislature makes the laws.",
+   "concept": "checks",
+   "answer": "veto",
+   "score_after": 50,
+   "status_after": "mastered"
+  },
+  {
+   "id": "SW11",
+   "kind": "short: one word for a relation that needs a sentence",
+   "pack": "physics-ohms-law",
+   "recall": "Current is a flow of charge. Voltage pushes the current. Resistance slows the current.",
+   "concept": "ohms-law",
+   "answer": "multiply",
+   "score_after": 79,
+   "status_after": "partial"
+  },
+  {
+   "id": "TM1",
+   "kind": "right: misspelled times",
+   "pack": "physics-ohms-law",
+   "recall": "Current is a flow of charge. Voltage pushes the current. Resistance slows the current.",
+   "concept": "ohms-law",
+   "answer": "voltage is current tims resistance",
+   "score_after": 92,
+   "status_after": "mastered"
+  },
+  {
+   "id": "TM2",
+   "kind": "wrong: misspelled times in a swapped formula",
+   "pack": "physics-ohms-law",
+   "recall": "Current is a flow of charge. Voltage pushes the current. Resistance slows the current.",
+   "concept": "ohms-law",
+   "answer": "current is voltage tims resistance",
+   "score_after": 79,
+   "status_after": "partial"
   }
  ],
  "sequences": [
