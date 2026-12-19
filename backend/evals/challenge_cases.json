@@ -5082,6 +5082,139 @@
    "conflicts": [],
    "reviews": 4,
    "flags": []
+  },
+  {
+   "id": "MV1",
+   "kind": "wrong: hedged filler around every key term",
+   "pack": "biology-respiration",
+   "recall": "Maybe glucose and oxygen go somewhere, maybe mitochondria do something with energy and ATP, maybe carbon dioxide and water show up, and maybe the cytoplasm does glycolysis.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "MV2",
+   "kind": "wrong: hedged filler with a vague ending",
+   "pack": "physics-ohms-law",
+   "recall": "Maybe current, voltage and resistance do something, and charge and flow come up somehow.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "MV3",
+   "kind": "right: a hedged real explanation",
+   "pack": "biology-respiration",
+   "recall": "Maybe glucose and oxygen go into the mitochondria, which release most of the energy as ATP.",
+   "meaning": 69,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria",
+    "atp-energy"
+   ],
+   "conflicts": [],
+   "reviews": 4,
+   "flags": []
+  },
+  {
+   "id": "MV4",
+   "kind": "right: hedged roles",
+   "pack": "civics-checks-balances",
+   "recall": "Perhaps the legislature makes the laws, the executive carries them out and the courts interpret them.",
+   "meaning": 43,
+   "key_terms_found": [
+    "legislative",
+    "executive",
+    "judicial"
+   ],
+   "conflicts": [],
+   "reviews": 6,
+   "flags": []
+  },
+  {
+   "id": "NF1",
+   "kind": "wrong: claims called false",
+   "pack": "biology-respiration",
+   "recall": "It is false that the mitochondria release most of the energy, and it is wrong that the cell stores energy in ATP.",
+   "meaning": 0,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": []
+  },
+  {
+   "id": "NF2",
+   "kind": "wrong: a claim called not true",
+   "pack": "physics-ohms-law",
+   "recall": "It is not true that current is a flow of charge, and voltage does not push anything.",
+   "meaning": 6,
+   "key_terms_found": [],
+   "conflicts": [
+    "voltage"
+   ],
+   "reviews": 10,
+   "flags": []
+  },
+  {
+   "id": "NF3",
+   "kind": "right: a claim called true",
+   "pack": "biology-respiration",
+   "recall": "It is true that the mitochondria release most of the energy, which is stored as ATP.",
+   "meaning": 46,
+   "key_terms_found": [
+    "mitochondria",
+    "atp-energy"
+   ],
+   "conflicts": [],
+   "reviews": 6,
+   "flags": []
+  },
+  {
+   "id": "NF4",
+   "kind": "right: a claim called not false",
+   "pack": "biology-respiration",
+   "recall": "It is not false that the mitochondria release most of the energy.",
+   "meaning": 35,
+   "key_terms_found": [
+    "mitochondria"
+   ],
+   "conflicts": [],
+   "reviews": 8,
+   "flags": []
+  },
+  {
+   "id": "VS1",
+   "kind": "wrong: current called the push",
+   "pack": "physics-ohms-law",
+   "recall": "Current is the push that drives the voltage around the circuit.",
+   "meaning": 26,
+   "key_terms_found": [],
+   "conflicts": [
+    "voltage"
+   ],
+   "reviews": 10,
+   "flags": []
+  },
+  {
+   "id": "VS2",
+   "kind": "right: voltage called the push",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage is the push that drives the current around the circuit.",
+   "meaning": 43,
+   "key_terms_found": [
+    "voltage"
+   ],
+   "conflicts": [],
+   "reviews": 8,
+   "flags": []
   }
  ],
  "listed": [
