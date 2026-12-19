@@ -736,7 +736,11 @@ function Session({ focusOnMount, restore }: { focusOnMount: boolean; restore: Dr
                 saved={savedId !== null}
                 onSave={() => graded && persist(graded, reviews)}
                 onRepair={repair}
-                onEditRecall={() => goToStep(2)}
+                onEditRecall={() => {
+                  // A new recall gets a new judgment of confidence, not the old one.
+                  setJol(null);
+                  goToStep(2);
+                }}
                 onRemoveSaved={() => {
                   if (savedId) removeSession(savedId);
                   setSavedId(null);

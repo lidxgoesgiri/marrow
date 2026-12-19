@@ -4655,6 +4655,325 @@
     "waste-products"
    ],
    "reviews": 10
+  },
+  {
+   "id": "AU1",
+   "pack": "physics-ohms-law",
+   "recall": "flow charge push current slows resistance voltage equals current times resistance more resistance less current",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [
+    "resistance"
+   ],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "AU2",
+   "pack": "physics-ohms-law",
+   "recall": "The words I remember are flow charge push current. Then slows resistance. Then voltage equals current times resistance. Then more resistance less current.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "AU3",
+   "pack": "physics-ohms-law",
+   "recall": "flow, charge, push, current, slows resistance, voltage equals current times resistance, more resistance less current",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [
+    "resistance"
+   ],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "AU4",
+   "pack": "physics-ohms-law",
+   "recall": "Current is not a flow of charge. Voltage pushes the current. Resistance slows the current. V = I x R. More resistance means less current.",
+   "meaning": 83,
+   "key_terms_found": [
+    "voltage",
+    "resistance",
+    "ohms-law",
+    "inverse"
+   ],
+   "conflicts": [
+    "current"
+   ],
+   "reviews": 2
+  },
+  {
+   "id": "AU5",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes the current. Resistance slows the current. voltij = curent x resistans. More resistance means less current.",
+   "meaning": 89,
+   "key_terms_found": [
+    "voltage",
+    "resistance",
+    "ohms-law",
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 2
+  },
+  {
+   "id": "AU6",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes current. Resistance slows current. current = voltage x resistance.",
+   "meaning": 56,
+   "key_terms_found": [
+    "voltage",
+    "resistance"
+   ],
+   "conflicts": [
+    "ohms-law"
+   ],
+   "reviews": 6
+  },
+  {
+   "id": "AU7",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes current. Resistance slows current. Voltage = current x resistance.",
+   "meaning": 81,
+   "key_terms_found": [
+    "voltage",
+    "resistance",
+    "ohms-law"
+   ],
+   "conflicts": [],
+   "reviews": 4
+  },
+  {
+   "id": "AU8",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes current. More resistanse makes the current incrase. Ohm's law: V = I x R.",
+   "meaning": 56,
+   "key_terms_found": [
+    "voltage",
+    "ohms-law"
+   ],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 6
+  },
+  {
+   "id": "AU9",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes current. More resistance makes the current increese. Ohm's law: V = I x R.",
+   "meaning": 56,
+   "key_terms_found": [
+    "voltage",
+    "ohms-law"
+   ],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 6
+  },
+  {
+   "id": "AU10",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes current. When the resistance goes up, the curent goes upp. Ohm's law: V = I x R.",
+   "meaning": 56,
+   "key_terms_found": [
+    "voltage",
+    "ohms-law"
+   ],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 6
+  },
+  {
+   "id": "AU11",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes current. When the resistence gets biger, the current gets biger too. Ohm's law: V = I x R.",
+   "meaning": 56,
+   "key_terms_found": [
+    "voltage",
+    "ohms-law"
+   ],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 6
+  },
+  {
+   "id": "AU12",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes curent. More resistanse makes the current incrase. Ohm's law: V = I x R.",
+   "meaning": 56,
+   "key_terms_found": [
+    "voltage",
+    "ohms-law"
+   ],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 6
+  },
+  {
+   "id": "AU13",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes current. More resistanse makes the current decrese. Ohm's law: V = I x R.",
+   "meaning": 81,
+   "key_terms_found": [
+    "voltage",
+    "ohms-law",
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 4
+  },
+  {
+   "id": "AU14",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes current. When the resistence gets biger, the current gets smaler. Ohm's law: V = I x R.",
+   "meaning": 81,
+   "key_terms_found": [
+    "voltage",
+    "ohms-law",
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 4
+  },
+  {
+   "id": "AU15",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes current. When the resistance goes upp, the curent goes down. Ohm's law: V = I x R.",
+   "meaning": 81,
+   "key_terms_found": [
+    "voltage",
+    "ohms-law",
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 4
+  },
+  {
+   "id": "AU16",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes current. If you add resistance the current gets bigger. Ohm's law links voltage, current and resistance.",
+   "meaning": 49,
+   "key_terms_found": [
+    "voltage"
+   ],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 8
+  },
+  {
+   "id": "AU17",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes current. If you add resistance the current gets smaller. Ohm's law links voltage, current and resistance.",
+   "meaning": 74,
+   "key_terms_found": [
+    "voltage",
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 6
+  },
+  {
+   "id": "AU18",
+   "pack": "physics-ohms-law",
+   "recall": "Voltage pushes current. Resistance slows current. Ohm's law says current equals voltage times resistance.",
+   "meaning": 56,
+   "key_terms_found": [
+    "voltage",
+    "resistance"
+   ],
+   "conflicts": [
+    "ohms-law"
+   ],
+   "reviews": 6
+  },
+  {
+   "id": "AU19",
+   "pack": "physics-ohms-law",
+   "recall": "Resistance does not slow the current, it reduces it.",
+   "meaning": 31,
+   "key_terms_found": [
+    "resistance"
+   ],
+   "conflicts": [],
+   "reviews": 8
+  },
+  {
+   "id": "AU20",
+   "pack": "physics-ohms-law",
+   "recall": "When the current is going, more resistance means less current. Later the voltage pushes it.",
+   "meaning": 68,
+   "key_terms_found": [
+    "voltage",
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 6
+  },
+  {
+   "id": "AU21",
+   "pack": "biology-respiration",
+   "recall": "The key words are glucose, oxygen, mitochondria, ATP. Glucose and oxygen go into the mitochondria, which release the energy and store it as ATP.",
+   "meaning": 69,
+   "key_terms_found": [
+    "inputs",
+    "mitochondria",
+    "atp-energy"
+   ],
+   "conflicts": [],
+   "reviews": 4
+  },
+  {
+   "id": "AU22",
+   "pack": "physics-ohms-law",
+   "recall": "wen the resistence goes upp the curent goes doun becuz resistence slows it",
+   "meaning": 60,
+   "key_terms_found": [
+    "resistance",
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 6
+  },
+  {
+   "id": "AU23",
+   "pack": "physics-ohms-law",
+   "recall": "arus itu aliran muatan listrik, voltage itu dorongan, resistance bikin arus lebih lambat, kalau hambatan naik arusnya turun",
+   "meaning": 94,
+   "key_terms_found": [
+    "current",
+    "voltage",
+    "resistance",
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 2
+  },
+  {
+   "id": "AU24",
+   "pack": "physics-ohms-law",
+   "recall": "Kata kunci: arus, tegangan, hambatan, muatan, aliran.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
   }
  ],
  "listed": [

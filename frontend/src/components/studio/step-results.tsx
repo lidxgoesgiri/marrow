@@ -55,6 +55,7 @@ const STATUS_STYLE: Record<ConceptStatus, { icon: typeof CheckCircle2; box: stri
   partial: { icon: CircleDashed, box: "border-border-strong/40 bg-secondary", text: "text-foreground" },
   blind_spot: { icon: AlertTriangle, box: "border-blindspot/30 bg-blindspot-surface", text: "text-blindspot" },
 };
+const NOTES_FOUND_STYLE = { ...STATUS_STYLE.partial, icon: CheckCircle2 };
 
 export function StepResults({
   graded,
@@ -367,7 +368,8 @@ function ConceptCard({
   const id = useId();
   const { t, lang, question } = useT();
   const status = copied ? "partial" : (outcome?.status_after ?? item.status);
-  const style = STATUS_STYLE[status];
+  // Notes are checked for their terms, not every meaning: a found idea stays neutral.
+  const style = !bundled && status === "mastered" ? NOTES_FOUND_STYLE : STATUS_STYLE[status];
   const Icon = style.icon;
   const [answer, setAnswer] = useState(() => draftAnswer(item.concept_id));
   const [busy, setBusy] = useState(false);
@@ -398,7 +400,11 @@ function ConceptCard({
     <li data-status className={cn("grid gap-3 rounded-xl border p-5", style.box)}>
       <p className={cn("flex items-center gap-2 font-bold", style.text)}>
         <Icon aria-hidden className="size-5 shrink-0" />
-        {copied ? t.studio.results.needsOwnWords : t.labels.status[status]}
+        {copied
+          ? t.studio.results.needsOwnWords
+          : !bundled && status === "mastered"
+            ? t.labels.notesFound
+            : t.labels.status[status]}
         {outcome?.repaired && (
           <span className="font-normal text-muted-foreground">{t.studio.results.fixedJustNow}</span>
         )}

@@ -205,6 +205,7 @@ export const MESSAGES = {
       Biology: "Biology",
       Physics: "Physics",
       Civics: "Civics",
+      "My notes": "My notes",
     } as Record<string, string>,
     artAlt: {
       "biology-respiration":
@@ -244,6 +245,8 @@ export const MESSAGES = {
         partial: "Partly explained",
         blind_spot: "Blind spot",
       } as Record<ConceptStatus, string>,
+      // Notes are checked for their terms, not every meaning: the label says so.
+      notesFound: "Key terms found. Check the meaning",
       band: {
         well_calibrated: "Well calibrated",
         overconfident: "More confident than the recall showed",
@@ -409,6 +412,8 @@ export const MESSAGES = {
         textareaLabel: "Your recall",
         textareaHint:
           "Explain the ideas in your own words. English, plus Indonesian or Spanish terms in sample lessons, are recognized.",
+        textareaHintNotes:
+          "Explain the ideas in your own words. Spelling slips in the key terms from your notes are read automatically.",
         textareaPlaceholder: "Write what you remember here…",
         counter: (words: number, chars: string, max: string) =>
           `${words} ${words === 1 ? "word" : "words"} · ${chars} of ${max} characters`,
@@ -689,7 +694,7 @@ export const MESSAGES = {
           a: "Yes. The grading rules run in the browser too, so a session can go on when the connection drops. While connected, notes and answers go to Marrow’s own server for grading; it has no database. There is no login, and one button erases everything Marrow saved on the device.",
           evidence: [
             "The browser engine reproduces the server’s results on all benchmark cases, checked by an automated parity test.",
-            "Pages are checked at 320 and 375 pixels wide for sideways scrolling. The app keeps working from its offline cache after the first visit.",
+            "Pages are checked at 320, 360, 390, 768 and 844 pixels wide for sideways scrolling. The app keeps working from its offline cache after the first visit.",
           ],
         },
       ],
@@ -1045,6 +1050,7 @@ export const MESSAGES = {
       Biology: "Biologi",
       Physics: "Fisika",
       Civics: "Kewarganegaraan",
+      "My notes": "Catatanku",
     } as Record<string, string>,
     artAlt: {
       "biology-respiration": "Ilustrasi sel hidup dengan mitokondria yang mengubah glukosa dan oksigen menjadi energi",
@@ -1083,6 +1089,7 @@ export const MESSAGES = {
         partial: "Dijelaskan sebagian",
         blind_spot: "Titik buta",
       } as Record<ConceptStatus, string>,
+      notesFound: "Istilah ditemukan, cek maknanya",
       band: {
         well_calibrated: "Kalibrasi tepat",
         overconfident: "Lebih yakin daripada isi ingatan",
@@ -1253,6 +1260,8 @@ export const MESSAGES = {
         textareaLabel: "Ingatanmu",
         textareaHint:
           "Jelaskan gagasan dengan bahasamu sendiri. Bahasa Inggris, serta istilah bahasa Indonesia atau Spanyol pada pelajaran contoh, dikenali otomatis.",
+        textareaHintNotes:
+          "Jelaskan gagasan dengan bahasamu sendiri. Salah ketik pada istilah kunci dari catatanmu tetap dibaca.",
         textareaPlaceholder: "Tulis apa yang kamu ingat di sini…",
         counter: (words: number, chars: string, max: string) => `${words} kata · ${chars} dari ${max} karakter`,
         dataNote:
@@ -1532,7 +1541,7 @@ export const MESSAGES = {
           a: "Ya. Aturan penilaian juga berjalan langsung di browser sehingga koneksi terputus tidak menghentikan sesi. Saat terhubung, catatan dan jawaban dikirim ke server Marrow sendiri untuk dinilai; server itu tidak punya basis data. Tidak ada login, dan satu tombol menghapus semua data Marrow di perangkat.",
           evidence: [
             "Mesin penilaian di browser mereproduksi hasil server pada seluruh kasus tolok ukur, diverifikasi lewat uji paritas otomatis.",
-            "Halaman diuji pada lebar 320 dan 375 piksel tanpa gulir menyamping. Aplikasi tetap berjalan dari cache offline setelah kunjungan pertama.",
+            "Halaman diuji pada lebar 320, 360, 390, 768 dan 844 piksel tanpa gulir menyamping. Aplikasi tetap berjalan dari cache offline setelah kunjungan pertama.",
           ],
         },
       ],

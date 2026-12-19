@@ -66,5 +66,20 @@
     "controls": [
       "Borrowers give interest to lenders."
     ]
+  },
+  {
+    "title": "Fotosintesis",
+    "raw": "Fotosintesis terjadi di kloroplas daun. Klorofil menyerap cahaya matahari. Tumbuhan mengambil karbon dioksida dari udara dan air dari tanah. Karbon dioksida dan air diubah menjadi glukosa. Oksigen dilepaskan ke udara.",
+    "correct": "Di daun, fotosintesis terjadi di kloroplas. Cahaya matahari diserap oleh klorofil. Tumbuhan mengambil karbon dioksida dari udara, dan air dari tanah. Glukosa dibuat dari karbon dioksida dan air. Oksigen dilepaskan tumbuhan ke udara.",
+    "reversed": "Fotosintesis tidak terjadi di kloroplas daun. Klorofil memantulkan cahaya matahari. Tumbuhan melepas karbon dioksida ke udara dan air ke tanah. Glukosa diubah menjadi karbon dioksida dan air. Oksigen diserap dari udara.",
+    "controls": [
+      "Fotosintesis terjadi di kloroplas daun. Klorofil menyerap cahaya matahari. Tumbuhan mengambil karbon dioksida dari udara dan air dari tanah. Karbon dioksida dan air diubah menjadi glukosa. Oksigen dilepaskan ke udara."
+    ]
+  },
+  {
+    "title": "Fotosintesis dan makanan",
+    "raw": "Tumbuhan membuat makanan sendiri lewat fotosintesis. Fotosintesis membutuhkan cahaya matahari dan air. Klorofil menyerap cahaya matahari di daun. Fotosintesis menghasilkan glukosa dan oksigen.",
+    "correct": "Tumbuhan membuat makanan sendiri lewat fotosintesis. Fotosintesis membutuhkan cahaya matahari dan air. Klorofil menyerap cahaya matahari di daun. Fotosintesis menghasilkan glukosa dan oksigen.",
+    "reversed": "Tumbuhan membuang makanan lewat fotosintesis. Fotosintesis tidak membutuhkan cahaya matahari dan air. Klorofil memantulkan cahaya matahari di daun. Fotosintesis tidak menghasilkan glukosa dan oksigen."
   }
 ]
