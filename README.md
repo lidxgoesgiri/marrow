@@ -8,7 +8,6 @@
 
 [![Marrow demo video, 2 minutes: one answer gets 19% from a strict spelling check and 85% from Marrow](https://img.youtube.com/vi/C-hlJg5oCas/maxresdefault.jpg)](https://youtu.be/C-hlJg5oCas)
 
-English captions, transcript in the video description.
 
 ## ⚡ Try it in two minutes
 
