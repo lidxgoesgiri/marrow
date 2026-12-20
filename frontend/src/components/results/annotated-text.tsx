@@ -43,6 +43,22 @@ export function AnnotatedText({
     return () => ro.disconnect();
   }, []);
 
+  // Each underline is an SVG drawn inside this paragraph: decoration that screen readers skip.
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const hide = () => {
+      for (const svg of el.querySelectorAll("svg:not([aria-hidden])")) {
+        svg.setAttribute("aria-hidden", "true");
+        svg.setAttribute("focusable", "false");
+      }
+    };
+    hide();
+    const mo = new MutationObserver(hide);
+    mo.observe(el, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, []);
+
   const marks = new Set(rescued.flatMap((t) => t.split(/\s+/)).map(fold));
 
   // `relative` anchors RoughNotation's absolutely-positioned SVGs to this paragraph

@@ -2253,6 +2253,42 @@
    "answer": "Congress writes the laws and the courts interpret them.",
    "score_after": 79,
    "status_after": "mastered"
+  },
+  {
+   "id": "TS5",
+   "kind": "right: no single branch can hold all the power",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "So no single branch can hold all the power.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "TS6",
+   "kind": "right: no branch holds too much power",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "No branch holds too much power.",
+   "score_after": 86,
+   "status_after": "mastered"
+  },
+  {
+   "id": "TS7",
+   "kind": "wrong: one branch can hold all the power",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "So one branch can hold all the power.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "TS8",
+   "kind": "wrong: it lets one branch hold all the power",
+   "persona": "sam",
+   "concept": "purpose",
+   "answer": "It lets one branch hold all the power.",
+   "score_after": 64,
+   "status_after": "blind_spot"
   }
  ],
  "recalls": [
