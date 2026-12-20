@@ -2091,6 +2091,96 @@
    "answer": "To concentrate power in one place.",
    "score_after": 64,
    "status_after": "blind_spot"
+  },
+  {
+   "id": "TP1",
+   "kind": "wrong: the next sentence names the two pieces as oxygen",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose is divided into two molecules. Those molecules are oxygen.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "TP2",
+   "kind": "wrong: 'and they are oxygen' names the pieces as oxygen",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose is split into two molecules, and they are oxygen.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "TP3",
+   "kind": "wrong: 'the two molecules' named as water",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two molecules. The two molecules are water.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "TP4",
+   "kind": "right: pointing back to say where the pieces go next",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvates. They then enter the mitochondria.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "TP5",
+   "kind": "right: pointing back to deny a wrong product",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvates. They are not oxygen.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "TP6",
+   "kind": "wrong: the split only after reaching the mitochondria",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvates only after it reaches the mitochondria.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "TP7",
+   "kind": "wrong: the split only once glucose arrives in the mitochondria",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits only once it arrives in the mitochondria.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "TP8",
+   "kind": "wrong: glycolysis placed in the lysosome",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose splits into two pyruvates in the lysosome.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "TP9",
+   "kind": "right: 'gives' names the products",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "One glucose gives two pyruvates.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "TP10",
+   "kind": "right: split before the pieces enter the mitochondria",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose is split into two pyruvates before they enter the mitochondria.",
+   "score_after": 100,
+   "status_after": "mastered"
   }
  ],
  "recalls": [
@@ -4447,12 +4537,13 @@
    "kind": "right: cut in half",
    "pack": "physics-ohms-law",
    "recall": "Doubling the resistance cuts the current in half, because voltage pushes the charge.",
-   "meaning": 72,
+   "meaning": 80,
    "key_terms_found": [
-    "voltage"
+    "voltage",
+    "inverse"
    ],
    "conflicts": [],
-   "reviews": 8
+   "reviews": 6
   },
   {
    "id": "V25-P5",
@@ -4549,10 +4640,12 @@
    "id": "V25-R2",
    "pack": "physics-ohms-law",
    "recall": "If resistance doubles at fixed voltage, the current is now half as large.",
-   "meaning": 58,
-   "key_terms_found": [],
+   "meaning": 66,
+   "key_terms_found": [
+    "inverse"
+   ],
    "conflicts": [],
-   "reviews": 10
+   "reviews": 8
   },
   {
    "id": "V26-F1",
@@ -5526,6 +5619,94 @@
    ],
    "conflicts": [],
    "reviews": 8,
+   "flags": []
+  },
+  {
+   "id": "TR1",
+   "kind": "wrong: 'so does current' repeats the rise of resistance",
+   "pack": "physics-ohms-law",
+   "recall": "Current measures the flow of charge. Voltage is the push that drives current. Resistance slows the flow of current. Voltage equals current multiplied by resistance. At a fixed voltage, as resistance grows, so does current.",
+   "meaning": 75,
+   "key_terms_found": [
+    "current",
+    "voltage",
+    "resistance",
+    "ohms-law"
+   ],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 2,
+   "flags": []
+  },
+  {
+   "id": "TR2",
+   "kind": "wrong: 'current does too' repeats the rise of resistance",
+   "pack": "physics-ohms-law",
+   "recall": "Current measures the flow of charge. Voltage is the push that drives current. Resistance slows the flow of current. Voltage equals current multiplied by resistance. At a fixed voltage, as resistance increases, current does too.",
+   "meaning": 75,
+   "key_terms_found": [
+    "current",
+    "voltage",
+    "resistance",
+    "ohms-law"
+   ],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 2,
+   "flags": []
+  },
+  {
+   "id": "TR3",
+   "kind": "right: doubling the resistance halves the current",
+   "pack": "physics-ohms-law",
+   "recall": "Current measures the flow of charge. Voltage is the push that drives current. Resistance slows the flow of current. Voltage equals current multiplied by resistance. At a fixed voltage, doubling the resistance halves the current.",
+   "meaning": 100,
+   "key_terms_found": [
+    "current",
+    "voltage",
+    "resistance",
+    "ohms-law",
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 0,
+   "flags": []
+  },
+  {
+   "id": "TR4",
+   "kind": "wrong: halving the resistance halves the current",
+   "pack": "physics-ohms-law",
+   "recall": "Current measures the flow of charge. Voltage is the push that drives current. Resistance slows the flow of current. Voltage equals current multiplied by resistance. At a fixed voltage, halving the resistance halves the current.",
+   "meaning": 75,
+   "key_terms_found": [
+    "current",
+    "voltage",
+    "resistance",
+    "ohms-law"
+   ],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 2,
+   "flags": []
+  },
+  {
+   "id": "TR5",
+   "kind": "right: as resistance falls, current rises",
+   "pack": "physics-ohms-law",
+   "recall": "Current measures the flow of charge. Voltage is the push that drives current. Resistance slows the flow of current. Voltage equals current multiplied by resistance. At a fixed voltage, as resistance falls, current rises.",
+   "meaning": 100,
+   "key_terms_found": [
+    "current",
+    "voltage",
+    "resistance",
+    "ohms-law",
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 0,
    "flags": []
   }
  ],

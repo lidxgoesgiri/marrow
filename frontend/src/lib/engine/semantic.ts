@@ -78,11 +78,12 @@ const COVER_RATIO = 0.6;
 export const UP = new Set(
   `increase increased increasing up more higher rise rising rose raise raised raising grow
   growing bigger larger greater faster stronger add adds added adding
+  double doubled doubling twice
   naik bertambah meningkat sube aumenta mayor`.split(/\s+/),
 );
 export const DOWN = new Set(
   `decrease decreased decreasing down less lower lowered lowering drop dropping fall falling
-  smaller fewer reduce reduced reducing slower weaker
+  smaller fewer reduce reduced reducing slower weaker halve halved halving half
   turun berkurang menurun baja disminuye menos menor`.split(/\s+/),
 );
 // Direction words read through a typo: "incrase" is "increase". Others only through a doubled or
@@ -1487,8 +1488,39 @@ function held(words: Token[], at: number): boolean {
   return at >= 0 && words.slice(Math.max(0, at - 2), at + 4).some((t) => HELD.has(t.norm));
 }
 
+// A verb that repeats the move just named: "as resistance grows, so does current".
+const ECHO = new Set(["does", "do", "did", "will"]);
+
+/**
+ * Each verb that repeats the last direction word of its sentence, read as that word and placed
+ * after the thing it is about: "as resistance grows, so does the current" reads "… the current
+ * grows", and "current does too" reads "current grows too".
+ */
+function echoed(tokens: Token[]): Token[] {
+  const read = [...tokens];
+  tokens.forEach((token, i) => {
+    if (!ECHO.has(token.norm)) return;
+    let way: string | null = null;
+    for (let k = i - 1; k >= 0 && way === null; k--) {
+      const t = tokens[k];
+      if (t.sentence === token.sentence && (UP.has(t.stem) || DOWN.has(t.stem))) way = t.stem;
+    }
+    if (way === null) return;
+    const after = tokens[i + 1];
+    if (i > 0 && tokens[i - 1].norm === "so") {
+      const subject = tokens.slice(i + 1).find((t) => !ARTICLES.has(t.norm));
+      if (subject && subject.sentence === token.sentence) {
+        read[i] = { ...token, stem: way, start: subject.end, end: subject.end };
+      }
+    } else if (after && after.sentence === token.sentence && (after.norm === "too" || after.norm === "also")) {
+      read[i] = { ...token, stem: way };
+    }
+  });
+  return read.sort((a, b) => a.start - b.start);
+}
+
 export function reversedIdeas(graded: ConceptGrade[], said: Token[]): Set<string> {
-  const tokens = steered(said, graded);
+  const tokens = echoed(steered(said, graded));
   const bySentence = new Map<number, Token[]>();
   for (const token of tokens) {
     const list = bySentence.get(token.sentence) ?? [];

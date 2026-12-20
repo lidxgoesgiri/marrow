@@ -86,6 +86,16 @@ export function StepResults({
   onSave?: () => void;
 }) {
   const { t, lang, question } = useT();
+  // Practice answers still being checked: a download now would miss their scores.
+  const [checking, setChecking] = useState(0);
+  async function check(conceptId: string, answer: string) {
+    setChecking((n) => n + 1);
+    try {
+      return await onRepair(conceptId, answer);
+    } finally {
+      setChecking((n) => n - 1);
+    }
+  }
   const { report, pack, repair } = graded.sealed;
   const bundled = graded.sealed.lesson_source === "bundled";
   const cal = report.calibration;
@@ -302,7 +312,7 @@ export function StepResults({
               outcome={outcomes[item.concept_id]}
               copied={copied}
               bundled={bundled}
-              onRepair={(answer) => onRepair(item.concept_id, answer)}
+              onRepair={(answer) => check(item.concept_id, answer)}
             />
           ))}
         </ul>
@@ -315,6 +325,7 @@ export function StepResults({
         profile={profile}
         saved={saved}
         copied={copied}
+        checking={checking > 0}
         hasOpenGaps={hasOpenGaps}
         onRemoveSaved={onRemoveSaved}
         onSave={onSave}
@@ -489,6 +500,7 @@ function Exports({
   profile,
   saved,
   copied,
+  checking,
   hasOpenGaps,
   onRemoveSaved,
   onSave,
@@ -499,6 +511,8 @@ function Exports({
   profile: string;
   saved: boolean;
   copied: boolean;
+  /** A practice answer is being checked: files wait for its score. */
+  checking: boolean;
   hasOpenGaps: boolean;
   onRemoveSaved: () => void;
   onSave?: () => void;
@@ -566,13 +580,15 @@ function Exports({
             type="button"
             variant={hasOpenGaps ? "outline" : "default"}
             onClick={() => void download("proof")}
-            disabled={busy !== null}
+            disabled={busy !== null || checking}
             className="w-fit"
           >
             {busy === "proof" ? <LoaderCircle aria-hidden className="motion-safe:animate-spin" /> : <FileDown aria-hidden />}
             {t.studio.results.downloadProof}
           </Button>
-          <p className="text-sm text-muted-foreground">{t.studio.results.proofHint}</p>
+          <p className={cn("text-sm", checking ? "font-bold" : "text-muted-foreground")}>
+            {checking ? t.studio.results.downloadWait : t.studio.results.proofHint}
+          </p>
         </div>
         <div className="grid content-start gap-3 rounded-xl border bg-card p-5">
           {copied ? (
@@ -589,7 +605,7 @@ function Exports({
                 type="button"
                 variant="outline"
                 onClick={() => void download("ics")}
-                disabled={busy !== null}
+                disabled={busy !== null || checking}
                 className="w-fit"
               >
                 {busy === "ics" ? <LoaderCircle aria-hidden className="motion-safe:animate-spin" /> : <CalendarPlus aria-hidden />}

@@ -528,7 +528,8 @@ export const MESSAGES = {
       results: {
         practiceResult: (score: number, gain: number) =>
           `After practice ${score}% (+${gain} ${gain === 1 ? "point" : "points"})`,
-        revisit: "Try recalling these ideas again on days 3 and 7.",
+        revisit:
+          "Try recalling these ideas again on days 3 and 7. The checks read key terms and how they link, so compare your answers with the lesson too.",
         coverage: (score: number) => `Key term coverage only: ${score}%`,
         firstCoverage: "Key term coverage on your first recall",
         selfCheck: "Compare with your notes",
@@ -569,6 +570,7 @@ export const MESSAGES = {
         proofNamePlaceholder: "e.g. Maya",
         downloadProof: "Download offline proof",
         proofHint: "One small web page with both grades and every rescued word. It opens without internet. The page is in English.",
+        downloadWait: "Your practice answer is still being checked. Downloads wait for its score.",
         copiedScheduleNote:
           "Rewrite the recall in your own words first to schedule spaced review reminders.",
         practiceAgain: (ideas: number, dates: string) =>
@@ -1375,7 +1377,8 @@ export const MESSAGES = {
       },
       results: {
         practiceResult: (score: number, gain: number) => `Setelah latihan ${score}% (+${gain} poin)`,
-        revisit: "Coba ingat kembali gagasan ini pada hari ke-3 dan ke-7.",
+        revisit:
+          "Coba ingat kembali gagasan ini pada hari ke-3 dan ke-7. Pemeriksaan membaca istilah kunci dan kaitannya, jadi bandingkan juga jawabanmu dengan materi.",
         coverage: (score: number) => `Hanya cakupan istilah kunci: ${score}%`,
         firstCoverage: "Cakupan istilah kunci pada jawaban awal",
         selfCheck: "Bandingkan dengan catatanmu",
@@ -1417,6 +1420,7 @@ export const MESSAGES = {
         proofNamePlaceholder: "mis. Maya",
         downloadProof: "Unduh bukti belajar offline",
         proofHint: "Satu halaman web kecil berisi kedua nilai dan daftar kata yang diselamatkan. Bisa dibuka tanpa internet. Halamannya berbahasa Inggris.",
+        downloadWait: "Jawaban latihanmu masih diperiksa. Unduhan menunggu skornya.",
         copiedScheduleNote:
           "Tulis ulang ingatanmu dengan kata-kata sendiri terlebih dahulu untuk menjadwalkan pengingat ulasan.",
         practiceAgain: (ideas: number, dates: string) =>

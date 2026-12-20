@@ -4,7 +4,7 @@
       "glucose": "sugar glukosa gula",
       "split": "splitting splitted break breaks breaking broken broke divide divided cut cuts cutting chop chops chopped chopping dipecah dipecahnya memecah terpecah pecah dibelah halve halved halving terurai diuraikan mengurai terbelah",
       "convert": "converted convert turn change transform transformed changed turned diubah berubah",
-      "into": "menjadi jadi menghasilkan yielding yield producing produce forming form",
+      "into": "menjadi jadi menghasilkan yielding yield producing produce forming form give gives gave giving",
       "made": "formed produced created come came",
       "pyruvate": "piruvat pyruvic",
       "two": "dua dos 2 pair couple sepasang",
@@ -14,11 +14,11 @@
       "water": "air h2o",
       "mitochondria": "mitochondrion mitokondria powerhouse",
       "!": "before outside sebelum luar",
-      "badplace": "nucleus nuclei ribosome ribosomes membrane membranes chloroplast chloroplasts vacuole vacuoles golgi reticulum nukleus ribosom membran kloroplas blood bloodstream lung lungs stomach liver heart wall walls dinding",
-      "enter": "enters entered entering memasuki masuk",
+      "badplace": "nucleus nuclei ribosome ribosomes membrane membranes chloroplast chloroplasts vacuole vacuoles golgi reticulum nukleus ribosom membran kloroplas blood bloodstream lung lungs stomach liver heart wall walls dinding lysosome lysosomes lisosom peroxisome peroxisomes vesicle vesicles nucleolus",
+      "enter": "enters entered entering memasuki masuk reach reaches reached reaching arrive arrives arrived arriving",
       "stay": "stay stays stayed remains remain remained",
       "whole": "intact unbroken unsplit utuh",
-      "after": "setelah sesudah"
+      "after": "setelah sesudah once"
     },
     "ignore": "the a an is are was gets got being first down up then of in during process step molecule molecules molekul molecula moleculas part parts piece pieces en el la los las un una unos unas se de del do does did doing doesn don didn isn aren wasn weren won wouldn can could will would shall should may might must has have had having some little bit inside within di dalam each every only",
     "relations": [
@@ -81,7 +81,12 @@
       "happen mitochondria",
       "occur mitochondria",
       "pyruvate after glucose enter mitochondria",
-      "pyruvate after enter mitochondrion"
+      "pyruvate after enter mitochondrion",
+      "split after it enter mitochondria",
+      "split after enter mitochondria",
+      "glucose after it enter mitochondria",
+      "glucose after enter mitochondria",
+      "after glucose enter mitochondria"
     ],
     "products": [
       "pyruvate",

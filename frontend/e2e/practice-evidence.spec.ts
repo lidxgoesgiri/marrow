@@ -30,6 +30,23 @@ test("an unrelated split never closes Maya's question, even offline", async ({ p
   }
 });
 
+test("downloads wait while a practice answer is being checked", async ({ page }) => {
+  await page.route("**/api/v1/audits/repair", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    await route.continue();
+  });
+  await page.goto("/studio?persona=maya");
+  await page.locator("#answer-glycolysis").fill("Glucose is split into two pyruvate molecules.");
+  await page.getByRole("button", { name: "Check my answer" }).click();
+  const download = page.getByRole("button", { name: "Download offline proof" });
+  await expect(download).toBeDisabled();
+  await expect(page.getByText("Your practice answer is still being checked. Downloads wait for its score.")).toBeVisible();
+  await expect(page.locator("#res-summary")).toContainText("100%");
+  await expect(download).toBeEnabled();
+  const [file] = await Promise.all([page.waitForEvent("download"), download.click()]);
+  expect(readFileSync(await file.path(), "utf8")).toContain("100%");
+});
+
 test("a local result stays local when the network returns", async ({ page, context }) => {
   await page.goto("/");
   await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
