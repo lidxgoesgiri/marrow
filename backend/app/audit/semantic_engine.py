@@ -1797,6 +1797,8 @@ def _names_only(text: str, spans: list[tuple[int, int]]) -> bool:
             for w in text[named[-1][1] : right].rstrip(".!?;\n").lower().split()
             if w not in PADDING
         )
+        # The rest of a possessive term is still the term: "… and Ohm's law".
+        tail = re.sub(r"^['\u2019]s [a-z]+ ?", "", tail)
         # In a hedged sentence, filler before or after the terms says nothing either:
         # "maybe current and voltage come up somehow".
         vague_tail = hedged and (not tail or _vague(tail, empty))

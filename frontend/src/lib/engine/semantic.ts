@@ -1777,7 +1777,9 @@ function namesOnly(text: string, spans: [number, number][]): boolean {
       .toLowerCase()
       .split(/\s+/)
       .filter((w) => w && !PADDING.has(w))
-      .join(" ");
+      .join(" ")
+      // The rest of a possessive term is still the term: "… and Ohm's law".
+      .replace(/^['\u2019]s [a-z]+ ?/, "");
     // In a hedged sentence, filler before or after the terms says nothing either:
     // "maybe current and voltage come up somehow".
     const vagueTail = hedged && (!tail || vague(tail, empty));

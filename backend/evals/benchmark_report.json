@@ -1,5 +1,5 @@
 {
-  "rules_version": "marrow-v1.16",
+  "rules_version": "marrow-v1.17",
   "summary": {
     "cases": 40,
     "passed": 40,

@@ -5444,6 +5444,89 @@
    "conflicts": [],
    "reviews": 8,
    "flags": []
+  },
+  {
+   "id": "SC1",
+   "kind": "right: a Spanish civics recall with 'puede' and 'ninguna' explains",
+   "pack": "civics-checks-balances",
+   "recall": "El poder se divide en tres ramas. El poder legislativo hace las leyes. El poder ejecutivo aplica las leyes. El poder judicial interpreta las leyes. Cada rama puede limitar a las otras con un veto, así ninguna rama es demasiado poderosa.",
+   "meaning": 100,
+   "key_terms_found": [
+    "three-branches",
+    "legislative",
+    "executive",
+    "judicial",
+    "checks",
+    "purpose"
+   ],
+   "conflicts": [],
+   "reviews": 0,
+   "flags": []
+  },
+  {
+   "id": "SC2",
+   "kind": "wrong: Spanish key words with no sentence are a list",
+   "pack": "civics-checks-balances",
+   "recall": "poder legislativo ejecutivo judicial ramas veto leyes demasiado poderosa",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 12,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "SC3",
+   "kind": "wrong: Spanish terms parted by commas are a list",
+   "pack": "civics-checks-balances",
+   "recall": "El poder legislativo, el poder ejecutivo, el poder judicial, las ramas, el veto, las leyes.",
+   "meaning": 39,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 12,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "OH1",
+   "kind": "wrong: a topic sentence that ends in Ohm's law only names terms",
+   "pack": "physics-ohms-law",
+   "recall": "Today we learned about current, voltage, resistance and Ohm's law.",
+   "meaning": 50,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "OH2",
+   "kind": "wrong: a topic sentence with Ohm's law and 'today' at the end",
+   "pack": "physics-ohms-law",
+   "recall": "We talked about current, voltage and Ohm's law today.",
+   "meaning": 43,
+   "key_terms_found": [],
+   "conflicts": [],
+   "reviews": 10,
+   "flags": [
+    "keyword_list_without_explanation"
+   ]
+  },
+  {
+   "id": "OH3",
+   "kind": "partly: Ohm's law with what it says is not a topic list",
+   "pack": "physics-ohms-law",
+   "recall": "We learned about Ohm's law, which says voltage equals current times resistance.",
+   "meaning": 64,
+   "key_terms_found": [
+    "ohms-law"
+   ],
+   "conflicts": [],
+   "reviews": 8,
+   "flags": []
   }
  ],
  "listed": [
