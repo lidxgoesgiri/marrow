@@ -258,7 +258,13 @@
         "resistance doubles voltage current twice",
         "resistance doubles current twice",
         "higher resistance increases current",
-        "more resistance increases current"
+        "more resistance increases current",
+        "resistance cut in half current halved",
+        "resistance cut in half current cut in half",
+        "resistance cut in half current half",
+        "resistance halved current halved",
+        "resistance halves current halved",
+        "half the resistance half the current"
       ]
     }
   ],

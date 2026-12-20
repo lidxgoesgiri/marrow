@@ -23,7 +23,7 @@ AND = frozenset("and dan y plus".split())
 # What follows one of these is about something else: "pyruvate, which then moves into ...".
 RELATIVE = frozenset("which that who then before after where when while because yang que".split())
 # Words that point back at the pieces just named: "Those molecules are oxygen."
-BACK = frozenset("they those these both them".split())
+BACK = frozenset("they those these both them keduanya mereka ambos ambas ellos ellas".split())
 # Symbols between words, read as the words a learner would say for them.
 SYMBOLS = re.compile(r"->|→|=>|=|×|\*|·|/|÷|\+")
 SYMBOL_WORDS = {"->": "into", "→": "into", "=>": "into", "=": "equal", "+": "plus"}
@@ -177,12 +177,14 @@ def _products(key: str, words: list[str], clauses: list[int], i: int) -> bool:
 
 def _named_again(key: str, words: list[str]) -> bool:
     """Words that start by pointing back at the pieces and name them as something the step does
-    not make: "Those molecules are oxygen.", "…, and they are water". Past the first word and
-    any counts, every word names a thing and one of them is not a product."""
+    not make: "Those molecules are oxygen.", "…, and they are both water", "Keduanya adalah
+    oksigen". Past the pointing words, counts and function words, every word names a thing and
+    one of them is not a product."""
     rule = _rules()[key]
     wrong = set(rule.get("not_products", []))
     things = wrong | {w for p in (*rule["products"], *rule.get("extras", [])) for w in p.split()}
-    rest = [w for w in words[1:] if w not in AND and w not in NUMBERS]
+    skip = AND | BACK | STOPWORDS
+    rest = [w for w in words[1:] if w not in skip and w not in NUMBERS]
     return bool(rest) and all(w in things for w in rest) and not wrong.isdisjoint(rest)
 
 

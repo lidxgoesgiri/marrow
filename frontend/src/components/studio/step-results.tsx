@@ -187,7 +187,9 @@ export function StepResults({
           <div>
             <p id="res-summary" tabIndex={-1} className="tabular-nums rounded-md text-lg font-bold">
               {practiced != null
-                ? t.studio.results.practiceResult(practiced, repair.score_gain)
+                ? bundled
+                  ? t.studio.results.practiceResult(practiced, repair.score_gain)
+                  : t.studio.results.coveragePracticed(practiced, repair.score_gain)
                 : bundled
                   ? t.studio.results.summaryLine(report.rigid_baseline.score, report.meaning_score)
                   : t.studio.results.coverage(report.meaning_score)}
