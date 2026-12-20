@@ -2,11 +2,11 @@
 
 **Spelling should not cost you the idea.** Marrow is an active-recall studio. It grades whether a recall covers the key ideas of a lesson. A strict spelling check grades the same answer beside it, so you can see both.
 
-[Live demo (no sign-in)](https://marrow-one-alpha.vercel.app) · [Maya's sample](https://marrow-one-alpha.vercel.app/studio?persona=maya) · [Demo video](https://youtu.be/C-hlJg5Ocas) · [Rules marrow-v1.20](https://marrow-api.vercel.app/api/v1/health)
+[Live demo (no sign-in)](https://marrow-one-alpha.vercel.app) · [Maya's sample](https://marrow-one-alpha.vercel.app/studio?persona=maya) · [Demo video](https://youtu.be/C-hlJg5oCas) · [Rules marrow-v1.20](https://marrow-api.vercel.app/api/v1/health)
 
 ## 🎬 Watch the 2-minute demo
 
-[![Marrow demo video, 2 minutes: one answer gets 19% from a strict spelling check and 85% from Marrow](https://img.youtube.com/vi/C-hlJg5Ocas/maxresdefault.jpg)](https://youtu.be/C-hlJg5Ocas)
+[![Marrow demo video, 2 minutes: one answer gets 19% from a strict spelling check and 85% from Marrow](https://img.youtube.com/vi/C-hlJg5oCas/maxresdefault.jpg)](https://youtu.be/C-hlJg5oCas)
 
 English captions, transcript in the video description.
 
