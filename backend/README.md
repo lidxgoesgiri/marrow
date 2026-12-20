@@ -53,10 +53,10 @@ The contract is in [`../api/openapi.yaml`](../api/openapi.yaml). It is generated
    - sound-alike spellings (`mitokndria` → mitochondria);
    - small typos, scaled to word length. A typo must keep the first letter (or swap the first two), so `increases` never counts as `decreases`. Words of 3 letters or less (`atp`, `co2`) need an exact match or an OCR fix.
 3. The meaning score is the weighted share of key terms found. A concept is mastered, partial, or a blind spot.
-4. Anti-gaming caps apply to both graders: under 4 real words are capped at 15; copied lesson text (including pasted text padded with filler words or cut into pieces) earns no idea and scores 0; a recall that keeps much of the lesson's wording is capped at 50; keyword lists without any explanation, including terms chained with "and" or "+", a long run of terms with no small words between them, and answers that say they list words, are capped at 50.
+4. Anti-gaming caps apply to both graders: under 4 real words are capped at 15; copied lesson text (including pasted text padded with filler words or cut into pieces) earns no idea and scores 0; a recall whose four-word runs mostly come from the lesson text is capped at 50; keyword lists without any explanation, including terms chained with "and" or "+", a long run of terms with no small words between them, and answers that say they list words, are capped at 50.
 5. A wrong statement earns nothing for its idea only in set forms: a backwards direction word within a few words of a key term (also misspelled: "incrase", "upp"), a key term denied in the same clause ("glucose is never split"), and short misconception lists written for the bundled lessons. A negation elsewhere in the sentence does not switch these checks off.
 
-`docs/eval.md` lists 40 labelled synthetic cases across five suites, from dyslexic spelling to copied text, with their results. `evals/challenge_cases.json` holds 778 more labelled practice and recall cases that the browser engine must reproduce exactly.
+`docs/eval.md` lists 40 labelled synthetic cases across five suites, from dyslexic spelling to copied text, with their results. `evals/challenge_cases.json` holds 782 more labelled practice and recall cases that the browser engine must reproduce exactly.
 
 ## Configuration
 

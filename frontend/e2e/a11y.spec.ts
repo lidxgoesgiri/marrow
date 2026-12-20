@@ -71,3 +71,10 @@ test("no WCAG 2.2 AA violations at 375px mobile on /limits and /studio", async (
   await page.goto("/studio");
   await audit(page, "studio at 375px");
 });
+
+test("hand-drawn underlines are hidden from screen readers", async ({ page }) => {
+  await page.goto("/studio?persona=maya");
+  const underlines = page.locator("svg.rough-annotation");
+  await expect(underlines.first()).toBeAttached();
+  await expect(page.locator("svg.rough-annotation:not([aria-hidden='true'])")).toHaveCount(0);
+});

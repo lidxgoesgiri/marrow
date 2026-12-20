@@ -4,6 +4,14 @@
 
 **Live demo (no login):** https://marrow-one-alpha.vercel.app · [Maya's sample result in one click](https://marrow-one-alpha.vercel.app/studio?persona=maya)
 
+**Two-minute judge path**
+
+1. Open [Maya's sample](https://marrow-one-alpha.vercel.app/studio?persona=maya): the same answer gets 19% from a strict spelling check and 85% from Marrow, and each recovered word says why.
+2. In the open question below the grades, try a wrong answer such as “Glucose splits into two molecules of oxygen.”: it stays open.
+3. Then answer it in your own words. The separate practice result reaches 100% (+15 points).
+4. Turn the network off (DevTools → Offline), reload and grade again: the result is the same.
+5. Switch to Indonesian or high contrast, or repeat it with the keyboard only.
+
 ![Marrow: two grades for the same answer](frontend/src/app/opengraph-image.png)
 
 Built for [AccessED Hacks](https://accessed-hacks.devpost.com/).
@@ -22,15 +30,11 @@ A learner can remember what mitochondria do and spell the word “mitokndria”.
 
 Marrow lists the words it recovered and explains each match. Nothing is hidden behind a model.
 
-## Verify it in two minutes
+## More to try
 
-1. Open the [live demo](https://marrow-one-alpha.vercel.app) and choose **Try Maya's sample**. No account, email, or key is needed.
-2. Compare the two grades for the first recall (19% and 85%). Read why six words matched, then answer the open question. The separate practice result reaches 100%, a gain of 15 points.
-3. Download the study proof (a single HTML file) and the day 3 / day 7 review calendar.
-4. Turn off the network (airplane mode or DevTools → Offline), reload `/studio`, and grade again. The result is the same.
-5. Switch the language to Indonesian, turn on high contrast, or do all of the above with the keyboard only.
-6. Try to cheat in the Ohm's law lesson: paste the lesson text as your answer (0%), type only the key words ("current voltage resistance charge flow", capped at 50%), or write "When the resistance goes up, the curent goes upp" (marked as going against the lesson). Key words run together with the lesson's verbs ("resistance slows current voltage push charge flow multiplied decreases") still score high, and so can a reworded or passive version (see Honest limits).
-7. Read a photo: in the recall step choose **Paper photo**, then **Try Maya's sample photo**, then **Read it on this device**. The photo spells "Oxygen" correctly, so the strict grade there is 31% instead of 19%; Marrow still gives 85%. To read photos offline later, choose **Save the photo reader for offline use** once (about 7 MB) and wait for **Ready offline**.
+- Download the study proof (one HTML file) and the day 3 / day 7 review calendar.
+- Try to cheat in the Ohm's law lesson: paste the lesson (0%), type only key words (“current voltage resistance charge flow”, capped at 50%), or write “When the resistance goes up, the curent goes upp” (marked as going against the lesson). Some reworded answers still score high: see Honest limits.
+- Read a photo: in the recall step choose **Paper photo**, **Try Maya's sample photo**, then **Read it on this device**. The photo spells “Oxygen” correctly, so the strict grade there is 31%; Marrow still gives 85%. To read photos offline later, choose **Save the photo reader for offline use** once (about 7 MB).
 
 ## How it works
 
@@ -72,10 +76,10 @@ No real learner data is used anywhere in this repository or the demo.
 |---|---|---|
 | 40 of 40 synthetic benchmark cases meet their expected results; none of the 14 anti-gaming cases goes over its score cap | [`docs/eval.md`](docs/eval.md) | `cd backend && uv run python cmd/eval.py` |
 | The browser engine gives the same numbers as the server | Parity tests over every benchmark case | `cd frontend && pnpm test` |
-| A pasted lesson scores 0%, and a recall that keeps much of the lesson's wording is capped at 50% with a note that says so. Marrow flags a bare list of key terms separated by commas, “and” or “+”, a run of ten or more words, mostly key terms, with no small words between them, and an answer that says it is listing words (“The words I remember are …”), and caps the score at 50%. Lists of at least five matched terms can trigger the same cap after an introduction. Sentences like “Glucose and oxygen are things” also count as lists when the whole answer just names terms. These checks cover the tested phrasings and close variants; other wording can still score high (see Honest limits). | [Benchmark](docs/eval.md) and [list checks](backend/app/audit/audit_test.py) | Step 6 above |
-| In our tests, sentences such as “I don’t know”, “I don’t remember”, “I don’t understand”, “I forgot”, “I don’t get how …”, “I cannot explain them” and “…, I guess” earn no credit even when they name key terms. Other ways of saying you are unsure can still earn credit. | [Labelled recalls](backend/evals/challenge_cases.json) | Try “Voltage and current are things I don’t understand, and resistance too.” in the Ohm’s law lesson |
-| A backwards relationship in a tested form earns no credit for that idea: a reversed direction in one sentence ("more resistance, more current", "as resistance grows, so does current"), roles swapped in an active sentence ("the courts make the laws"), inputs and products swapped ("glucose and oxygen are made from carbon dioxide and water"). Passive role swaps and some reversals in other words can still earn credit | `reversed-physics-*` in the benchmark and the labelled cases | Step 6 above |
-| Both engines agree on the tested practice decisions and feedback, including wrong products, reversed roles and short correct answers | [778 labelled cases](backend/evals/challenge_cases.json) covering 502 practice scenarios and 276 initial recalls, including one-letter misspellings, passive sentences, "I don't know" answers and negations | `cd backend && uv run pytest app/repair/challenge_test.py` and `cd frontend && pnpm test` |
+| A pasted lesson scores 0%. A recall whose four-word runs mostly come from the lesson, a bare list of key terms, or a topic-only answer is capped at 50%, in the tested phrasings | [Benchmark](docs/eval.md) and [list checks](backend/app/audit/audit_test.py) | More to try, above |
+| In our tests, “I don’t know”-style sentences earn no credit even when they name key terms; other ways of saying you are unsure can | [Labelled recalls](backend/evals/challenge_cases.json) | Try “Voltage and current are things I don’t understand, and resistance too.” in the Ohm’s law lesson |
+| A backwards relationship in a tested form earns no credit: “more resistance, more current”, “the courts make the laws”, inputs and products swapped | `reversed-physics-*` in the benchmark and the labelled cases | More to try, above |
+| Both engines agree on every labelled practice decision and its feedback | [782 labelled cases](backend/evals/challenge_cases.json): 506 practice scenarios and 276 first recalls | `cd backend && uv run pytest app/repair/challenge_test.py` and `cd frontend && pnpm test` |
 | The tested 320 × 660 Indonesian view keeps the practice shortcut visible at 130% text, and the hint stays hidden until requested | [Practice and offline checks](frontend/e2e/practice-evidence.spec.ts) | `cd frontend && pnpm build && pnpm test:e2e` |
 | Reading aloud asks the next open question and never says the lesson's answer | `frontend/e2e/practice.spec.ts` | `cd frontend && pnpm build && pnpm test:e2e` |
 | No WCAG 2.2 AA violations found by axe in the page, theme, language and width combinations the suite opens. Automated checks do not settle every contrast case | `frontend/e2e/a11y.spec.ts` | `cd frontend && pnpm build && pnpm test:e2e` |
@@ -87,21 +91,13 @@ No real learner data is used anywhere in this repository or the demo.
 
 ## Honest limits
 
-- Marrow matches key terms and simple links between ideas. It does not follow reasoning. A sentence that uses every key term can score 100% without meaning anything (“Glucose dances with oxygen while the mitochondria sing ATP energy songs to carbon dioxide and water at glycolysis parties in the cytoplasm.”), and a correct idea in unusual words can be missed.
-- It catches a wrong statement only in set forms: a backwards direction in one sentence ("more resistance, more current", also when misspelled: "the curent goes upp"), a denied key word ("glucose is never split", "current is not a flow of charge"), a claim called false ("It is false that the mitochondria release most of the energy"), and a short list of common misconceptions written for each of the three bundled lessons ("the president makes laws"). A wrong explanation can still earn credit. “Key terms found” means the words were recognized.
-- For your own notes, scores show key term coverage. A small set of checks can catch, in simple English sentences, reversed directions and transformations, roles swapped between two subjects or across one verb ("lenders pay borrowers"), opposite verbs from a fixed list (block/allow, increase/reduce, push/pull and others), up versus down, the ends of a movement swapped ("from A into B"), a comparison turned round and a dropped "not", plus common Indonesian opposite verbs (menyerap/memantulkan, mengambil/melepas, membuat/membuang, naik/turun), "tidak" before a key verb, and "X diubah menjadi Y" turned round ([example pairs](backend/evals/notes_relations.json)). Other wrong statements in your own notes can still earn credit. Even at 100%, use **Compare with your notes** to check the meaning against the source. Self-review does not add points.
-- Questions on their own earn no credit. When you answer your own question, write the answer as a separate sentence. Sentences that only introduce key terms, such as “The chapter covers glucose and oxygen”, “We talked about the mitochondria” or “Glucose and oxygen are things”, get the same 50% cap as a comma list, also when colons, semicolons or dashes separate the terms. So does hedged filler around the terms (“Maybe glucose and oxygen go somewhere, maybe mitochondria do something with energy and ATP …”). Other topic-only wording (“The mitochondria are mentioned”), runs of fewer than ten words that mix key terms with verbs (“resistance slows current voltage push charge flow multiplied decreases”) and “and the” chains that include a verb term (“The three branches and the legislative and the makes laws and the executive …”) can still score high.
-- These checks cover the tested phrasings and close variants, not every way to say little or to say something wrong. Hedged filler in other words (“Not sure, but glucose and oxygen could be connected somehow. Mitochondria possibly have a role with ATP and energy.” scores 69%), vague verbs (“Current does something with charge flow. Resistance is related to slowing.”), a wrong count (“Power is split into five branches.”) and units swapped between quantities (“Current is the flow of charge measured in volts.”) still earn credit for the ideas they name.
-- A sentence that says “I guess”, “I cannot say” or “I cannot explain” earns no credit, even for a correct idea in the same sentence part. Put a correct idea in its own sentence.
-- All sixteen sample ideas have a [practice rule](backend/app/demo/data/practice_rules.json): twelve check how the terms fit together, and four questions that ask for names reject wrong roles and denials. For example, “Glucose splits into two molecules of oxygen” leaves the question open, and so does naming the pieces in the next sentence (“Glucose splits into two molecules. Those molecules are oxygen.”), while “Glucose breaks down into two pyruvate molecules” closes it. The same rules mark a first-recall sentence that contradicts its idea. They cover common phrases, misspellings and passive forms, but a correct answer in other words can still stay open; the lesson's hint shows what the check expects. Eleven questions accept a one-word answer, read as the sentence the question asks for: “interpret” counts as “The courts interpret the laws”, while “make” goes against the lesson.
-- A formula written with symbols (“I = V / R”) is checked in a practice answer but not yet in a first recall, where the idea needs words.
-- The labelled examples are regression tests. They do not measure accuracy on new learners. Use the lesson to check unfamiliar wording and the reasoning behind a match.
-- Only the glycolysis example checks quantities and places, and only in recognized forms. “Six molecules of pyruvate” and a split “in the nucleus” fail the check. “Glucose splits into two three-carbon molecules” and “a pair of pyruvate molecules” pass it.
-- The strict grader used for comparison is our own baseline, not a third-party product.
-- The interface, bundled questions and hints are available in English and Indonesian. The grader uses a limited vocabulary in Indonesian and Spanish. The downloaded study proof is in English and labels the source of the first recall separately from the lesson.
-- On-device photo reading is weak on joined-up or messy handwriting. The transcript is always shown for correction before grading. Reading a photo offline needs the reader saved once while online.
-- Automated accessibility checks find only part of all problems. Marrow has not been tested with screen reader users or with learners who have dyslexia or dysgraphia.
-- It is a study aid, not an official grade.
+- Marrow matches key terms and simple links between ideas; it does not follow reasoning. A sentence that uses every key term can score 100% without meaning anything (“Glucose dances with oxygen while the mitochondria sing ATP energy songs to carbon dioxide and water at glycolysis parties in the cytoplasm.”), and a correct idea in unusual words can be missed.
+- Wrong statements are caught only in tested forms: reversed directions, denied key words, claims called false, swapped roles or products, and a short list of misconceptions per lesson. Other wrong explanations, vague verbs, wrong counts and swapped units can still earn credit.
+- The anti-gaming checks cover the tested phrasings and close variants. A copy of the lesson reworded sentence by sentence, hedges in other words, or key terms run together with verbs can still score high.
+- For your own notes, the score is key term coverage. A few English and Indonesian checks catch some reversals; other wrong statements can still earn credit, so compare the meaning with your notes.
+- The labelled cases are regression tests, not accuracy on new learners, and the strict grader is our own baseline, not a third-party product. Marrow has not been tested with screen reader users or with learners who have dyslexia or dysgraphia. It is a study aid, not an official grade.
+- Indonesian and Spanish support is a fixed list of study words. On-device photo reading is weak on joined-up handwriting; the transcript is always shown for correction before grading.
+- Every limit with its examples: [docs/limits.md](docs/limits.md), also in the app under [Accessibility & limits](https://marrow-one-alpha.vercel.app/limits).
 
 ## Run it locally
 
