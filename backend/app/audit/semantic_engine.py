@@ -146,11 +146,12 @@ COVER_RATIO = 0.6
 UP = frozenset(
     "increase increased increasing up more higher rise rising rose raise raised raising grow "
     "growing bigger larger greater faster stronger add adds added adding "
+    "double doubled doubling twice "
     "naik bertambah meningkat sube aumenta mayor".split()
 )
 DOWN = frozenset(
     "decrease decreased decreasing down less lower lowered lowering drop dropping fall falling "
-    "smaller fewer reduce reduced reducing slower weaker "
+    "smaller fewer reduce reduced reducing slower weaker halve halved halving half "
     "turun berkurang menurun baja disminuye menos menor".split()
 )
 # Direction words read through a typo: "incrase" is "increase". Others only through a doubled or
@@ -1511,6 +1512,38 @@ def _held(words: list[Token], at: int) -> bool:
     return at >= 0 and any(t.norm in HELD for t in words[max(0, at - 2) : at + 4])
 
 
+# A verb that repeats the move just named: "as resistance grows, so does current".
+ECHO = frozenset("does do did will".split())
+
+
+def _echoed(tokens: list[Token]) -> list[Token]:
+    """Each verb that repeats the last direction word of its sentence, read as that word and
+    placed after the thing it is about: "as resistance grows, so does the current" reads "… the
+    current grows", and "current does too" reads "current grows too"."""
+    read = list(tokens)
+    for i, token in enumerate(tokens):
+        if token.norm not in ECHO:
+            continue
+        way = next(
+            (
+                t.stem
+                for t in reversed(tokens[:i])
+                if t.sentence == token.sentence and (t.stem in UP or t.stem in DOWN)
+            ),
+            None,
+        )
+        if way is None:
+            continue
+        after = tokens[i + 1] if i + 1 < len(tokens) else None
+        if i and tokens[i - 1].norm == "so":
+            subject = next((t for t in tokens[i + 1 :] if t.norm not in ARTICLES), None)
+            if subject is not None and subject.sentence == token.sentence:
+                read[i] = replace(token, stem=way, start=subject.end, end=subject.end)
+        elif after and after.sentence == token.sentence and after.norm in {"too", "also"}:
+            read[i] = replace(token, stem=way)
+    return sorted(read, key=lambda t: t.start)
+
+
 def reversed_ideas(graded: Iterable[ConceptGrade], tokens: list[Token]) -> set[str]:
     """Ideas the recall states backwards: "more resistance, more current".
 
@@ -1525,7 +1558,7 @@ def reversed_ideas(graded: Iterable[ConceptGrade], tokens: list[Token]) -> set[s
     A cautious rule: it misses some reversals rather than accuse a correct answer.
     """
     graded = list(graded)
-    tokens = steered(tokens, graded)
+    tokens = _echoed(steered(tokens, graded))
     by_sentence: dict[int, list[Token]] = {}
     for token in tokens:
         by_sentence.setdefault(token.sentence, []).append(token)

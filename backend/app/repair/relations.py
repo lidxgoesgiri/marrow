@@ -22,6 +22,8 @@ BUT = frozenset("but tapi tetapi namun pero instead".split())
 AND = frozenset("and dan y plus".split())
 # What follows one of these is about something else: "pyruvate, which then moves into ...".
 RELATIVE = frozenset("which that who then before after where when while because yang que".split())
+# Words that point back at the pieces just named: "Those molecules are oxygen."
+BACK = frozenset("they those these both them".split())
 # Symbols between words, read as the words a learner would say for them.
 SYMBOLS = re.compile(r"->|→|=>|=|×|\*|·|/|÷|\+")
 SYMBOL_WORDS = {"->": "into", "→": "into", "=>": "into", "=": "equal", "+": "plus"}
@@ -173,6 +175,17 @@ def _products(key: str, words: list[str], clauses: list[int], i: int) -> bool:
     )
 
 
+def _named_again(key: str, words: list[str]) -> bool:
+    """Words that start by pointing back at the pieces and name them as something the step does
+    not make: "Those molecules are oxygen.", "…, and they are water". Past the first word and
+    any counts, every word names a thing and one of them is not a product."""
+    rule = _rules()[key]
+    wrong = set(rule.get("not_products", []))
+    things = wrong | {w for p in (*rule["products"], *rule.get("extras", [])) for w in p.split()}
+    rest = [w for w in words[1:] if w not in AND and w not in NUMBERS]
+    return bool(rest) and all(w in things for w in rest) and not wrong.isdisjoint(rest)
+
+
 def _sentences(
     key: str, graded: list[ConceptGrade], tokens: list[Token], text: str
 ) -> tuple[dict[int, tuple[list[str], list[int]]], set[int]]:
@@ -290,8 +303,18 @@ def relation_verdict(
         return None
     sentences, false = _sentences(key, graded, tokens, text)
     said = against = False
+    # Pieces named in an earlier sentence, which a later one can point back at.
+    pieces = False
     for sentence, (words, clauses) in sentences.items():
         _hold(rule, words, clauses)
+        if (
+            pieces
+            and words
+            and (words[0] in BACK or words[0] in NUMBERS)
+            and sentence not in false
+            and _named_again(key, words)
+        ):
+            return "against"
         found = [
             (first, last, right, denied or sentence in false or not _said(words, clauses, first))
             for phrase, right in _phrases(key)
@@ -318,13 +341,14 @@ def relation_verdict(
                 # Not about this step's products: "glucose + oxygen -> ATP" sums up the whole
                 # process, "the pyruvate moves into the mitochondria" is the next step.
                 elsewhere = any(w in rule.get("elsewhere", []) for w in words[:i])
-                if (
-                    slot
-                    and not elsewhere
-                    and _said(words, clauses, i)
-                    and not _products(key, words, clauses, i)
-                ):
-                    return "against"
+                if slot and not elsewhere and _said(words, clauses, i):
+                    if not _products(key, words, clauses, i):
+                        return "against"
+                    # "…into two molecules, and they are oxygen" names the pieces again.
+                    back = next((j for j in range(i + 1, len(words)) if words[j] in BACK), None)
+                    if back is not None and _named_again(key, words[back:]):
+                        return "against"
+                    pieces = True
     if rule.get("list"):
         # "Which two things…?" is answered by naming them; the rule only catches an answer that
         # goes against the idea ("glucose and oxygen come out"), and key terms decide the rest.

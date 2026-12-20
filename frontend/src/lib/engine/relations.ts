@@ -34,6 +34,8 @@ export const BUT = new Set(words("but tapi tetapi namun pero instead"));
 const AND = new Set(words("and dan y plus"));
 // What follows one of these is about something else: "pyruvate, which then moves into ...".
 const RELATIVE = new Set(words("which that who then before after where when while because yang que"));
+// Words that point back at the pieces just named: "Those molecules are oxygen."
+const BACK = new Set(words("they those these both them"));
 // Symbols between words, read as the words a learner would say for them.
 const SYMBOLS = /->|→|=>|=|×|\*|·|\/|÷|\+/g;
 const SYMBOL_WORDS: Record<string, string> = {
@@ -217,6 +219,21 @@ function products(key: string, rule: Rule, list: string[], clauses: number[], i:
   );
 }
 
+/**
+ * Words that start by pointing back at the pieces and name them as something the step does not
+ * make: "Those molecules are oxygen.", "…, and they are water". Past the first word and any
+ * counts, every word names a thing and one of them is not a product.
+ */
+function namedAgain(rule: Rule, list: string[]): boolean {
+  const wrong = new Set(rule.not_products ?? []);
+  const things = new Set([
+    ...wrong,
+    ...[...(rule.products ?? []), ...(rule.extras ?? [])].flatMap((p) => p.split(" ")),
+  ]);
+  const rest = list.slice(1).filter((w) => !AND.has(w) && !NUMBERS.has(w));
+  return rest.length > 0 && rest.every((w) => things.has(w)) && rest.some((w) => wrong.has(w));
+}
+
 /** The rule's words for each sentence, with the clause of each, and the sentences that call themselves false. */
 function sentencesOf(
   key: string,
@@ -339,8 +356,19 @@ export function relationVerdict(
   const [sentences, untrue] = sentencesOf(key, rule, graded, tokens, text);
   let stated = false;
   let against = false;
+  // Pieces named in an earlier sentence, which a later one can point back at.
+  let pieces = false;
   for (const [sentence, [list, clauses]] of sentences) {
     hold(rule, list, clauses);
+    if (
+      pieces &&
+      list.length > 0 &&
+      (BACK.has(list[0]) || NUMBERS.has(list[0])) &&
+      !untrue.has(sentence) &&
+      namedAgain(rule, list)
+    ) {
+      return "against";
+    }
     const found: [number, number, boolean, boolean][] = [];
     for (const [phrase, right] of phrases(key, rule)) {
       for (const [first, last, denied] of at(list, phrase)) {
@@ -368,7 +396,13 @@ export function relationVerdict(
         // Not about this step's products: "glucose + oxygen -> ATP" sums up the whole process,
         // "the pyruvate moves into the mitochondria" is the next step.
         const elsewhere = list.slice(0, i).some((w) => (rule.elsewhere ?? []).includes(w));
-        if (slot && !elsewhere && said(list, clauses, i) && !products(key, rule, list, clauses, i)) return "against";
+        if (slot && !elsewhere && said(list, clauses, i)) {
+          if (!products(key, rule, list, clauses, i)) return "against";
+          // "…into two molecules, and they are oxygen" names the pieces again.
+          const back = list.findIndex((w, j) => j > i && BACK.has(w));
+          if (back >= 0 && namedAgain(rule, list.slice(back))) return "against";
+          pieces = true;
+        }
       }
     }
   }
