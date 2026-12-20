@@ -2181,6 +2181,78 @@
    "answer": "Glucose is split into two pyruvates before they enter the mitochondria.",
    "score_after": 100,
    "status_after": "mastered"
+  },
+  {
+   "id": "TP11",
+   "kind": "wrong: 'they are both oxygen' names the pieces as oxygen",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose is divided into two molecules. They are both oxygen.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "TP12",
+   "kind": "wrong: Indonesian 'keduanya adalah oksigen' names the pieces as oxygen",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glukosa dipecah menjadi dua molekul. Keduanya adalah oksigen.",
+   "score_after": 85,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "TP13",
+   "kind": "right: Indonesian 'keduanya adalah piruvat' names the pieces again correctly",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glukosa dipecah menjadi dua molekul piruvat. Keduanya adalah piruvat.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "TP14",
+   "kind": "right: pointing back to deny oxygen with 'both'",
+   "persona": "maya",
+   "concept": "glycolysis",
+   "answer": "Glucose is split into two pyruvates. They are both not oxygen.",
+   "score_after": 100,
+   "status_after": "mastered"
+  },
+  {
+   "id": "TS1",
+   "kind": "wrong: the courts interpret laws and also write them",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "The courts interpret laws and also write them.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "TS2",
+   "kind": "wrong: the courts interpret laws and write them too",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "The courts interpret laws and write them too.",
+   "score_after": 64,
+   "status_after": "blind_spot"
+  },
+  {
+   "id": "TS3",
+   "kind": "right: Congress also writes the laws the courts interpret",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "The courts interpret the laws, and Congress also writes them.",
+   "score_after": 79,
+   "status_after": "mastered"
+  },
+  {
+   "id": "TS4",
+   "kind": "right: Congress writes the laws and the courts interpret them",
+   "persona": "sam",
+   "concept": "judicial",
+   "answer": "Congress writes the laws and the courts interpret them.",
+   "score_after": 79,
+   "status_after": "mastered"
   }
  ],
  "recalls": [
@@ -5697,6 +5769,76 @@
    "kind": "right: as resistance falls, current rises",
    "pack": "physics-ohms-law",
    "recall": "Current measures the flow of charge. Voltage is the push that drives current. Resistance slows the flow of current. Voltage equals current multiplied by resistance. At a fixed voltage, as resistance falls, current rises.",
+   "meaning": 100,
+   "key_terms_found": [
+    "current",
+    "voltage",
+    "resistance",
+    "ohms-law",
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 0,
+   "flags": []
+  },
+  {
+   "id": "TR6",
+   "kind": "wrong: resistance cut in half and the current halved",
+   "pack": "physics-ohms-law",
+   "recall": "Current measures the flow of charge. Voltage is the push that drives current. Resistance slows the flow of current. Voltage equals current multiplied by resistance. At a fixed voltage, when the resistance is cut in half, the current is halved.",
+   "meaning": 75,
+   "key_terms_found": [
+    "current",
+    "voltage",
+    "resistance",
+    "ohms-law"
+   ],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 2,
+   "flags": []
+  },
+  {
+   "id": "TR7",
+   "kind": "right: resistance cut in half and the current doubles",
+   "pack": "physics-ohms-law",
+   "recall": "Current measures the flow of charge. Voltage is the push that drives current. Resistance slows the flow of current. Voltage equals current multiplied by resistance. At a fixed voltage, when the resistance is cut in half, the current doubles.",
+   "meaning": 100,
+   "key_terms_found": [
+    "current",
+    "voltage",
+    "resistance",
+    "ohms-law",
+    "inverse"
+   ],
+   "conflicts": [],
+   "reviews": 0,
+   "flags": []
+  },
+  {
+   "id": "TR8",
+   "kind": "wrong: half the resistance gives half the current",
+   "pack": "physics-ohms-law",
+   "recall": "Current measures the flow of charge. Voltage is the push that drives current. Resistance slows the flow of current. Voltage equals current multiplied by resistance. At a fixed voltage, half the resistance gives half the current.",
+   "meaning": 75,
+   "key_terms_found": [
+    "current",
+    "voltage",
+    "resistance",
+    "ohms-law"
+   ],
+   "conflicts": [
+    "inverse"
+   ],
+   "reviews": 2,
+   "flags": []
+  },
+  {
+   "id": "TR9",
+   "kind": "right: half the resistance gives twice the current",
+   "pack": "physics-ohms-law",
+   "recall": "Current measures the flow of charge. Voltage is the push that drives current. Resistance slows the flow of current. Voltage equals current multiplied by resistance. At a fixed voltage, half the resistance gives twice the current.",
    "meaning": 100,
    "key_terms_found": [
     "current",

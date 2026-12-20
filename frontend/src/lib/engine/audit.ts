@@ -27,7 +27,7 @@ import {
   without,
 } from "./semantic";
 
-export const RULES_VERSION = "marrow-v1.18";
+export const RULES_VERSION = "marrow-v1.19";
 
 const QUOTE_LIMIT = 160;
 const MAX_RESCUES = 30;

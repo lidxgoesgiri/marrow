@@ -531,6 +531,8 @@ export const MESSAGES = {
         revisit:
           "Try recalling these ideas again on days 3 and 7. The checks read key terms and how they link, so compare your answers with the lesson too.",
         coverage: (score: number) => `Key term coverage only: ${score}%`,
+        coveragePracticed: (score: number, gain: number) =>
+          `Key term coverage only, after practice: ${score}% (+${gain} ${gain === 1 ? "point" : "points"})`,
         firstCoverage: "Key term coverage on your first recall",
         selfCheck: "Compare with your notes",
         selfPrompt: "Does your answer describe the same relationship? Check who did what, the direction and the order.",
@@ -1380,6 +1382,8 @@ export const MESSAGES = {
         revisit:
           "Coba ingat kembali gagasan ini pada hari ke-3 dan ke-7. Pemeriksaan membaca istilah kunci dan kaitannya, jadi bandingkan juga jawabanmu dengan materi.",
         coverage: (score: number) => `Hanya cakupan istilah kunci: ${score}%`,
+        coveragePracticed: (score: number, gain: number) =>
+          `Hanya cakupan istilah kunci, setelah latihan: ${score}% (+${gain} poin)`,
         firstCoverage: "Cakupan istilah kunci pada jawaban awal",
         selfCheck: "Bandingkan dengan catatanmu",
         selfPrompt: "Apakah hubungan yang kamu jelaskan sama? Periksa pelaku, arah dan urutan kejadiannya.",

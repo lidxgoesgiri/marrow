@@ -35,7 +35,7 @@ const AND = new Set(words("and dan y plus"));
 // What follows one of these is about something else: "pyruvate, which then moves into ...".
 const RELATIVE = new Set(words("which that who then before after where when while because yang que"));
 // Words that point back at the pieces just named: "Those molecules are oxygen."
-const BACK = new Set(words("they those these both them"));
+const BACK = new Set(words("they those these both them keduanya mereka ambos ambas ellos ellas"));
 // Symbols between words, read as the words a learner would say for them.
 const SYMBOLS = /->|→|=>|=|×|\*|·|\/|÷|\+/g;
 const SYMBOL_WORDS: Record<string, string> = {
@@ -221,8 +221,9 @@ function products(key: string, rule: Rule, list: string[], clauses: number[], i:
 
 /**
  * Words that start by pointing back at the pieces and name them as something the step does not
- * make: "Those molecules are oxygen.", "…, and they are water". Past the first word and any
- * counts, every word names a thing and one of them is not a product.
+ * make: "Those molecules are oxygen.", "…, and they are both water", "Keduanya adalah oksigen".
+ * Past the pointing words, counts and function words, every word names a thing and one of them
+ * is not a product.
  */
 function namedAgain(rule: Rule, list: string[]): boolean {
   const wrong = new Set(rule.not_products ?? []);
@@ -230,7 +231,9 @@ function namedAgain(rule: Rule, list: string[]): boolean {
     ...wrong,
     ...[...(rule.products ?? []), ...(rule.extras ?? [])].flatMap((p) => p.split(" ")),
   ]);
-  const rest = list.slice(1).filter((w) => !AND.has(w) && !NUMBERS.has(w));
+  const rest = list
+    .slice(1)
+    .filter((w) => !AND.has(w) && !BACK.has(w) && !STOPWORDS.has(w) && !NUMBERS.has(w));
   return rest.length > 0 && rest.every((w) => things.has(w)) && rest.some((w) => wrong.has(w));
 }
 
