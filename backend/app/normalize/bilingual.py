@@ -179,6 +179,9 @@ LEXICON: dict[str, str] = {
     "aplica": "carries",
     "interpreta": "interprets",
     "tres": "three",
+    "demasiado": "too",
+    "poderoso": "powerful",
+    "poderosa": "powerful",
     # Spanish: cause and effect
     "porque": "because",
     "entonces": "so",

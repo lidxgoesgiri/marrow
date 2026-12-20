@@ -44,6 +44,8 @@ STOPWORDS = INDONESIAN | frozenset(
     al como con cuando de del e el en entonces era es esa ese eso esta este esto estas estos hay
     la las le les lo los mas muy o para pero por porque que se si sin son su sus tambien u un una
     unas unos y ya
+    contra cual cuales desde donde durante entre eran estar fue fueron hasta mientras ningun
+    ninguna ninguno puede pueden quien quienes ser sobre tiene tienen
     """.split()
 )
 
